@@ -15,4 +15,17 @@ React + Vite + TypeScript, Zustand, TanStack Query, Tailwind
 
 ## 실행
 
-(프로젝트 세팅 후 작성)
+```bash
+npm install
+npm run dev # 개발 서버 http://localhost:5173
+```
+
+## 스크립트
+
+| 명령                   | 설명                                       |
+| ---------------------- | ------------------------------------------ |
+| `npm run dev`          | 개발 서버 실행                             |
+| `npm run build`        | 타입 검사 후 빌드                          |
+| `npm run lint`         | oxlint 검사 (층 구조 import 규칙 포함)     |
+| `npm run format`       | Prettier로 코드 모양 정리                  |
+| `npm run format:check` | 고치지 않고 Prettier 규칙 위반 여부만 확인 |
