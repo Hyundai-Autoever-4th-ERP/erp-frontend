@@ -1,1 +1,113 @@
 @import 'tailwindcss';
+
+@theme {
+  /* Tailwind 기본 색을 끄고 디자인 시스템 색만 사용 */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+
+  /* 기본 면 */
+  --color-page: #ffffff;
+  --color-side: #fbfbfc;
+  --color-soft: #f7f8fa;
+  --color-card: #ffffff;
+  --color-fog: #f4f5f7;
+  --color-line: #e4e6ea;
+
+  /* 글자 */
+  --color-ink: #1f2329;
+  --color-text: #2f3237;
+  --color-sub: #5f6368;
+  --color-ter: #8a8f98;
+
+  /* 파랑 (실행·선택) */
+  --color-blue: #1e8bff;
+  --color-blueD: #1663c7;
+  --color-tint: #eaf3ff;
+  --color-tintLine: #b9d8ff;
+  --color-hover: #f6f9ff;
+  --color-barLight: #a9d0ff;
+
+  /* 상태 (배경 + 글자 한 쌍) */
+  --color-blue-bg: #eaf3ff;
+  --color-blue-fg: #1663c7;
+  --color-green-bg: #e6f5ec;
+  --color-green-fg: #1b7340;
+  --color-amber-bg: #fff3e0;
+  --color-amber-fg: #a35a00;
+  --color-red-bg: #fdecec;
+  --color-red-fg: #b42318;
+  --color-gray-bg: #f0f1f3;
+  --color-gray-fg: #5f6368;
+
+  /* 차트 */
+  --color-chart-in: #1e8bff;
+  --color-chart-out: #a9d0ff;
+  --color-chart-adj: #f0a640;
+
+  /* 모서리 */
+  --radius-badge: 6px;
+  --radius-ctl: 8px;
+  --radius-table: 10px;
+  --radius-card: 12px;
+  --radius-modal: 14px;
+  --radius-pill: 9999px;
+
+  /* 그림자 */
+  --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.08);
+  --shadow-lg: 0 16px 40px -8px rgb(26 31 38 / 0.2);
+
+  /* 레이아웃 */
+  --spacing-sidebar: 232px;
+  --spacing-topbar: 60px;
+
+  /* 글꼴 */
+  --font-sans:
+    'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont,
+    system-ui, sans-serif;
+  --font-kpi: 'Urbanist', 'Pretendard Variable', sans-serif;
+
+  /* 글자 크기: Tailwind 기본 크기를 끄고 디자인 시스템 11단계만 사용 */
+  --text-*: initial;
+
+  --text-kpi: 26px;
+  --text-kpi--line-height: 1.2;
+
+  --text-page: 24px;
+  --text-page--line-height: 1.4;
+  --text-page--letter-spacing: -0.3px;
+  --text-page--font-weight: 500;
+
+  --text-focus: 22px;
+  --text-focus--line-height: 1.4;
+  --text-focus--font-weight: 500;
+
+  --text-modal: 18px;
+  --text-modal--line-height: 1.4;
+  --text-modal--font-weight: 500;
+
+  --text-card: 16px;
+  --text-card--line-height: 1.4;
+  --text-card--font-weight: 500;
+
+  --text-body: 14px;
+  --text-body--line-height: 1.5;
+
+  --text-body-strong: 14px;
+  --text-body-strong--line-height: 1.5;
+  --text-body-strong--font-weight: 500;
+
+  --text-caption: 13px;
+  --text-caption--line-height: 1.5;
+
+  --text-label: 13px;
+  --text-label--line-height: 1.5;
+  --text-label--font-weight: 500;
+
+  --text-number: 14px;
+  --text-number--line-height: 1.5;
+
+  --text-micro: 12px;
+  --text-micro--line-height: 1.2;
+  --text-micro--font-weight: 500;
+}
