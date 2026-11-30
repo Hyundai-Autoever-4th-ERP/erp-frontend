@@ -21,30 +21,36 @@ import { NotFoundPage } from '@/pages/system/NotFoundPage'
 import { UserDetailPage } from '@/pages/user/UserDetailPage'
 import { UserListPage } from '@/pages/user/UserListPage'
 import { WarehouseListPage } from '@/pages/warehouse/WarehouseListPage'
+import { AppLayout } from './layout/AppLayout'
 
 const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
   { path: '/password', element: <PasswordChangePage /> },
-  { path: '/', element: <Navigate to="/dashboard" replace /> },
-  { path: '/dashboard', element: <DashboardPage /> },
-  { path: '/my', element: <MyPage /> },
-  { path: '/users', element: <UserListPage /> },
-  { path: '/users/:id', element: <UserDetailPage /> },
-  { path: '/items', element: <ItemListPage /> },
-  { path: '/items/:id', element: <ItemDetailPage /> },
-  { path: '/warehouses', element: <WarehouseListPage /> },
-  { path: '/inventory', element: <InventoryPage /> },
-  { path: '/inventory/history', element: <InventoryHistoryPage /> },
-  { path: '/purchase-orders', element: <PurchaseOrderListPage /> },
-  { path: '/purchase-orders/new', element: <PurchaseOrderCreatePage /> },
-  { path: '/purchase-orders/:id', element: <PurchaseOrderDetailPage /> },
-  { path: '/suppliers', element: <SupplierListPage /> },
-  { path: '/sales-orders', element: <SalesOrderHqListPage /> },
-  { path: '/sales-orders/new', element: <SalesOrderCreatePage /> },
-  { path: '/sales-orders/:id', element: <SalesOrderDetailPage /> },
-  { path: '/sales-orders/:id/ship', element: <SalesOrderShipPage /> },
-  { path: '/sales-orders/:id/receive', element: <SalesOrderReceivePage /> },
-  { path: '*', element: <NotFoundPage /> },
+  {
+    element: <AppLayout />,
+    children: [
+      { path: '/', element: <Navigate to="/dashboard" replace /> },
+      { path: '/dashboard', element: <DashboardPage /> },
+      { path: '/my', element: <MyPage /> },
+      { path: '/users', element: <UserListPage /> },
+      { path: '/users/:id', element: <UserDetailPage /> },
+      { path: '/items', element: <ItemListPage /> },
+      { path: '/items/:id', element: <ItemDetailPage /> },
+      { path: '/warehouses', element: <WarehouseListPage /> },
+      { path: '/inventory', element: <InventoryPage /> },
+      { path: '/inventory/history', element: <InventoryHistoryPage /> },
+      { path: '/purchase-orders', element: <PurchaseOrderListPage /> },
+      { path: '/purchase-orders/new', element: <PurchaseOrderCreatePage /> },
+      { path: '/purchase-orders/:id', element: <PurchaseOrderDetailPage /> },
+      { path: '/suppliers', element: <SupplierListPage /> },
+      { path: '/sales-orders', element: <SalesOrderHqListPage /> },
+      { path: '/sales-orders/new', element: <SalesOrderCreatePage /> },
+      { path: '/sales-orders/:id', element: <SalesOrderDetailPage /> },
+      { path: '/sales-orders/:id/ship', element: <SalesOrderShipPage /> },
+      { path: '/sales-orders/:id/receive', element: <SalesOrderReceivePage /> },
+      { path: '*', element: <NotFoundPage /> },
+    ],
+  },
 ])
 
 export function AppRouter() {
