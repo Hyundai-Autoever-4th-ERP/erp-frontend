@@ -5,7 +5,7 @@ export default function App() {
         사이드바
       </aside>
       <main className="flex-1 p-7">
-        <h1 className="mb-4 text-2xl font-medium text-ink">현대파츠 ERP</h1>
+        <h1 className="mb-4 text-page text-ink">현대파츠 ERP</h1>
         <div className="flex items-center gap-2">
           <button className="rounded-ctl bg-blue px-4 py-2 text-white">
             확정
@@ -23,6 +23,11 @@ export default function App() {
         <div className="mt-4 w-80 rounded-card bg-card p-5 shadow-sm">
           카드 (shadow-sm)
         </div>
+        <p className="mt-6 font-kpi text-kpi text-ink">12,184</p>
+        <p className="text-body text-text">본문 문장입니다. 1234567890</p>
+        <p className="text-caption text-sub">보조 설명 · 도움말</p>
+        <p className="text-number tabular-nums text-text">1,111,111</p>
+        <p className="text-number tabular-nums text-text">8,888,888</p>
       </main>
     </div>
   )

@@ -60,4 +60,54 @@
   /* 레이아웃 */
   --spacing-sidebar: 232px;
   --spacing-topbar: 60px;
+
+  /* 글꼴 */
+  --font-sans:
+    'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont,
+    system-ui, sans-serif;
+  --font-kpi: 'Urbanist', 'Pretendard Variable', sans-serif;
+
+  /* 글자 크기: Tailwind 기본 크기를 끄고 디자인 시스템 11단계만 사용 */
+  --text-*: initial;
+
+  --text-kpi: 26px;
+  --text-kpi--line-height: 1.2;
+
+  --text-page: 24px;
+  --text-page--line-height: 1.4;
+  --text-page--letter-spacing: -0.3px;
+  --text-page--font-weight: 500;
+
+  --text-focus: 22px;
+  --text-focus--line-height: 1.4;
+  --text-focus--font-weight: 500;
+
+  --text-modal: 18px;
+  --text-modal--line-height: 1.4;
+  --text-modal--font-weight: 500;
+
+  --text-card: 16px;
+  --text-card--line-height: 1.4;
+  --text-card--font-weight: 500;
+
+  --text-body: 14px;
+  --text-body--line-height: 1.5;
+
+  --text-body-strong: 14px;
+  --text-body-strong--line-height: 1.5;
+  --text-body-strong--font-weight: 500;
+
+  --text-caption: 13px;
+  --text-caption--line-height: 1.5;
+
+  --text-label: 13px;
+  --text-label--line-height: 1.5;
+  --text-label--font-weight: 500;
+
+  --text-number: 14px;
+  --text-number--line-height: 1.5;
+
+  --text-micro: 12px;
+  --text-micro--line-height: 1.2;
+  --text-micro--font-weight: 500;
 }
