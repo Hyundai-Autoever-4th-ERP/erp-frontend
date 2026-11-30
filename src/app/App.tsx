@@ -1,3 +1,6 @@
+import { Icon } from '@/shared/ui/icon/Icon.tsx'
+import { ICONS, type IconName } from '@/shared/ui/icon/icons.ts'
+
 export default function App() {
   return (
     <div className="flex min-h-screen bg-page">
@@ -28,6 +31,11 @@ export default function App() {
         <p className="text-caption text-sub">보조 설명 · 도움말</p>
         <p className="text-number tabular-nums text-text">1,111,111</p>
         <p className="text-number tabular-nums text-text">8,888,888</p>
+        <div className="mt-6 flex flex-wrap gap-3 text-sub">
+          {(Object.keys(ICONS) as IconName[]).map((name) => (
+            <Icon key={name} name={name} />
+          ))}
+        </div>
       </main>
     </div>
   )
