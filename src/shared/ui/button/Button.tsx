@@ -13,9 +13,9 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 }
 
 // 모든 버튼에 1px 테두리를 두고(없는 버튼은 투명), 그만큼 안쪽 여백을 1px씩 줄인다
-// Figma 테두리는 크기에 포함 X, 이렇게 해야 종료가 달라도 버튼 높이가 같음
+// Figma 테두리는 크기에 포함 X, 이렇게 해야 종류가 달라도 버튼 높이가 같음
 const SIZE_CLASS: Record<ButtonSize, string> = {
-  md: 'gap-1.5 rounded-ct1 border px-3.75 py-2 text-body-strong',
+  md: 'gap-1.5 rounded-ctl border px-3.75 py-2 text-body-strong',
   sm: 'gap-1.5 rounded-badge border px-2.25 py-1 text-label',
 }
 
@@ -73,7 +73,7 @@ export function Button({
         tone,
         busy ? 'cursor-wait' : '',
         className,
-      ].join('')}
+      ].join(' ')}
       {...props}
     >
       {busy ? (
