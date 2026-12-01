@@ -11,7 +11,7 @@ export function AppLayout() {
   return (
     <div className="flex min-h-screen bg-page">
       <Sidebar />
-      min-w-0 : flex 자식의 기본값을 풀어 넓은 표가 들어와도 본문 밀리지 않고 표
+      {/* min-w-0 : flex 자식의 기본값을 풀어 넓은 표가 들어와도 본문 밀리지 않고 표 */}
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar />
         <main className="flex flex-col gap-4 px-7 pt-4.5 pb-10">
