@@ -2,7 +2,20 @@ import { NavLink } from 'react-router'
 import { Icon } from '@/shared/ui/icon/Icon'
 import { MENU } from './menu'
 
+// 권한 표로 메뉴에 뜨는 항목 제어를 위한 import
+import { useSessionStore } from '@/shared/session/sessionStore'
+import { canAccess } from '@/app/access'
+
 export function Sidebar() {
+  // 권한
+  const role = useSessionStore((state) => state.user?.role)
+
+  // 권한 표(access.ts)로 메뉴 거르고 남은 메뉴 없는 그룹 숨기기
+  const groups = MENU.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => role && canAccess(role, item.to)),
+  })).filter((group) => group.items.length > 0)
+
   return (
     <aside className="sticky top-0 flex h-screen w-sidebar shrink-0 flex-col overflow-y-auto border-r border-line bg-side px-3 py-4.5">
       <div className="flex items-center gap-2.5 px-2 pt-0.5 pb-3.5">
@@ -12,7 +25,7 @@ export function Sidebar() {
         <span className="font-kpi text-[17px] text-ink">PARTS ERP</span>
       </div>
       <nav className="flex flex-col gap-0.5">
-        {MENU.map((group) => (
+        {groups.map((group) => (
           <div key={group.label} className="flex flex-col gap-0.5">
             <p className="px-2.5 pt-3.5 pb-1.5 text-label text-sub">
               {group.label}

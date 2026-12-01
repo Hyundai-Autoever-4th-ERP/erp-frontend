@@ -18,7 +18,7 @@ export type MenuGroup = {
   items: MenuItem[]
 }
 
-// Figma 시안 기준 전체 메뉴 - 역할별 메뉴는 이후 이슈에서 처리 예정
+// Figma 시안 기준 전체 메뉴 - 역할별 메뉴는 Sidebar에서 access.ts 로 필터링
 export const MENU: MenuGroup[] = [
   {
     label: '개요',

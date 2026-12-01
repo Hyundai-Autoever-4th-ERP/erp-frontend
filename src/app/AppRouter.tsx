@@ -15,9 +15,9 @@ import { MyPage } from '@/pages/my/MyPage'
 import { PurchaseOrderCreatePage } from '@/pages/purchase-order/PurchaseOrderCreatePage'
 import { PurchaseOrderDetailPage } from '@/pages/purchase-order/PurchaseOrderDetailPage'
 import { PurchaseOrderListPage } from '@/pages/purchase-order/PurchaseOrderListPage'
+import { SalesOrderListRoute } from './routes/SalesOrderListRoute'
 import { SalesOrderCreatePage } from '@/pages/sales-order/SalesOrderCreatePage'
 import { SalesOrderDetailPage } from '@/pages/sales-order/SalesOrderDetailPage'
-import { SalesOrderHqListPage } from '@/pages/sales-order/SalesOrderHqListPage'
 import { SalesOrderReceivePage } from '@/pages/sales-order/SalesOrderReceivePage'
 import { SalesOrderShipPage } from '@/pages/sales-order/SalesOrderShipPage'
 import { SupplierListPage } from '@/pages/supplier/SupplierListPage'
@@ -58,7 +58,7 @@ const router = createBrowserRouter([
                 element: <PurchaseOrderDetailPage />,
               },
               { path: '/suppliers', element: <SupplierListPage /> },
-              { path: '/sales-orders', element: <SalesOrderHqListPage /> },
+              { path: '/sales-orders', element: <SalesOrderListRoute /> },
               { path: '/sales-orders/new', element: <SalesOrderCreatePage /> },
               { path: '/sales-orders/:id', element: <SalesOrderDetailPage /> },
               {
