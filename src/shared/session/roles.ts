@@ -21,3 +21,12 @@ export const ROLE_LABEL: Record<Role, string> = {
 export function isBranchRole(role: Role) {
   return role === 'BRANCH_MANAGER' || role === 'BRANCH_STAFF'
 }
+
+// 로그인 직후 이동할 첫 화면
+export const ROLE_HOME: Record<Role, string> = {
+  ADMIN: '/users',
+  HQ_MANAGER: '/dashboard',
+  HQ_STAFF: '/dashboard',
+  BRANCH_MANAGER: '/inventory',
+  BRANCH_STAFF: '/inventory',
+}
