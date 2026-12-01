@@ -51,3 +51,13 @@ export const MENU: MenuGroup[] = [
     items: [{ label: '사용자 관리', to: '/users', icon: 'users' }],
   },
 ]
+
+// 주소에 해당하는 메뉴 이름, 상세 주소(/purchase-order/89)는 앞부분이 가장 길게 맞는 메뉴로 찾기
+export function findMenuLabel(pathname: string) {
+  const match = MENU.flatMap((group) => group.items)
+    .filter(
+      (item) => pathname === item.to || pathname.startsWith(`${item.to}/`),
+    )
+    .sort((a, b) => b.to.length - a.to.length)[0]
+  return match?.label
+}
