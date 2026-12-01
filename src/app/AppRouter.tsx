@@ -1,4 +1,8 @@
-import { createBrowserRouter, Navigate } from 'react-router'
+import { createBrowserRouter } from 'react-router'
+import { HomeRedirect } from './guards/HomeRedirect'
+import { RequireAuth } from './guards/RequireAuth'
+import { RequireRole } from './guards/RequireRole'
+import { AppLayout } from './layout/AppLayout'
 import { RouterProvider } from 'react-router/dom'
 import { LoginPage } from '@/pages/auth/LoginPage'
 import { PasswordChangePage } from '@/pages/auth/PasswordChangePage'
@@ -11,9 +15,9 @@ import { MyPage } from '@/pages/my/MyPage'
 import { PurchaseOrderCreatePage } from '@/pages/purchase-order/PurchaseOrderCreatePage'
 import { PurchaseOrderDetailPage } from '@/pages/purchase-order/PurchaseOrderDetailPage'
 import { PurchaseOrderListPage } from '@/pages/purchase-order/PurchaseOrderListPage'
+import { SalesOrderListRoute } from './routes/SalesOrderListRoute'
 import { SalesOrderCreatePage } from '@/pages/sales-order/SalesOrderCreatePage'
 import { SalesOrderDetailPage } from '@/pages/sales-order/SalesOrderDetailPage'
-import { SalesOrderHqListPage } from '@/pages/sales-order/SalesOrderHqListPage'
 import { SalesOrderReceivePage } from '@/pages/sales-order/SalesOrderReceivePage'
 import { SalesOrderShipPage } from '@/pages/sales-order/SalesOrderShipPage'
 import { SupplierListPage } from '@/pages/supplier/SupplierListPage'
@@ -21,34 +25,55 @@ import { NotFoundPage } from '@/pages/system/NotFoundPage'
 import { UserDetailPage } from '@/pages/user/UserDetailPage'
 import { UserListPage } from '@/pages/user/UserListPage'
 import { WarehouseListPage } from '@/pages/warehouse/WarehouseListPage'
-import { AppLayout } from './layout/AppLayout'
 
 const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
-  { path: '/password', element: <PasswordChangePage /> },
   {
-    element: <AppLayout />,
+    element: <RequireAuth />,
     children: [
-      { path: '/', element: <Navigate to="/dashboard" replace /> },
-      { path: '/dashboard', element: <DashboardPage /> },
-      { path: '/my', element: <MyPage /> },
-      { path: '/users', element: <UserListPage /> },
-      { path: '/users/:id', element: <UserDetailPage /> },
-      { path: '/items', element: <ItemListPage /> },
-      { path: '/items/:id', element: <ItemDetailPage /> },
-      { path: '/warehouses', element: <WarehouseListPage /> },
-      { path: '/inventory', element: <InventoryPage /> },
-      { path: '/inventory/history', element: <InventoryHistoryPage /> },
-      { path: '/purchase-orders', element: <PurchaseOrderListPage /> },
-      { path: '/purchase-orders/new', element: <PurchaseOrderCreatePage /> },
-      { path: '/purchase-orders/:id', element: <PurchaseOrderDetailPage /> },
-      { path: '/suppliers', element: <SupplierListPage /> },
-      { path: '/sales-orders', element: <SalesOrderHqListPage /> },
-      { path: '/sales-orders/new', element: <SalesOrderCreatePage /> },
-      { path: '/sales-orders/:id', element: <SalesOrderDetailPage /> },
-      { path: '/sales-orders/:id/ship', element: <SalesOrderShipPage /> },
-      { path: '/sales-orders/:id/receive', element: <SalesOrderReceivePage /> },
-      { path: '*', element: <NotFoundPage /> },
+      { path: '/password', element: <PasswordChangePage /> },
+      {
+        element: <AppLayout />,
+        children: [
+          { path: '/', element: <HomeRedirect /> },
+          {
+            element: <RequireRole />,
+            children: [
+              { path: '/dashboard', element: <DashboardPage /> },
+              { path: '/my', element: <MyPage /> },
+              { path: '/users', element: <UserListPage /> },
+              { path: '/users/:id', element: <UserDetailPage /> },
+              { path: '/items', element: <ItemListPage /> },
+              { path: '/items/:id', element: <ItemDetailPage /> },
+              { path: '/warehouses', element: <WarehouseListPage /> },
+              { path: '/inventory', element: <InventoryPage /> },
+              { path: '/inventory/history', element: <InventoryHistoryPage /> },
+              { path: '/purchase-orders', element: <PurchaseOrderListPage /> },
+              {
+                path: '/purchase-orders/new',
+                element: <PurchaseOrderCreatePage />,
+              },
+              {
+                path: '/purchase-orders/:id',
+                element: <PurchaseOrderDetailPage />,
+              },
+              { path: '/suppliers', element: <SupplierListPage /> },
+              { path: '/sales-orders', element: <SalesOrderListRoute /> },
+              { path: '/sales-orders/new', element: <SalesOrderCreatePage /> },
+              { path: '/sales-orders/:id', element: <SalesOrderDetailPage /> },
+              {
+                path: '/sales-orders/:id/ship',
+                element: <SalesOrderShipPage />,
+              },
+              {
+                path: '/sales-orders/:id/receive',
+                element: <SalesOrderReceivePage />,
+              },
+            ],
+          },
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
     ],
   },
 ])
