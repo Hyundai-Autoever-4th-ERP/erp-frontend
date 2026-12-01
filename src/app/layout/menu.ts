@@ -6,6 +6,10 @@ export type MenuItem = {
   label: string
   to: string
   icon: IconName
+  /**
+   * true면 주소가 정확히 같을 때만 선택 표시한다.
+   * 다른 메뉴 경로의 앞부분인 경우에만 쓴다 (예: /inventory ⊂ /inventory/history).
+   */
   end?: boolean
 }
 
