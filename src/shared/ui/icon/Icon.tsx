@@ -28,6 +28,8 @@ export function Icon({
       aria-hidden="true"
       focusable="false"
       {...props}
+
+      // 아이콘 SVG는 코드에 고정된 값만 넣으므로 안전하다. 사용자 입력은 절대 넣지 말 것 (XSS)
       dangerouslySetInnerHTML={{ __html: ICONS[name] }}
     />
   )

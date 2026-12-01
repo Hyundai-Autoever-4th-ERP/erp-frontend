@@ -73,22 +73,24 @@
   --text-kpi: 26px;
   --text-kpi--line-height: 1.2;
 
-  --text-page: 24px;
-  --text-page--line-height: 1.4;
-  --text-page--letter-spacing: -0.3px;
-  --text-page--font-weight: 500;
+  /* 제목 크기에는 title-을 붙인다. Tailwind의 text- 접두사는 색과 크기가 함께 써서,
+     색 토큰(page, card)과 이름이 같으면 text-page가 흰 글자색이 된다 (#9에서 수정) */
+  --text-title-page: 24px;
+  --text-title-page--line-height: 1.4;
+  --text-title-page--letter-spacing: -0.3px;
+  --text-title-page--font-weight: 500;
 
-  --text-focus: 22px;
-  --text-focus--line-height: 1.4;
-  --text-focus--font-weight: 500;
+  --text-title-focus: 22px;
+  --text-title-focus--line-height: 1.4;
+  --text-title-focus--font-weight: 500;
 
-  --text-modal: 18px;
-  --text-modal--line-height: 1.4;
-  --text-modal--font-weight: 500;
+  --text-title-modal: 18px;
+  --text-title-modal--line-height: 1.4;
+  --text-title-modal--font-weight: 500;
 
-  --text-card: 16px;
-  --text-card--line-height: 1.4;
-  --text-card--font-weight: 500;
+  --text-title-card: 16px;
+  --text-title-card--line-height: 1.4;
+  --text-title-card--font-weight: 500;
 
   --text-body: 14px;
   --text-body--line-height: 1.5;
