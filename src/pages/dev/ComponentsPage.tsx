@@ -4,6 +4,7 @@ import { PageHeader } from '@/shared/ui/page-header/PageHeader'
 import { StateView } from '@/shared/ui/state-view/StateView'
 import { Badge } from '@/shared/ui/badge/Badge'
 import { Notice } from '@/shared/ui/notice/Notice'
+import { CardPreview } from './CardPreview'
 import { ListToolsPreview } from './ListToolsPreview'
 import { PaginationPreview } from './PaginationPreview'
 import { TablePreview } from './TablePreview'
@@ -81,6 +82,10 @@ export function ComponentsPage() {
 
       <Section title="SegmentedTabs, FilterBar">
         <ListToolsPreview />
+      </Section>
+
+      <Section title="Card, KeyValue">
+        <CardPreview />
       </Section>
 
       <Section title="PageHeader">
