@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Button } from '@/shared/ui/button/Button'
 import { PageHeader } from '@/shared/ui/page-header/PageHeader'
 import { StateView } from '@/shared/ui/state-view/StateView'
+import { Badge } from '@/shared/ui/badge/Badge'
 
 /**
  * 공통 컴포넌트 미리보기 - (/dev/components, 개발 서버에만 등록)
@@ -39,6 +40,16 @@ export function ComponentsPage() {
           <Button size="sm" disabled>
             비활성
           </Button>
+        </div>
+      </Section>
+
+      <Section title="Badge">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge tone="blue">승인됨</Badge>
+          <Badge tone="green">입고 완료</Badge>
+          <Badge tone="amber">승인 대기</Badge>
+          <Badge tone="red">재고 부족</Badge>
+          <Badge tone="gray">취소</Badge>
         </div>
       </Section>
 
