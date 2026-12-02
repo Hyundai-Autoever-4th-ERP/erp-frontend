@@ -28,6 +28,10 @@ type TableProps<T> = {
   onSortChange?: (sort: TableSort) => void
   onRowClick?: (row: T) => void
   rowTone?: (row: T) => RowTone | undefined
+  /** 첫 조회 중: 머리줄은 그대로 두고 행 자리에 회색 막대를 보여 준다 (ST-01) */
+  loading?: boolean
+  /** 행이 하나도 없을 때 표 안에 보여 줄 내용 */
+  empty?: ReactNode
 }
 
 const ROW_TONE_CLASS: Record<RowTone, string> = {
@@ -53,6 +57,8 @@ export function Table<T>({
   onSortChange,
   onRowClick,
   rowTone,
+  loading = false,
+  empty = '조회된 항목이 없습니다.',
 }: TableProps<T>) {
   const hasFooter = columns.some((column) => column.footer !== undefined)
 
@@ -69,8 +75,11 @@ export function Table<T>({
   }
 
   return (
-    <div>
-      <table>
+    <div className="overflow-x-auto rounded-table border border-line bg-card">
+      <table
+        className="w-full border-collapse"
+        aria-busy={loading || undefined}
+      >
         <colgroup>
           {columns.map((column) => (
             <col
@@ -126,34 +135,46 @@ export function Table<T>({
         </thead>
 
         <tbody>
-          {rows.map((row) => {
-            const tone = rowTone?.(row)
-            return (
-              <tr
-                key={rowKey(row)}
-                onClick={onRowClick ? () => onRowClick(row) : undefined}
-                onKeyDown={
-                  onRowClick
-                    ? (event) => handleRowKeyDown(event, row)
-                    : undefined
-                }
-                tabIndex={onRowClick ? 0 : undefined}
-                className={`border-b border-line last:border-b-0 ${tone ? ROW_TONE_CLASS[tone] : ''} ${onRowClick ? 'cursor-pointer' : ''} ${onRowClick && tone !== 'selected' ? 'hover:bg-hover' : ''}`}
+          {loading && <SkeletonRows columns={columns} />}
+          {!loading && rows.length === 0 && (
+            <tr>
+              <td
+                colSpan={columns.length}
+                className="px-4 py-10 text-center text-body text-ter"
               >
-                {columns.map((column) => (
-                  <td
-                    key={column.key}
-                    className={`${CELL} py-2.25 text-body ${tone === 'dim' ? '' : 'text-text'} ${column.align === 'right' ? 'text-right tabular-nums' : ''}`}
-                  >
-                    {column.render(row)}
-                  </td>
-                ))}
-              </tr>
-            )
-          })}
+                {empty}
+              </td>
+            </tr>
+          )}
+          {!loading &&
+            rows.map((row) => {
+              const tone = rowTone?.(row)
+              return (
+                <tr
+                  key={rowKey(row)}
+                  onClick={onRowClick ? () => onRowClick(row) : undefined}
+                  onKeyDown={
+                    onRowClick
+                      ? (event) => handleRowKeyDown(event, row)
+                      : undefined
+                  }
+                  tabIndex={onRowClick ? 0 : undefined}
+                  className={`border-b border-line last:border-b-0 ${tone ? ROW_TONE_CLASS[tone] : ''} ${onRowClick ? 'cursor-pointer' : ''} ${onRowClick && tone !== 'selected' ? 'hover:bg-hover' : ''}`}
+                >
+                  {columns.map((column) => (
+                    <td
+                      key={column.key}
+                      className={`${CELL} py-2.25 text-body ${tone === 'dim' ? '' : 'text-text'} ${column.align === 'right' ? 'text-right tabular-nums' : ''}`}
+                    >
+                      {column.render(row)}
+                    </td>
+                  ))}
+                </tr>
+              )
+            })}
         </tbody>
 
-        {hasFooter && (
+        {hasFooter && !loading && rows.length > 0 && (
           <tfoot>
             <tr className="border-t border-line bg-soft">
               {columns.map((column) => (
@@ -170,4 +191,24 @@ export function Table<T>({
       </table>
     </div>
   )
+}
+
+const SKELETON_ROW_COUNT = 8
+
+// 로딩 중 행 자리. 막대 길이를 조금씩 달리해 실제 글자처럼 보이게 한다 (Figma skeleton)
+function SkeletonRows<T>({ columns }: { columns: TableColumn<T>[] }) {
+  return Array.from({ length: SKELETON_ROW_COUNT }, (_, rowIndex) => (
+    <tr key={rowIndex} className="border-b border-line last:border-b-0">
+      {columns.map((column, columnIndex) => (
+        <td key={column.key} className={`${CELL} py-3.25`}>
+          <div
+            className={`h-3 animate-pulse rounded-sm bg-fog ${column.align === 'right' ? 'ml-auto' : ''}`}
+            style={{
+              width: `${50 + ((rowIndex * 7 + columnIndex * 3) % 5) * 10}%`,
+            }}
+          />
+        </td>
+      ))}
+    </tr>
+  ))
 }

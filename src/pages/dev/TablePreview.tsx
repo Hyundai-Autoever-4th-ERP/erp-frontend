@@ -1,10 +1,17 @@
 import { useState } from 'react'
 import { Badge } from '@/shared/ui/badge/Badge'
+import { Button } from '@/shared/ui/button/Button'
 import {
   Table,
   type TableColumn,
   type TableSort,
 } from '@/shared/ui/table/Table'
+import {
+  CellActions,
+  CellLink,
+  CellNumber,
+  CellTwo,
+} from '@/shared/ui/table/cells'
 
 type StockRow = {
   sku: string
@@ -48,7 +55,7 @@ const COLUMNS: TableColumn<StockRow>[] = [
     header: 'SKU',
     width: 110,
     sortable: true,
-    render: (row) => row.sku,
+    render: (row) => <CellLink to={`/items/${row.sku}`}>{row.sku}</CellLink>,
   },
   { key: 'name', header: '부품명', render: (row) => row.name },
   {
@@ -76,6 +83,16 @@ const COLUMNS: TableColumn<StockRow>[] = [
     render: (row) => row.safety,
   },
   {
+    key: 'short',
+    header: '부족',
+    width: 64,
+    align: 'right',
+    render: (row) => {
+      const short = row.safety - available(row)
+      return short > 0 ? <CellNumber value={-short} tone="red" /> : '-'
+    },
+  },
+  {
     key: 'status',
     header: '상태',
     width: 120,
@@ -88,6 +105,30 @@ const COLUMNS: TableColumn<StockRow>[] = [
         <Badge tone="green">정상</Badge>
       ),
   },
+  {
+    key: 'incoming',
+    header: '입고 예정',
+    width: 170,
+    render: (row) =>
+      row.current === 0 ? (
+        <CellTwo
+          main={<CellLink to="/purchase-orders/89">PO-2026-0089</CellLink>}
+          sub="11-28"
+        />
+      ) : (
+        '-'
+      ),
+  },
+  {
+    key: 'actions',
+    header: '관리',
+    width: 90,
+    render: () => (
+      <CellActions>
+        <Button size="sm">조정</Button>
+      </CellActions>
+    ),
+  },
 ]
 
 // 미리보기용 표 예시. 정렬과 선택은 실제 화면처럼 상태로 들고 있는다
@@ -97,15 +138,28 @@ export function TablePreview() {
     direction: 'asc',
   })
   const [selectedSku, setSelectedSku] = useState('BP-FR-001')
+  const [mode, setMode] = useState<'data' | 'loading' | 'empty'>('data')
 
   return (
     <>
+      <div className="flex items-center gap-2">
+        <Button size="sm" onClick={() => setMode('data')}>
+          데이터
+        </Button>
+        <Button size="sm" onClick={() => setMode('loading')}>
+          로딩
+        </Button>
+        <Button size="sm" onClick={() => setMode('empty')}>
+          빈 결과
+        </Button>
+      </div>
       <p className="text-caption text-sub">
         정렬: {sort.key} {sort.direction}, 선택: {selectedSku}
       </p>
       <Table
         columns={COLUMNS}
-        rows={STOCK_ROWS}
+        rows={mode === 'empty' ? [] : STOCK_ROWS}
+        loading={mode === 'loading'}
         rowKey={(row) => row.sku}
         sort={sort}
         onSortChange={setSort}
