@@ -4,6 +4,7 @@ import { PageHeader } from '@/shared/ui/page-header/PageHeader'
 import { StateView } from '@/shared/ui/state-view/StateView'
 import { Badge } from '@/shared/ui/badge/Badge'
 import { Notice } from '@/shared/ui/notice/Notice'
+import { TablePreview } from './TablePreview'
 
 /**
  * 공통 컴포넌트 미리보기 - (/dev/components, 개발 서버에만 등록)
@@ -11,7 +12,7 @@ import { Notice } from '@/shared/ui/notice/Notice'
  */
 export function ComponentsPage() {
   return (
-    <div>
+    <div className="mx-auto flex max-w-300 flex-col gap-10 px-7 py-10">
       <h1 className="text-title-page text-ink">공통 컴포넌트</h1>
       <Section title="Button">
         <div className="flex flex-wrap items-center gap-2">
@@ -66,6 +67,10 @@ export function ComponentsPage() {
         <Notice tone="success" action={<Button size="sm">상세 보기</Button>}>
           PO-2026-0087 입고 처리를 완료했습니다.
         </Notice>
+      </Section>
+
+      <Section title="Table">
+        <TablePreview />
       </Section>
 
       <Section title="PageHeader">
