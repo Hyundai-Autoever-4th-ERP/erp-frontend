@@ -36,7 +36,7 @@ export function SegmentedTabs<V extends string>({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(item.value)}
-            className={`inline-flex items-center gap-1.5 rounded-badge px-3 py-1.5 text-body whitespace-nowrap ${active ? 'bg-caard font-medium text-ink shadow-sm' : 'text-sub hover:text-ink'}`}
+            className={`inline-flex items-center gap-1.5 rounded-badge px-3 py-1.5 text-body whitespace-nowrap ${active ? 'bg-card font-medium text-ink shadow-sm' : 'text-sub hover:text-ink'}`}
           >
             {item.label}
             {item.count !== undefined && (

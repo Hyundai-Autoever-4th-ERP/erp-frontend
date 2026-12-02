@@ -83,7 +83,8 @@ export function FilterBar({
               onClick={filter.onOpen}
               className="py-2 pl-3 whitespace-nowrap"
             >
-              {filter.label}: <span className="font-medium"></span>
+              {filter.label}:{' '}
+              <span className="font-medium">{filter.value}</span>
             </button>
             <button
               type="button"
