@@ -21,6 +21,7 @@ import { SalesOrderDetailPage } from '@/pages/sales-order/SalesOrderDetailPage'
 import { SalesOrderReceivePage } from '@/pages/sales-order/SalesOrderReceivePage'
 import { SalesOrderShipPage } from '@/pages/sales-order/SalesOrderShipPage'
 import { SupplierListPage } from '@/pages/supplier/SupplierListPage'
+import { ErrorPage } from '@/pages/system/ErrorPage'
 import { NotFoundPage } from '@/pages/system/NotFoundPage'
 import { UserDetailPage } from '@/pages/user/UserDetailPage'
 import { UserListPage } from '@/pages/user/UserListPage'
@@ -38,6 +39,7 @@ const router = createBrowserRouter([
           { path: '/', element: <HomeRedirect /> },
           {
             element: <RequireRole />,
+            errorElement: <ErrorPage />,
             children: [
               { path: '/dashboard', element: <DashboardPage /> },
               { path: '/my', element: <MyPage /> },
