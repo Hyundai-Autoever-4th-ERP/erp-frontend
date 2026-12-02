@@ -27,6 +27,18 @@ import { UserDetailPage } from '@/pages/user/UserDetailPage'
 import { UserListPage } from '@/pages/user/UserListPage'
 import { WarehouseListPage } from '@/pages/warehouse/WarehouseListPage'
 
+const devRoutes = import.meta.env.DEV
+  ? [
+      {
+        path: '/dev/components',
+        lazy: () =>
+          import('@/pages/dev/ComponentsPage').then((module) => ({
+            Component: module.ComponentsPage,
+          })),
+      },
+    ]
+  : []
+
 const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
   {
@@ -78,6 +90,7 @@ const router = createBrowserRouter([
       },
     ],
   },
+  ...devRoutes,
 ])
 
 export function AppRouter() {
