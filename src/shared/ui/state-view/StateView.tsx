@@ -46,7 +46,7 @@ export function StateView({
       </span>
       <h2 className="text-title-modal text-ink">{title}</h2>
       {description && (
-        <p className="max-w-130 text-body text-sub">{description}</p>
+        <p className="max-w-130 text-body break-keep text-sub">{description}</p>
       )}
       {code && <p className="text-caption text-ter tabular-nums">{code}</p>}
       {actions && <div className="flex items-center gap-2">{actions}</div>}
