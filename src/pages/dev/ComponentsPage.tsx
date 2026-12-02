@@ -4,6 +4,7 @@ import { PageHeader } from '@/shared/ui/page-header/PageHeader'
 import { StateView } from '@/shared/ui/state-view/StateView'
 import { Badge } from '@/shared/ui/badge/Badge'
 import { Notice } from '@/shared/ui/notice/Notice'
+import { PaginationPreview } from './PaginationPreview'
 import { TablePreview } from './TablePreview'
 
 /**
@@ -71,6 +72,10 @@ export function ComponentsPage() {
 
       <Section title="Table">
         <TablePreview />
+      </Section>
+
+      <Section title="Pagination">
+        <PaginationPreview />
       </Section>
 
       <Section title="PageHeader">
