@@ -8,7 +8,6 @@ import { StateView } from '@/shared/ui/state-view/StateView'
  * 화면을 그리다 예상하지 못한 오류가 나면 라우터가 흰 화면 대신 보여주는 화면 (errorElement)
  * API 호출 실패는 여기 X, 각 화면이 TanStack Query 오류 상태로 StateView 보여줌
  */
-
 export function ErrorPage() {
   const navigate = useNavigate()
   // 처음 한 번만 실행되고, 그 값이 유지되도록 함

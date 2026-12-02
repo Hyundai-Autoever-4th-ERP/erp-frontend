@@ -1,5 +1,3 @@
-// 404 페이지를 찾을 수 없습니다
-
 import { useNavigate } from 'react-router'
 import { Button } from '@/shared/ui/button/Button'
 import { StateView } from '@/shared/ui/state-view/StateView'

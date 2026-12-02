@@ -2,7 +2,7 @@ import { Outlet, useLocation } from 'react-router'
 import { ForbiddenPage } from '@/pages/system/ForbiddenPage'
 import { ROLE_HOME } from '@/shared/session/roles'
 import { useSessionStore } from '@/shared/session/sessionStore'
-import { canAccess } from '@/app/access'
+import { canAccess } from '../access'
 import { findMenuLabel } from '../layout/menu'
 
 /**
@@ -10,8 +10,6 @@ import { findMenuLabel } from '../layout/menu'
  * 주소 그대로 두고 레이아웃 내에 보여줌, 사이드바로 다른 화면 이동 가능
  * 프론트 가드는 UX, 실제 차단은 백엔드 403
  */
-
-// 통과하면 Outlet 아니면 권한 없음 화면
 export function RequireRole() {
   const user = useSessionStore((state) => state.user)
   const { pathname } = useLocation()

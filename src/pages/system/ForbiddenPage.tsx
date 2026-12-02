@@ -15,7 +15,6 @@ type ForbiddenPageProps = {
  * ST-05 권한 없음
  * pages는 app(메뉴, 권한 표)을 import할 수 없어서, 필요한 값은 RequireRole이 계산해 넘김
  */
-
 export function ForbiddenPage({
   pageName,
   homePath,
