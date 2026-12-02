@@ -1,0 +1,73 @@
+import type { ReactNode } from 'react'
+import { Button } from '@/shared/ui/button/Button'
+import { PageHeader } from '@/shared/ui/page-header/PageHeader'
+import { StateView } from '@/shared/ui/state-view/StateView'
+
+/**
+ * 공통 컴포넌트 미리보기 - (/dev/components, 개발 서버에만 등록)
+ * 새 부품 만들면 여기에서 화면으로 확인한다
+ */
+export function ComponentsPage() {
+  return (
+    <div>
+      <h1 className="text-title-page text-ink">공통 컴포넌트</h1>
+      <Section title="Button">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button>기본</Button>
+          <Button variant="primary" icon="plus">
+            구매주문 등록
+          </Button>
+          <Button variant="danger">거절</Button>
+          <Button variant="dangerFill">삭제</Button>
+          <Button variant="link" icon="chevRight">
+            전체 보기
+          </Button>
+          <Button disabled>비활성</Button>
+          <Button variant="primary" busy>
+            저장 중
+          </Button>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm">기본</Button>
+          <Button size="sm" variant="primary" icon="check">
+            승인
+          </Button>
+          <Button size="sm" variant="danger">
+            {' '}
+            거절
+          </Button>
+          <Button size="sm" disabled>
+            비활성
+          </Button>
+        </div>
+      </Section>
+
+      <Section title="PageHeader">
+        <PageHeader
+          title="재고 조회"
+          description="창고별 재고와 안전재고 상태를 확인합니다."
+          actions={<Button variant="primary">재고 조정</Button>}
+        />
+      </Section>
+
+      <Section title="StateView">
+        <StateView
+          icon="search"
+          title="조건에 맞는 재고가 없습니다"
+          description="검색이나 필터를 바꿔 다시 찾아보세요."
+          actions={<Button>필터 초기화</Button>}
+        />
+      </Section>
+    </div>
+  )
+}
+
+// 부품 하나의 예시 묶음: 이름과 예시
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-4">
+      <h2 className="text-title-card text-ink">{title}</h2>
+      {children}
+    </section>
+  )
+}
