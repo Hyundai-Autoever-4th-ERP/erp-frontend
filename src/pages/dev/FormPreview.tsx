@@ -2,12 +2,14 @@ import { useState } from 'react'
 import { FormField } from '@/shared/ui/form-field/FormField'
 import { Icon } from '@/shared/ui/icon/Icon'
 import { Input } from '@/shared/ui/input/Input'
+import { NumberInput } from '@/shared/ui/input/NumberInput'
 import { PasswordInput } from '@/shared/ui/input/PasswordInput'
 
 // 미리보기용 입력 칸 - 왼쪽은 AU-01 로그인, 오른쪽은 여러 상태 모음
 export function FormPreview() {
   const [employeeNumber, setEmployeeNumber] = useState('')
   const [password, setPassword] = useState('')
+  const [price, setPrice] = useState<number | undefined>(58000)
 
   return (
     <div className="grid grid-cols-2 items-start gap-8">
@@ -52,8 +54,9 @@ export function FormPreview() {
           />
         </FormField>
         <FormField label="단가">
-          <Input
-            defaultValue="58,000"
+          <NumberInput
+            value={price}
+            onChange={setPrice}
             suffix={<span className="text-body text-sub">원</span>}
           />
         </FormField>
