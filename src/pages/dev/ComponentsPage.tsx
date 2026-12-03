@@ -5,6 +5,7 @@ import { StateView } from '@/shared/ui/state-view/StateView'
 import { Badge } from '@/shared/ui/badge/Badge'
 import { Notice } from '@/shared/ui/notice/Notice'
 import { CardPreview } from './CardPreview'
+import { ChoicePreview } from './ChoicePreview'
 import { FormPreview } from './FormPreview'
 import { ListToolsPreview } from './ListToolsPreview'
 import { PaginationPreview } from './PaginationPreview'
@@ -91,6 +92,10 @@ export function ComponentsPage() {
 
       <Section title="FormField, Input, PasswordInput">
         <FormPreview />
+      </Section>
+
+      <Section title="Select, Textarea, RadioGroup, Checkbox">
+        <ChoicePreview />
       </Section>
 
       <Section title="PageHeader">
