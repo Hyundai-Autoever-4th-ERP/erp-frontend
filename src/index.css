@@ -42,6 +42,8 @@
   --color-gray-fg: #5f6368;
   --color-redLine: #f1b8b2;
   --color-rowWarn: #fffaf2;
+  --color-toastOk: #7ee2a8;
+  --color-toastErr: #ff8a80;
 
   /* 차트 */
   --color-chart-in: #1e8bff;

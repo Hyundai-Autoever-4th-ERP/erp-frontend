@@ -8,6 +8,7 @@ import { CardPreview } from './CardPreview'
 import { ChoicePreview } from './ChoicePreview'
 import { FormPreview } from './FormPreview'
 import { ListToolsPreview } from './ListToolsPreview'
+import { OverlayPreview } from './OverlayPreview'
 import { PaginationPreview } from './PaginationPreview'
 import { TablePreview } from './TablePreview'
 
@@ -96,6 +97,10 @@ export function ComponentsPage() {
 
       <Section title="Select, Textarea, RadioGroup, Checkbox">
         <ChoicePreview />
+      </Section>
+
+      <Section title="Modal, Toast, DropdownMenu">
+        <OverlayPreview />
       </Section>
 
       <Section title="PageHeader">
