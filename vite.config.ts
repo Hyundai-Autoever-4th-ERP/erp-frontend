@@ -20,7 +20,7 @@ export default defineConfig(({ mode }) => {
       // 브라우저 입장에서는 같은 주소 (5173)으로 보내는 것이라 CORS에 걸리지 않음
       // 다른 서비스는 연동하는 이슈에서 한 줄씩 추가한다
       proxy: {
-        '/api/auth' : {
+        '/api/auth': {
           target: env.VITE_AUTH_API_URL || 'http://localhost:8080',
           changeOrigin: true,
         },
