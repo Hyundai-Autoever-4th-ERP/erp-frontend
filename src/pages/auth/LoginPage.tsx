@@ -17,6 +17,7 @@ const HELP_DESK = 'IT 지원팀 내선 1234'
 export function LoginPage() {
   const user = useSessionStore((state) => state.user)
   const login = useSessionStore((state) => state.login)
+  const expired = useSessionStore((state) => state.expired)
 
   const [employeeNo, setEmployeeNo] = useState('')
   const [password, setPassword] = useState('')
@@ -59,6 +60,12 @@ export function LoginPage() {
           <h1 className="text-title-focus text-ink">로그인</h1>
           <p className="text-body text-sub">사번과 비밀번호를 입력하세요.</p>
         </div>
+
+        {expired && !error && (
+          <Notice tone="warn">
+            로그인 시간이 만료되었습니다. 다시 로그인하세요.
+          </Notice>
+        )}
 
         {error === 'INVALID' && (
           <Notice tone="danger">사번 또는 비밀번호가 올바르지 않습니다.</Notice>
