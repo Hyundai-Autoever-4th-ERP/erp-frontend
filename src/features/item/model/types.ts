@@ -1,0 +1,37 @@
+/** 부품 (erp-item Item) */
+export type Item = {
+  id: number
+  sku: string
+  name: string
+  category: string
+  /** EA, SET, L */
+  unit: string
+  /** 안전재고 (기본): 창고별 값이 없을 때 쓰는 기준 수량 */
+  safetyStock: number
+  /** 현재 단가 (원) */
+  unitPrice: number
+  /** false면 비활성 (삭제 대신 비활성화) */
+  active: boolean
+}
+
+/** 부품 목록 한 쪽 (erp-item ItemPage, page는 0부터) */
+export type ItemPage = {
+  content: Item[]
+  page: number
+  size: number
+  totalElements: number
+  totalPages: number
+}
+
+/** 부품 목록 조회 조건 (GET /api/v1/items) */
+export type ItemListParams = {
+  /** SKU 또는 부품명 일부 */
+  q?: string
+  /** 분류명 정확히 일치 */
+  category?: string
+  /** 생략하면 전체 */
+  active?: boolean
+  /** 0부터 */
+  page: number
+  size: number
+}

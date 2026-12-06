@@ -10,6 +10,7 @@ export function ListToolsPreview() {
   const [tab, setTab] = useState<StockTab>('ALL')
   const [keyword, setKeyword] = useState('')
   const [warehouse, setWarehouse] = useState<string>()
+  const [category, setCategory] = useState<string>()
 
   return (
     <>
@@ -34,14 +35,29 @@ export function ListToolsPreview() {
             key: 'warehouse',
             label: '창고',
             value: warehouse,
-            onOpen: () => setWarehouse('본사 중앙창고'),
+            options: [
+              { value: '본사 중앙창고', label: '본사 중앙창고' },
+              { value: '강남지점 창고', label: '강남지점 창고' },
+            ],
+            onSelect: setWarehouse,
             onClear: () => setWarehouse(undefined),
           },
-          { key: 'category', label: '분류' },
+          {
+            key: 'category',
+            label: '분류',
+            value: category,
+            options: [
+              { value: '제동', label: '제동' },
+              { value: '전장', label: '전장' },
+            ],
+            onSelect: setCategory,
+            onClear: () => setCategory(undefined),
+          },
         ]}
         onResetAll={() => {
           setKeyword('')
           setWarehouse(undefined)
+          setCategory(undefined)
         }}
         right={
           <Button size="sm" icon="download">
@@ -50,7 +66,8 @@ export function ListToolsPreview() {
         }
       />
       <p className="text-caption text-sub">
-        탭: {tab}, 검색어: {keyword || '(없음)'}, 창고: {warehouse ?? '(없음)'}
+        탭: {tab}, 검색어: {keyword || '(없음)'}, 창고: {warehouse ?? '(없음)'},
+        분류: {category ?? '(없음)'}
       </p>
     </>
   )

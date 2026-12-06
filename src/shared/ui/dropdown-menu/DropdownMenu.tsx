@@ -21,7 +21,7 @@ export type DropdownItem = {
 }
 
 /** 메뉴를 여는 버튼에 그대로 펼쳐 넣는 값 */
-type TriggerProps = {
+export type TriggerProps = {
   onClick: () => void
   'aria-expanded': boolean
   'aria-haspopup': 'menu'
