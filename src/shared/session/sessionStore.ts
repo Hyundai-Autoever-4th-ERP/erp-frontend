@@ -2,14 +2,19 @@ import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import type { Role } from './roles'
 
+/** HQ: 본사 (ADMIN 포함), BRANCH: 지점 */
+export type TenancyType = 'HQ' | 'BRANCH'
+
 export type SessionUser = {
   employeeNo: string
   name: string
   role: Role
-  branchId: number | null
-  branchName: string | null
-
-  // 본사 사람과 ADMIN은 소속 지점이 없으므로 branchId, branchName null 가능
+  email: string
+  tenancyType: TenancyType
+  /** 소속 코드, 지점이면 지점 코드 (= 창고 코드, 지점마다 창고가 1개) */
+  tenancyCode: string
+  /** 첫 로그인이나 비밀번호 초기화 직후라 비밀번호 바꿔야 하는지 */
+  passwordChangeRequired: boolean
 }
 
 type SessionState = {
