@@ -1,14 +1,19 @@
 import type { ReactNode } from 'react'
 import { Button } from '../button/Button'
+import { DropdownMenu, type TriggerProps } from '../dropdown-menu/DropdownMenu'
 import { Icon } from '../icon/Icon'
+
+export type FilterOption = { value: string; label: string }
 
 export type FilterItem = {
   key: string
   label: string
   /** 적용된 값의 표시 이름, 있으면 파랑(적용됨)으로 보인다 */
   value?: string
-  /** 필터 버튼을 눌렀을 때 (선택 목록 열기) - 목록은 드롭다운 메뉴 생성 후 연결 예정 */
-  onOpen?: () => void
+  /** 고를 수 있는 값 목록, 필터 버튼을 누르면 드롭다운으로 펼친다 */
+  options: FilterOption[]
+  /** 목록에서 값을 골랐을 때 */
+  onSelect: (value: string) => void
   /** 적용된 필터의 x를 눌렀을 때 */
   onClear?: () => void
 }
@@ -71,47 +76,9 @@ export function FilterBar({
         </label>
       )}
 
-      {filters.map((filter) =>
-        filter.value ? (
-          // 적용된 필터: 이름과 값은 다시 고르기, x는 해제, 버튼 안에 버튼 넣을 수 없어서 둘로 분리
-          <div
-            key={filter.key}
-            className="flex items-center rounded-ctl border border-tintLine bg-tint text-body text-blueD"
-          >
-            <button
-              type="button"
-              onClick={filter.onOpen}
-              className="py-2 pl-3 whitespace-nowrap"
-            >
-              {filter.label}:{' '}
-              <span className="font-medium">{filter.value}</span>
-            </button>
-            <button
-              type="button"
-              aria-label={`${filter.label} 필터 해제`}
-              onClick={filter.onClear}
-              className="py-2 pr-2.5 pl-1"
-            >
-              <Icon name="x" size={14} strokeWidth={2} />
-            </button>
-          </div>
-        ) : (
-          <button
-            key={filter.key}
-            type="button"
-            onClick={filter.onOpen}
-            className="flex items-center gap-1 rounded-ctl border border-line bg-card py-2 pr-2.5 pl-3 text-body whitespace-nowrap text-text hover:bg-fog"
-          >
-            {filter.label}
-            <Icon
-              name="chevDown"
-              size={14}
-              strokeWidth={2}
-              className="text-sub"
-            />
-          </button>
-        ),
-      )}
+      {filters.map((filter) => (
+        <FilterButton key={filter.key} filter={filter} />
+      ))}
 
       {appliedCount > 0 && onResetAll && (
         <div className="flex items-center gap-2.5 px-1">
@@ -125,6 +92,61 @@ export function FilterBar({
       )}
 
       {right && <div className="ml-auto flex items-center gap-2">{right}</div>}
+    </div>
+  )
+}
+
+// 필터 하나: 누르면 값 목록이 펼쳐진다
+function FilterButton({ filter }: { filter: FilterItem }) {
+  return (
+    <DropdownMenu
+      trigger={(props) => <FilterTrigger filter={filter} {...props} />}
+      items={filter.options.map((option) => ({
+        key: option.value,
+        label: option.label,
+        icon: option.label === filter.value ? 'check' : undefined,
+        onSelect: () => filter.onSelect(option.value),
+      }))}
+      width={180}
+    />
+  )
+}
+
+function FilterTrigger({
+  filter,
+  ...triggerProps
+}: { filter: FilterItem } & TriggerProps) {
+  if (!filter.value) {
+    return (
+      <button
+        type="button"
+        {...triggerProps}
+        className="flex items-center gap-1 rounded-ctl border border-line bg-card py-2 pr-2.5 pl-3 text-body whitespace-nowrap text-text hover:bg-fog"
+      >
+        {filter.label}
+        <Icon name="chevDown" size={14} strokeWidth={2} className="text-sub" />
+      </button>
+    )
+  }
+
+  // 적용된 필터: 이름과 값은 다시 고르기, x는 해제, 버튼 안에 버튼 넣을 수 없어서 둘로 분리
+  return (
+    <div className="flex items-center rounded-ctl border border-tintLine bg-tint text-body text-blueD">
+      <button
+        type="button"
+        {...triggerProps}
+        className="py-2 pl-3 whitespace-nowrap"
+      >
+        {filter.label}: <span className="font-medium">{filter.value}</span>
+      </button>
+      <button
+        type="button"
+        aria-label={`${filter.label} 필터 해제`}
+        onClick={filter.onClear}
+        className="py-2 pr-2.5 pl-1"
+      >
+        <Icon name="x" size={14} strokeWidth={2} />
+      </button>
     </div>
   )
 }
