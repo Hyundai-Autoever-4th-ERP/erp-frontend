@@ -46,7 +46,7 @@ export function LoginPage() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     // 폼 제출 기본 동작 (페이지 새로고침)을 막음
-    event?.preventDefault()
+    event.preventDefault()
     if (busy) return
     setSubmitted(true)
     setError(undefined)
@@ -62,9 +62,9 @@ export function LoginPage() {
         caught instanceof ApiError
           ? caught
           : new ApiError(
-            'UNKNOWN',
-            '로그인하지 못했습니다. 잠시 후 다시 시도하세요.'
-          ),
+              'UNKNOWN',
+              '로그인하지 못했습니다. 잠시 후 다시 시도하세요.',
+            ),
       )
     } finally {
       setBusy(false)
