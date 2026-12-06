@@ -1,7 +1,7 @@
 // AU-01 로그인
 import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router'
-import { DEV_LOGIN_HINT, devLogin } from '@/features/auth/model/devUsers'
+import { ApiError } from '@/shared/api/client'
 import { ROLE_HOME } from '@/shared/session/roles'
 import { useSessionStore } from '@/shared/session/sessionStore'
 import { Button } from '@/shared/ui/button/Button'
@@ -9,8 +9,7 @@ import { FormField } from '@/shared/ui/form-field/FormField'
 import { Input } from '@/shared/ui/input/Input'
 import { PasswordInput } from '@/shared/ui/input/PasswordInput'
 import { Notice } from '@/shared/ui/notice/Notice'
-
-type LoginError = 'INVALID' | 'SUSPENDED'
+import { requestLogin } from '@/features/auth/api/login'
 
 const HELP_DESK = 'IT 지원팀 내선 1234'
 
@@ -21,30 +20,55 @@ export function LoginPage() {
 
   const [employeeNo, setEmployeeNo] = useState('')
   const [password, setPassword] = useState('')
-  // 로그인 버튼을 한 번 누른 뒤부터 빈 칸 오류를 보여 준다 (처음부터 빨간 칸이면 불편하다)
+  // 로그인 버튼 한 번 누른 뒤부터 빈칸 오류 보여줌
   const [submitted, setSubmitted] = useState(false)
-  const [error, setError] = useState<LoginError>()
+  const [error, setError] = useState<ApiError>()
+  // 로그인 요청 중 (버튼 로딩, 중복 클릭 방지)
+  const [busy, setBusy] = useState(false)
   const [showHelp, setShowHelp] = useState(false)
 
-  // 로그인되면 (또는 이미 로그인한 채 /login에 오면) 역할별 첫 화면으로 보낸다
-  if (user) return <Navigate to={ROLE_HOME[user.role]} replace />
+  // 로그인되면 (이미 로그인된 채 /login 접속 시) 역할별 첫 화면으로 nav
+  // 비밀번호 바꿔야 하는 계정은 비밀번호 변경 화면으로 nav
+  if (user) {
+    return (
+      <Navigate
+        to={user.passwordChangeRequired ? '/password' : ROLE_HOME[user.role]}
+        replace
+      />
+    )
+  }
 
   const employeeNoEmpty = employeeNo.trim() === ''
   const passwordEmpty = password === ''
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const invalid = error?.code === 'INVALID_CREDENTIALS'
+  const suspended = error?.code === 'ACCOUNT_SUSPENDED'
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     // 폼 제출 기본 동작 (페이지 새로고침)을 막음
-    event.preventDefault()
+    event?.preventDefault()
+    if (busy) return
     setSubmitted(true)
     setError(undefined)
     if (employeeNoEmpty || passwordEmpty) return
 
-    const result = devLogin(employeeNo, password)
-    if (!result.ok) {
-      setError(result.reason)
-      return
+    setBusy(true)
+    try {
+      const result = await requestLogin(employeeNo, password)
+      // user가 생기면 위의 Navigate가 다음 화면으로 보냄
+      login(result.user, result.accessToken)
+    } catch (caught) {
+      setError(
+        caught instanceof ApiError
+          ? caught
+          : new ApiError(
+            'UNKNOWN',
+            '로그인하지 못했습니다. 잠시 후 다시 시도하세요.'
+          ),
+      )
+    } finally {
+      setBusy(false)
     }
-    login(result.user)
   }
 
   return (
@@ -67,14 +91,18 @@ export function LoginPage() {
           </Notice>
         )}
 
-        {error === 'INVALID' && (
+        {invalid && (
           <Notice tone="danger">사번 또는 비밀번호가 올바르지 않습니다.</Notice>
         )}
-        {error === 'SUSPENDED' && (
+        {suspended && (
           <Notice tone="danger" title="정지된 계정입니다.">
             로그인할 수 없습니다. 계정 정지 해제는 시스템 관리자에게 요청하세요.{' '}
             {HELP_DESK}
           </Notice>
+        )}
+        {/* 서버 연결 실패 등 그 밖의 오류는 받은 문구를 그대로 보여 준다 */}
+        {error && !invalid && !suspended && (
+          <Notice tone="danger">{error.message}</Notice>
         )}
 
         {/* noValidate: 브라우저 기본 말풍선 대신 우리 오류 문구를 쓴다 */}
@@ -117,11 +145,16 @@ export function LoginPage() {
               autoComplete="current-password"
             />
           </FormField>
-          <Button type="submit" variant="primary" className="w-full">
+          <Button
+            type="submit"
+            variant="primary"
+            busy={busy}
+            className="w-full"
+          >
             로그인
           </Button>
         </form>
-        {error === 'INVALID' || showHelp ? (
+        {invalid || showHelp ? (
           <Notice>
             비밀번호를 잊었다면 시스템 관리자에게 초기화를 요청하세요.{' '}
             {HELP_DESK}
@@ -137,9 +170,6 @@ export function LoginPage() {
         )}
       </div>
       <p className="text-caption text-sub">현대 파츠 통합 부품 ERP</p>
-      {import.meta.env.DEV && (
-        <p className="text-caption text-ter">{DEV_LOGIN_HINT}</p>
-      )}
     </div>
   )
 }
