@@ -1,5 +1,17 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import type { ItemListParams, ItemPage } from '../model/types'
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
+import { ApiError } from '@/shared/api/client'
+import type {
+  CreateItemInput,
+  Item,
+  ItemListParams,
+  ItemPage,
+} from '../model/types'
+
 import { MOCK_ITEMS } from './mockItems'
 
 /** 부품 쿼리 키 - 등록, 수정 뒤 목록을 다시 불러올 때 이 키로 찾는다 */
@@ -43,5 +55,31 @@ export function useItems(params: ItemListParams) {
     queryKey: itemKeys.list(params),
     queryFn: () => getItems(params),
     placeholderData: keepPreviousData,
+  })
+}
+
+/**
+ * 부품 등록 (POST /api/v1/items)
+ * 지금은 임시 데이터에 추가함, 같은 SKU에 있으면 백엔드와 같은 DUPLICATE_SKU 오류 던짐
+ * 연동 이슈 발급 시 api.post<Item>('/v1/items', input) 한 줄로 변경 예정
+ */
+export async function createItem(input: CreateItemInput): Promise<Item> {
+  await new Promise((resolve) => setTimeout(resolve, 300))
+
+  if (MOCK_ITEMS.some((item) => item.sku === input.sku)) {
+    throw new ApiError('DUPLICATE_SKU', '이미 등록된 SKU입니다.', 409)
+  }
+  const item: Item = { id: MOCK_ITEMS.length + 1, ...input, active: true }
+  MOCK_ITEMS.push(item)
+  return item
+}
+
+/** 부품 등록 - 성공하면 부품 목록을 다시 불러옴 */
+export function useCreateItem() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    // 조회는 useQuery, 등록/수정은 useMutation
+    mutationFn: createItem,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: itemKeys.all }),
   })
 }

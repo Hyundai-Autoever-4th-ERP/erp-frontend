@@ -14,6 +14,9 @@ import { Button } from '@/shared/ui/button/Button'
 import { FilterBar } from '@/shared/ui/filter-bar/FilterBar'
 import { Pagination } from '@/shared/ui/pagination/Pagination'
 import { StateView } from '@/shared/ui/state-view/StateView'
+import { useSessionStore } from '@/shared/session/sessionStore'
+import { canManageItems } from '@/features/item/model/permissions'
+import { ItemCreateModal } from '@/features/item/ui/ItemCreateModal'
 
 type StatusTab = 'ALL' | 'ACTIVE' | 'INACTIVE'
 
@@ -67,6 +70,8 @@ const COLUMNS: TableColumn<Item>[] = [
 ]
 
 export function ItemListPage() {
+  const role = useSessionStore((state) => state.user?.role)
+  const [creating, setCreating] = useState(false)
   const [tab, setTab] = useState<StatusTab>('ALL')
   const [keyword, setKeyword] = useState('')
   const [category, setCategory] = useState<string>()
@@ -110,13 +115,24 @@ export function ItemListPage() {
         title="부품 마스터"
         description="SKU 기준으로 부품을 관리합니다. 삭제 대신 비활성화합니다. 안전재고 (기본)은 창고별 값이 없을 때 쓰는 기준입니다."
         actions={
-          <Button
-            icon="refresh"
-            busy={isFetching && !isPending}
-            onClick={() => refetch()}
-          >
-            새로고침
-          </Button>
+          <>
+            <Button
+              icon="refresh"
+              busy={isFetching && !isPending}
+              onClick={() => refetch()}
+            >
+              새로고침
+            </Button>
+            {canManageItems(role) && (
+              <Button
+                variant="primary"
+                icon="plus"
+                onClick={() => setCreating(true)}
+              >
+                부품 등록
+              </Button>
+            )}
+          </>
         }
       />
 
@@ -180,6 +196,7 @@ export function ItemListPage() {
           />
         </>
       )}
+      {creating && <ItemCreateModal onClose={() => setCreating(false)} />}
     </>
   )
 }

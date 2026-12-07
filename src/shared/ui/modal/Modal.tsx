@@ -36,7 +36,11 @@ export function Modal({
   useEffect(() => {
     const dialog = dialogRef.current
     if (!dialog) return
-    if (open && !dialog.open) dialog.showModal()
+    if (open && !dialog.open) {
+      dialog.showModal()
+      // showModal은 첫 버튼(닫기)에 커서를 둠 -> 안쪽 data-autofocus칸이 있으면 그 칸으로 옮김
+      dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus()
+    }
     if (!open && dialog.open) dialog.close()
   }, [open])
 

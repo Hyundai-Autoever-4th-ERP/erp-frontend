@@ -35,3 +35,13 @@ export type ItemListParams = {
   page: number
   size: number
 }
+
+/** 부품 등록 요청 (POST /api/v1/items, 새 부품은 기본 '활성'으로 등록됨) */
+export type CreateItemInput = {
+  sku: string
+  name: string
+  category: string
+  unit: string
+  safetyStock: number
+  unitPrice: number
+}
