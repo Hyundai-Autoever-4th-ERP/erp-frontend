@@ -2,7 +2,7 @@
 
 import { useWarehouses } from '@/features/inventory/api/warehouses'
 import { WAREHOUSE_TYPE_LABEL } from '@/features/inventory/model/labels'
-import { canManageWareHhouses } from '@/features/inventory/model/permissions'
+import { canManageWarehouses } from '@/features/inventory/model/permissions'
 import {
   type Warehouse,
   type WarehouseType,
@@ -29,11 +29,12 @@ const TYPE_OPTIONS = (['HQ', 'BRANCH'] as const).map((type) => ({
 function matchTab(warehouse: Warehouse, tab: StatusTab) {
   if (tab === 'ACTIVE') return warehouse.active
   if (tab === 'INACTIVE') return !warehouse.active
+  return true
 }
 
 export function WarehouseListPage() {
   const role = useSessionStore((state) => state.user?.role)
-  const canManage = canManageWareHhouses(role)
+  const canManage = canManageWarehouses(role)
 
   const [tab, setTab] = useState<StatusTab>('ALL')
   const [keyword, setKeyword] = useState('')
@@ -170,7 +171,8 @@ export function WarehouseListPage() {
             {
               key: 'type',
               label: '유형',
-              //
+              // 필터 버튼에는 표시 이름을 넘김 (HQ -> 본사)
+              value: type && WAREHOUSE_TYPE_LABEL[type],
               options: TYPE_OPTIONS,
               onSelect: (value) => changeType(value as WarehouseType),
               onClear: () => changeType(undefined),

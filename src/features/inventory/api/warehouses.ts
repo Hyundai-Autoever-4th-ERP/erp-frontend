@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { MOCK_WAREHOUSES } from './mockWarehouse'
+import { MOCK_WAREHOUSES } from './mockWarehouses'
 import type { Warehouse } from '../model/types'
 
 /** 창고 쿼리 키 - 등록, 수정 뒤 목록을 다시 불러올 때 이 키로 찾음 */
