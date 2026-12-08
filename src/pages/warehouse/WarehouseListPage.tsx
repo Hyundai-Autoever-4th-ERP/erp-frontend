@@ -3,6 +3,7 @@
 import { useWarehouses } from '@/features/inventory/api/warehouses'
 import { WAREHOUSE_TYPE_LABEL } from '@/features/inventory/model/labels'
 import { canManageWarehouses } from '@/features/inventory/model/permissions'
+import { WarehouseCreateModal } from '@/features/inventory/ui/WarehouseCreateModal'
 import {
   type Warehouse,
   type WarehouseType,
@@ -42,6 +43,7 @@ export function WarehouseListPage() {
   // 화면의 쪽 번호는 1부터
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
+  const [creating, setCreating] = useState(false)
 
   const { data: warehouses = [], isPending, isError, refetch } = useWarehouses()
 
@@ -141,6 +143,17 @@ export function WarehouseListPage() {
             ? '본사 창고와 지점 창고를 관리합니다. 재고가 있는 창고는 비활성화할 수 없습니다.'
             : '창고 목록을 조회합니다. 등록, 수정은 본사 매니저가 합니다.'
         }
+        actions={
+          canManage && (
+            <Button
+              variant="primary"
+              icon="plus"
+              onClick={() => setCreating(true)}
+            >
+              창고 등록
+            </Button>
+          )
+        }
       />
 
       <div className="flex flex-wrap items-center gap-3">
@@ -212,6 +225,7 @@ export function WarehouseListPage() {
           />
         </>
       )}
+      {creating && <WarehouseCreateModal onClose={() => setCreating(false)} />}
     </>
   )
 }
