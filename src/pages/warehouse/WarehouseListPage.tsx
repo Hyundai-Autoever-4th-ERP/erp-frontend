@@ -4,6 +4,7 @@ import { useWarehouses } from '@/features/inventory/api/warehouses'
 import { WAREHOUSE_TYPE_LABEL } from '@/features/inventory/model/labels'
 import { canManageWarehouses } from '@/features/inventory/model/permissions'
 import { WarehouseCreateModal } from '@/features/inventory/ui/WarehouseCreateModal'
+import { WarehouseEditModal } from '@/features/inventory/ui/WarehouseEditModal'
 import { WarehouseStatusModal } from '@/features/inventory/ui/WarehouseStatusModal'
 import {
   type Warehouse,
@@ -47,6 +48,8 @@ export function WarehouseListPage() {
   const [creating, setCreating] = useState(false)
   // 비활성화 또는 활성화할 창고 (없으면 모달 닫힘)
   const [statusTarget, setStatusTarget] = useState<Warehouse>()
+  // 정보를 수정할 창고 (없으면 모달 닫힘)
+  const [editTarget, setEditTarget] = useState<Warehouse>()
 
   const { data: warehouses = [], isPending, isError, refetch } = useWarehouses()
 
@@ -122,15 +125,24 @@ export function WarehouseListPage() {
           {
             key: 'manage',
             header: '관리',
-            width: 88,
+            width: 140,
             render: (warehouse: Warehouse) => (
-              <Button
-                size="sm"
-                variant="link"
-                onClick={() => setStatusTarget(warehouse)}
-              >
-                {warehouse.active ? '비활성화' : '활성화'}
-              </Button>
+              <div className="flex items-center gap-3">
+                <Button
+                  size="sm"
+                  variant="link"
+                  onClick={() => setEditTarget(warehouse)}
+                >
+                  수정
+                </Button>
+                <Button
+                  size="sm"
+                  variant="link"
+                  onClick={() => setStatusTarget(warehouse)}
+                >
+                  {warehouse.active ? '비활성화' : '활성화'}
+                </Button>
+              </div>
             ),
           },
         ]
@@ -252,6 +264,12 @@ export function WarehouseListPage() {
         <WarehouseStatusModal
           warehouse={statusTarget}
           onClose={() => setStatusTarget(undefined)}
+        />
+      )}
+      {editTarget && (
+        <WarehouseEditModal
+          warehouse={editTarget}
+          onClose={() => setEditTarget(undefined)}
         />
       )}
     </>
