@@ -4,6 +4,7 @@ import { useWarehouses } from '@/features/inventory/api/warehouses'
 import { WAREHOUSE_TYPE_LABEL } from '@/features/inventory/model/labels'
 import { canManageWarehouses } from '@/features/inventory/model/permissions'
 import { WarehouseCreateModal } from '@/features/inventory/ui/WarehouseCreateModal'
+import { WarehouseStatusModal } from '@/features/inventory/ui/WarehouseStatusModal'
 import {
   type Warehouse,
   type WarehouseType,
@@ -44,6 +45,8 @@ export function WarehouseListPage() {
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
   const [creating, setCreating] = useState(false)
+  // 비활성화 또는 활성화할 창고 (없으면 모달 닫힘)
+  const [statusTarget, setStatusTarget] = useState<Warehouse>()
 
   const { data: warehouses = [], isPending, isError, refetch } = useWarehouses()
 
@@ -113,6 +116,25 @@ export function WarehouseListPage() {
           <Badge tone="gray">비활성</Badge>
         ),
     },
+    // 권한 있는 역할만 관리 칸 보여줌
+    ...(canManage
+      ? [
+          {
+            key: 'manage',
+            header: '관리',
+            width: 88,
+            render: (warehouse: Warehouse) => (
+              <Button
+                size="sm"
+                variant="link"
+                onClick={() => setStatusTarget(warehouse)}
+              >
+                {warehouse.active ? '비활성화' : '활성화'}
+              </Button>
+            ),
+          },
+        ]
+      : []),
   ]
 
   // 조건이 바뀌면 첫 쪽부터 다시 본다
@@ -226,6 +248,12 @@ export function WarehouseListPage() {
         </>
       )}
       {creating && <WarehouseCreateModal onClose={() => setCreating(false)} />}
+      {statusTarget && (
+        <WarehouseStatusModal
+          warehouse={statusTarget}
+          onClose={() => setStatusTarget(undefined)}
+        />
+      )}
     </>
   )
 }
