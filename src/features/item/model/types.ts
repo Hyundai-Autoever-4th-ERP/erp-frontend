@@ -45,3 +45,8 @@ export type CreateItemInput = {
   safetyStock: number
   unitPrice: number
 }
+
+/** 부품 수정 요청 (PATCH /api/v1/items/{sku}, 바꿀 항목만 보냄, SKU와 단위는 못 바꿈) */
+export type UpdateItemInput = Partial<
+  Pick<Item, 'name' | 'category' | 'safetyStock' | 'unitPrice' | 'active'>
+>

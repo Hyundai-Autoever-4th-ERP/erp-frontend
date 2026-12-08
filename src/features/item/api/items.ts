@@ -10,6 +10,7 @@ import type {
   Item,
   ItemListParams,
   ItemPage,
+  UpdateItemInput,
 } from '../model/types'
 
 import { MOCK_ITEMS } from './mockItems'
@@ -80,6 +81,36 @@ export function useCreateItem() {
   return useMutation({
     // 조회는 useQuery, 등록/수정은 useMutation
     mutationFn: createItem,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: itemKeys.all }),
+  })
+}
+
+/**
+ * 부품 수정 (PATCH /api/v1/items/{sku}) - 비활성화는 { active: false }
+ * 지금은 임시 데이터를 바꿈, SKU가 없으면 백엔드와 같은 ITEM_NOT_FOUND 오류 던짐
+ * 연동 이슈 발급되면 api.patch<Item>(`/v1/items/${encodeURIComponent(sku)}`, input) 한 줄로 변경 예정
+ */
+export async function updateItem(
+  sku: string,
+  input: UpdateItemInput,
+): Promise<Item> {
+  await new Promise((resolve) => setTimeout(resolve, 300))
+
+  const index = MOCK_ITEMS.findIndex((item) => item.sku === sku)
+  if (index === -1) {
+    throw new ApiError('ITEM_NOT_FOUND', '해당 SKU의 부품이 없습니다.', 404)
+  }
+  const item: Item = { ...MOCK_ITEMS[index], ...input }
+  MOCK_ITEMS[index] = item
+  return item
+}
+
+/** 부품 수정 - 성공하면 부품 목록을 다시 불러옴 */
+export function useUpdateItem() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ sku, input }: { sku: string; input: UpdateItemInput }) =>
+      updateItem(sku, input),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: itemKeys.all }),
   })
 }
