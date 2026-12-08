@@ -17,6 +17,7 @@ import { StateView } from '@/shared/ui/state-view/StateView'
 import { useSessionStore } from '@/shared/session/sessionStore'
 import { canManageItems } from '@/features/item/model/permissions'
 import { ItemCreateModal } from '@/features/item/ui/ItemCreateModal'
+import { ItemDeactivateModal } from '@/features/item/ui/ItemDeactivateModal'
 
 type StatusTab = 'ALL' | 'ACTIVE' | 'INACTIVE'
 
@@ -72,6 +73,7 @@ const COLUMNS: TableColumn<Item>[] = [
 export function ItemListPage() {
   const role = useSessionStore((state) => state.user?.role)
   const [creating, setCreating] = useState(false)
+  const [deactivating, setDeactivating] = useState<Item>()
   const [tab, setTab] = useState<StatusTab>('ALL')
   const [keyword, setKeyword] = useState('')
   const [category, setCategory] = useState<string>()
@@ -89,6 +91,28 @@ export function ItemListPage() {
     page: page - 1,
     size: pageSize,
   })
+
+  // 권한 있는 역할만 관리 열을 붙임, 이미 비활성인 부품은 버튼 X
+  const columns: TableColumn<Item>[] = canManageItems(role)
+    ? [
+        ...COLUMNS,
+        {
+          key: 'manage',
+          header: '관리',
+          width: 88,
+          render: (item) =>
+            item.active && (
+              <Button
+                size="sm"
+                variant="link"
+                onClick={() => setDeactivating(item)}
+              >
+                비활성화
+              </Button>
+            ),
+        },
+      ]
+    : COLUMNS
 
   // 조건이 바뀌면 첫 쪽부터 다시 본다
   const changeTab = (value: StatusTab) => {
@@ -177,7 +201,7 @@ export function ItemListPage() {
       ) : (
         <>
           <Table
-            columns={COLUMNS}
+            columns={columns}
             rows={data?.content ?? []}
             rowKey={(item) => item.sku}
             rowTone={(item) => (item.active ? undefined : 'dim')}
@@ -197,6 +221,12 @@ export function ItemListPage() {
         </>
       )}
       {creating && <ItemCreateModal onClose={() => setCreating(false)} />}
+      {deactivating && (
+        <ItemDeactivateModal
+          item={deactivating}
+          onClose={() => setDeactivating(undefined)}
+        />
+      )}
     </>
   )
 }
