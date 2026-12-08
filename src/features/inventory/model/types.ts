@@ -17,3 +17,14 @@ export type Warehouse = {
 
 /** 창고 등록 요청 (POST /api/inventory/warehouses, 새 창고는 활성으로 시작) */
 export type CreateWarehouseInput = Omit<Warehouse, 'id' | 'active'> // 서버에서 정하는 값 제외
+
+/**
+ * 창고 수정 요청 (PATCH /api/inventory/warehouses/{id}, 보낸 항목 바뀜)
+ * - 코드 유형 변경 불가
+ * - active: false는 비활성화, true는 다시 활성화
+ */
+export type UpdateWarehouseInput = Partial<
+  Pick<Warehouse, 'name' | 'address' | 'active'>
+> & {
+  supplyWarehouseCode?: string
+}
