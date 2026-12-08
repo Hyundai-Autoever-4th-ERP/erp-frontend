@@ -14,3 +14,6 @@ export type Warehouse = {
   /** false면 비활성 */
   active: boolean
 }
+
+/** 창고 등록 요청 (POST /api/inventory/warehouses, 새 창고는 활성으로 시작) */
+export type CreateWarehouseInput = Omit<Warehouse, 'id' | 'active'> // 서버에서 정하는 값 제외

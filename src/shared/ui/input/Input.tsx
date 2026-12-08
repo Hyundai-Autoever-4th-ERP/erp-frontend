@@ -7,6 +7,8 @@ import { fieldBoxClass } from './fieldBox'
 export type InputProps = InputHTMLAttributes<HTMLInputElement> & {
   /** 입력창 안 왼쪽 아이콘 (예: search) */
   icon?: IconName
+  /** 입력창 안 왼쪽 고정 글자 (예: 창고 코드 앞자리 WH-BR-) */
+  leading?: string
   /** 입력창 안 오른쪽 끝 (단위 글자, 아이콘, 버튼) */
   suffix?: ReactNode
   /** 오류 테두리 - FormField 안에서는 message가 error일 때 자동으로 켜진다 */
@@ -22,6 +24,7 @@ export type InputProps = InputHTMLAttributes<HTMLInputElement> & {
  */
 export function Input({
   icon,
+  leading,
   suffix,
   invalid,
   align = 'left',
@@ -38,6 +41,10 @@ export function Input({
       className={`flex items-center gap-2 px-2.75 py-2.25 ${fieldBoxClass({ disabled, invalid: isInvalid })} ${className}`}
     >
       {icon && <Icon name={icon} size={16} className="shrink-0 text-ter" />}
+      {/* 고정 글자와 입력 글자가 한 단어처럼 붙어 보이게 간격을 없앰 */}
+      {leading && (
+        <span className="-mr-2 shrink-0 text-body text-sub">{leading}</span>
+      )}
       <input
         id={id ?? field?.id}
         disabled={disabled}
