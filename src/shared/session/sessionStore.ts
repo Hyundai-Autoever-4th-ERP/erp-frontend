@@ -9,7 +9,7 @@ export type SessionUser = {
   employeeNo: string
   name: string
   role: Role
-  email: string
+  email: string | null
   tenancyType: TenancyType
   /** 소속 코드, 지점이면 지점 코드 (= 창고 코드, 지점마다 창고가 1개) */
   tenancyCode: string

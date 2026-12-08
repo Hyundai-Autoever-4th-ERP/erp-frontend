@@ -8,7 +8,7 @@ type LoginResponse = {
   refreshToken: string
   name: string
   role: Role
-  email: string
+  email: string | null
   employeeNumber: string
   tenancyType: TenancyType
   tenancyCode: string
