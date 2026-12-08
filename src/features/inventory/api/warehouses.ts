@@ -1,9 +1,4 @@
-import {
-  useQuery,
-  useMutation,
-  useQueryClient,
-  QueryClient,
-} from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError } from '@/shared/api/client'
 import { MOCK_WAREHOUSES } from './mockWarehouses'
 import type { CreateWarehouseInput, Warehouse } from '../model/types'
@@ -75,10 +70,10 @@ export async function createWarehouse(
 
 /** 창고 등록 - 성공하면 창고 목록 다시 불러옴 */
 export function useCreateWarehouse() {
-  const QueryClient = useQueryClient()
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: createWarehouse,
     onSuccess: () =>
-      QueryClient.invalidateQueries({ queryKey: warehouseKeys.all }),
+      queryClient.invalidateQueries({ queryKey: warehouseKeys.all }),
   })
 }
