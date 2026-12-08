@@ -1,0 +1,16 @@
+/** HQ: 본사 창고, BRANCH: 지점 창고 (지점마다 창고 1개) */
+export type WarehouseType = 'HQ' | 'BRANCH'
+
+/** 창고(erp-inventory WarehouseResponse) */
+export type Warehouse = {
+  id: number
+  /** 예) WH-HQ-001, WH-BR-001 (지점 창고 코드 = 지점 코드) */
+  code: string
+  name: string
+  type: WarehouseType
+  address: string
+  /** 지점 창고에 부품을 보내는 본사 창고 코드, 본사 창고는 null */
+  supplyWarehouseCode: string | null
+  /** false면 비활성 */
+  active: boolean
+}
