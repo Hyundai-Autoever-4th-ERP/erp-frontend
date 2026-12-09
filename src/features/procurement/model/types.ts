@@ -42,3 +42,16 @@ export type CreateVendorInput = {
   phone?: string
   address?: string
 }
+
+/** 공급사 수정 요청 (PATCH /api/v1/vendors/{code}, 보낸 항목만 바뀜)
+ * - 코드는 바꿀 수 없음, 공급사명 비울 수 없음
+ * - 담당자, 연락처, 주소는 ''을 보내면 비울 수 있음
+ * - active: false는 거래 중단, true는 거래 재개
+ */
+export type UpdateVendorInput = {
+  name?: string
+  contactPerson?: string
+  phone?: string
+  address?: string
+  active?: boolean
+}

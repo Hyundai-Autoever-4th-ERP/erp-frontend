@@ -4,6 +4,7 @@ import type {
   VendorPage,
   Vendor,
   CreateVendorInput,
+  UpdateVendorInput,
 } from '../model/types'
 import {
   keepPreviousData,
@@ -17,6 +18,7 @@ import {
 export const vendorKeys = {
   all: ['vendors'] as const,
   list: (params: VendorListParams) => ['vendors', 'list', params] as const,
+  detail: (code: string) => ['vendors', 'detail', code] as const,
 }
 
 /**
@@ -69,6 +71,40 @@ export function useCreateVendor() {
   return useMutation({
     mutationFn: createVendor,
     onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: vendorKeys.all }),
+  })
+}
+
+/** 공급사 상세 조회 (GET /api/v1/vendors/{code}, 비활성 공급사도 조회됨) */
+export function getVendor(code: string) {
+  return api.get<Vendor>(`/v1/vendors/${encodeURIComponent(code)}`)
+}
+
+/** 공급사 상세 쿼리 - 수정 모달을 열 때 담당자, 연락처, 주소를 채우려고 씀 */
+export function useVendor(code: string) {
+  return useQuery({
+    queryKey: vendorKeys.detail(code),
+    queryFn: () => getVendor(code),
+  })
+}
+
+/** 공급사 수정, 거래 중단, 재개 (PATCH /api/v1/vendors/{code}, ADMIN과 HQ_MANAGER만)
+ * - 다른 사람이 먼저 저장했으면 409 CONCURRENT_MODIFICATION
+ */
+export function updateVendor(code: string, input: UpdateVendorInput) {
+  return api.patch<Vendor>(`/v1/vendors/${encodeURIComponent(code)}`, input)
+}
+
+/**
+ * 공급사 수정 - 끝나면 성공, 실패와 관계없이 목록과 상세를 다시 불러옴
+ * (동시 수정 충돌이면 최신 값을 받아와야 다시 시도할 수 있음)
+ */
+export function useUpdateVendor() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ code, input }: { code: string; input: UpdateVendorInput }) =>
+      updateVendor(code, input),
+    onSettled: () =>
       queryClient.invalidateQueries({ queryKey: vendorKeys.all }),
   })
 }

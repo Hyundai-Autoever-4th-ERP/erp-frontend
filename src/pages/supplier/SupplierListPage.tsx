@@ -4,6 +4,8 @@ import { useVendorCounts, useVendors } from '@/features/procurement/api/vendors'
 import { canManageVendors } from '@/features/procurement/model/permissions'
 import type { VendorSummary } from '@/features/procurement/model/types'
 import { VendorCreateModal } from '@/features/procurement/ui/VendorCreateModal'
+import { VendorEditModal } from '@/features/procurement/ui/VendorEditModal'
+import { VendorStatusModal } from '@/features/procurement/ui/VendorStatusModal'
 import { useDebouncedValue } from '@/shared/lib/useDebouncedValue'
 import { useSessionStore } from '@/shared/session/sessionStore'
 import { Badge } from '@/shared/ui/badge/Badge'
@@ -49,7 +51,12 @@ const COLUMNS: TableColumn<VendorSummary>[] = [
 
 export function SupplierListPage() {
   const role = useSessionStore((state) => state.user?.role)
+  const canManage = canManageVendors(role)
   const [creating, setCreating] = useState(false)
+  // 정보를 수정할 공급사 (없으면 모달 닫힘)
+  const [editTarget, setEditTarget] = useState<VendorSummary>()
+  // 비활성화 또는 활성화할 공급사 (없으면 모달 닫힘)
+  const [statusTarget, setStatusTarget] = useState<VendorSummary>()
   const [tab, setTab] = useState<StatusTab>('ALL')
   const [keyword, setKeyword] = useState('')
   // 화면의 쪽 번호는 1부터, API에 보낼 때 1 뺌
@@ -66,6 +73,36 @@ export function SupplierListPage() {
     size: pageSize,
   })
   const counts = useVendorCounts(debouncedKeyword)
+
+  // 권한 있는 역할만 관리 칸을 붙임
+  const columns: TableColumn<VendorSummary>[] = canManage
+    ? [
+        ...COLUMNS,
+        {
+          key: 'manage',
+          header: '관리',
+          width: 140,
+          render: (vendor) => (
+            <div className="flex items-center gap-3">
+              <Button
+                size="sm"
+                variant="link"
+                onClick={() => setEditTarget(vendor)}
+              >
+                수정
+              </Button>
+              <Button
+                size="sm"
+                variant="link"
+                onClick={() => setStatusTarget(vendor)}
+              >
+                {vendor.active ? '비활성화' : '활성화'}
+              </Button>
+            </div>
+          ),
+        },
+      ]
+    : COLUMNS
 
   // 조건이 바뀌면 첫 쪽부터 다시 본다
   const changeTab = (value: StatusTab) => {
@@ -91,7 +128,7 @@ export function SupplierListPage() {
             >
               새로고침
             </Button>
-            {canManageVendors(role) && (
+            {canManage && (
               <Button
                 variant="primary"
                 icon="plus"
@@ -135,7 +172,7 @@ export function SupplierListPage() {
       ) : (
         <>
           <Table
-            columns={COLUMNS}
+            columns={columns}
             rows={data?.content ?? []}
             rowKey={(vendor) => vendor.code}
             rowTone={(vendor) => (vendor.active ? undefined : 'dim')}
@@ -155,6 +192,18 @@ export function SupplierListPage() {
         </>
       )}
       {creating && <VendorCreateModal onClose={() => setCreating(false)} />}
+      {editTarget && (
+        <VendorEditModal
+          vendor={editTarget}
+          onClose={() => setEditTarget(undefined)}
+        />
+      )}
+      {statusTarget && (
+        <VendorStatusModal
+          vendor={statusTarget}
+          onClose={() => setStatusTarget(undefined)}
+        />
+      )}
     </>
   )
 }
