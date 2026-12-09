@@ -17,7 +17,7 @@ export const warehouseKeys = {
  * 백엔드는 페이지 없이 전체 목록 줌 -> 검색, 필터, 패이지 나누기 (화면 처리)
  */
 export function getWarehouses() {
-  return api.get<Warehouse[]>('/inventory/warehouse')
+  return api.get<Warehouse[]>('/inventory/warehouses')
 }
 
 /** 창고 목록 쿼리 - 재고 화면의 창고 필터, 상단 바의 지점 이름에서도 같이 씀 */
@@ -29,8 +29,8 @@ export function useWarehouses() {
 }
 
 /** 창고 등록 (POST /api/inventory/warehouses)
- * 지금은 임시 데이터에 추가, 백엔드와 동일 규칙으로 오류 던지기
- * 연동 이슈 발급 이후 api.post<Warehouse>('/inventory/warehouses', input) 한 줄로 변경 예정임
+ * - 같은 코드가 있으면 409 DUPLICATED_WAREHOUSE_CODE
+ * - 공급 창고가 활성 본사 창고가 아니면 400 INVALID_SUPPLY_WAREHOUSE
  */
 export function createWarehouse(input: CreateWarehouseInput) {
   return api.post<Warehouse>('/inventory/warehouses', input)
@@ -48,8 +48,8 @@ export function useCreateWarehouse() {
 
 /**
  * 창고 수정 (PATCH /api/inventory/warehouses/{id} - 비활성화는 active: false)
- * 지금은 임시 데이터 변경, 백엔드와 동일 규칙으로 오류 던짐
- * 연동 이슈 발급 시 api.patch<Warehouse>(`/inventory/warehouses/${id}`, input) 한 줄로 변경 예정
+ * - 보낸 항목만 바뀜
+ * - 공급 중인 활성 지점이 있는 창고 비활성화 시 409 WAREHOUSE_IN_USE
  */
 export function updateWarehouse(id: number, input: UpdateWarehouseInput) {
   return api.patch<Warehouse>(`/inventory/warehouses/${id}`, input)
