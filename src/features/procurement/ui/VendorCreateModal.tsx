@@ -117,8 +117,20 @@ export function VendorCreateModal({ onClose }: VendorCreateModalProps) {
     >
       {error && !duplicate && <Notice tone="danger">{error.message}</Notice>}
       {/* 등록 버튼은 footer에 있어서 form 속성으로 이 form과 연결 */}
-      <form>
-        <FormField>
+      <form
+        id={formId}
+        noValidate
+        onSubmit={handleSubmit}
+        className="grid grid-cols-2 gap-x-4 gap-y-4.5"
+      >
+        <FormField
+          label="공급사 코드"
+          required
+          help="숫자 3자리, 등록 후 바꿀 수 없습니다."
+          message={
+            duplicate ? { tone: 'error', text: error.message } : undefined
+          }
+        >
           <Input
             leading={CODE_PREFIX}
             value={form.codeNumber}
@@ -165,6 +177,8 @@ export function VendorCreateModal({ onClose }: VendorCreateModalProps) {
           <Input
             value={form.address}
             onChange={(event) => change({ address: event.target.value })}
+            placeholder="예) 경기도 화성시 남양읍"
+            maxLength={200}
           />
         </FormField>
       </form>
