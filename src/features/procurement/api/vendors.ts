@@ -92,7 +92,7 @@ export function useVendor(code: string) {
  * - 다른 사람이 먼저 저장했으면 409 CONCURRENT_MODIFICATION
  */
 export function updateVendor(code: string, input: UpdateVendorInput) {
-  return api.patch<Vendor>(`v1/vendors/${encodeURIComponent(code)}`, input)
+  return api.patch<Vendor>(`/v1/vendors/${encodeURIComponent(code)}`, input)
 }
 
 /**

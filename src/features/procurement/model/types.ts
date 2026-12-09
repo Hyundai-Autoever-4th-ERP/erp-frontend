@@ -52,6 +52,6 @@ export type UpdateVendorInput = {
   name?: string
   contactPerson?: string
   phone?: string
-  addrss?: string
+  address?: string
   active?: boolean
 }

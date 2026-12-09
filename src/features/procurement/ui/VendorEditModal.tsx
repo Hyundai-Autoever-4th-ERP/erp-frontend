@@ -130,7 +130,7 @@ function VendorEditForm({
             type="submit"
             form={formId}
             variant="primary"
-            disabled={!changed || filled}
+            disabled={!changed || !filled}
             busy={updateVendor.isPending}
           >
             저장
