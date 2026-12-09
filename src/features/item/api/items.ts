@@ -29,7 +29,7 @@ export function getItems(params: ItemListParams) {
 }
 
 /** 부품 목록 쿼리 - 조건 변경되어도 새 결과가 나올 때까지 이전 목록 보여줌 */
-export function useItem(params: ItemListParams) {
+export function useItems(params: ItemListParams) {
   return useQuery({
     queryKey: itemKeys.list(params),
     queryFn: () => getItems(params),
