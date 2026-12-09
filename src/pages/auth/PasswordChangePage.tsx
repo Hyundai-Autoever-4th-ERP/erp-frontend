@@ -1,6 +1,6 @@
 import { useChangePassword } from '@/features/auth/api/password'
 import {
-  meetsPasswordRulse,
+  meetsPasswordRules,
   PASSWORD_RULES,
 } from '@/features/auth/model/passwordRules'
 import { ApiError } from '@/shared/api/client'
@@ -30,8 +30,8 @@ export function PasswordChangePage() {
   // 첫 로그인이나 초기화 직후면 바꿔야 서비스를 쓸 수 있어서 취소가 없음
   const required = user?.passwordChangeRequired ?? false
 
-  const rulesMet = meetsPasswordRulse(newPassword)
-  const matched = confirmPassword !== '' && confirmPassword == newPassword
+  const rulesMet = meetsPasswordRules(newPassword)
+  const matched = confirmPassword !== '' && confirmPassword === newPassword
   const canSubmit = currentPassword !== '' && rulesMet && matched
   // 현재 비밀번호가 틀린 오류는 그 칸 아래 / 나머지는 위쪽 안내로 표기
   const wrongCurrent = error?.code === 'INVALID_PASSWORD'
@@ -89,7 +89,7 @@ export function PasswordChangePage() {
         </div>
         <div className="flex flex-col gap-1.5">
           <h1 className="text-title-focus text-ink">
-            {required ? '임시 비밀번호를 변경해 주세요.' : '비밀번호 변경'}
+            {required ? '임시 비밀번호를 변경해 주세요' : '비밀번호 변경'}
           </h1>
           <p className="text-body text-sub">
             {required

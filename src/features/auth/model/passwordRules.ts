@@ -9,6 +9,6 @@ export const PASSWORD_RULES = [
 ]
 
 /** 새 비밀번호가 규칙을 모두 만족하였는지 */
-export function meetsPasswordRulse(value: string) {
+export function meetsPasswordRules(value: string) {
   return PASSWORD_RULES.every((rule) => rule.test(value))
 }
