@@ -16,13 +16,15 @@ export default defineConfig(({ mode }) => {
       },
     },
     server: {
-      // 화면에서 보낸 /api/auth 요청을 개발 서버가 Auth 서버로 대신 전달함
-      // 브라우저 입장에서는 같은 주소 (5173)으로 보내는 것이라 CORS에 걸리지 않음
-      // 다른 서비스는 연동하는 이슈에서 한 줄씩 추가한다
+      // 화면에서 보낸 /api 요청을 개발 서버가 Gateway로 대신 전달함
+      // 브라우저 입장에서는 같은 주소 (5173)으로 보내는 것 -> CORS에 걸리지 않음
+      // 모든 서비스가 Gateway로 모임, /api 한 줄이면 됨
       proxy: {
-        '/api/auth': {
-          target: env.VITE_AUTH_API_URL || 'http://localhost:8080',
+        '/api': {
+          target: env.VITE_API_URL || 'http://localhost:8080',
           changeOrigin: true,
+          // 서버 인증서가 정식이 아니어도 전달 (IP 주소 https 서버용)
+          secure: false,
         },
       },
     },

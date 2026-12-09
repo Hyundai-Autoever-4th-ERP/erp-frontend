@@ -95,7 +95,8 @@ function UserText({ user }: { user: SessionUser }) {
       </span>
       <span className="text-caption text-sub">
         {ROLE_LABEL[user.role]}
-        {user.branchName ? `, ${user.branchName}` : ''}
+        {/* 지점 이름은 창고 API 준비 후 지점 코드로 조회해 바꿀 예정 */}
+        {user.tenancyType === 'BRANCH' ? `, ${user.tenancyCode}` : ''}
       </span>
     </span>
   )

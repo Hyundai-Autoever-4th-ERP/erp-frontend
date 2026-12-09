@@ -60,7 +60,7 @@ function toApiError(error: unknown): ApiError {
     if (body?.error) {
       return new ApiError(body.error.code, body.error.message, status)
     }
-    if (!error.response) {
+    if (!error.response || (status && status >= 502 && status <= 504)) {
       return new ApiError(
         'NETWORK',
         '서버에 연결할 수 없습니다. 잠시 후 다시 시도하세요.',
