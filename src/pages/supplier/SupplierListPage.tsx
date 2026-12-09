@@ -1,8 +1,11 @@
 // PO-04 공급사 관리
 
 import { useVendorCounts, useVendors } from '@/features/procurement/api/vendors'
+import { canManageVendors } from '@/features/procurement/model/permissions'
 import type { VendorSummary } from '@/features/procurement/model/types'
+import { VendorCreateModal } from '@/features/procurement/ui/VendorCreateModal'
 import { useDebouncedValue } from '@/shared/lib/useDebouncedValue'
+import { useSessionStore } from '@/shared/session/sessionStore'
 import { Badge } from '@/shared/ui/badge/Badge'
 import { Button } from '@/shared/ui/button/Button'
 import { FilterBar } from '@/shared/ui/filter-bar/FilterBar'
@@ -45,6 +48,8 @@ const COLUMNS: TableColumn<VendorSummary>[] = [
 ]
 
 export function SupplierListPage() {
+  const role = useSessionStore((state) => state.user?.role)
+  const [creating, setCreating] = useState(false)
   const [tab, setTab] = useState<StatusTab>('ALL')
   const [keyword, setKeyword] = useState('')
   // 화면의 쪽 번호는 1부터, API에 보낼 때 1 뺌
@@ -78,13 +83,24 @@ export function SupplierListPage() {
         title="공급사"
         description="구매주문을 보낼 공급사를 관리합니다. 비활성 공급사는 새 구매주문에서 고를 수 없습니다."
         actions={
-          <Button
-            icon="refresh"
-            busy={isFetching && !isPending}
-            onClick={() => refetch()}
-          >
-            새로고침
-          </Button>
+          <>
+            <Button
+              icon="refresh"
+              busy={isFetching && !isPending}
+              onClick={() => refetch()}
+            >
+              새로고침
+            </Button>
+            {canManageVendors(role) && (
+              <Button
+                variant="primary"
+                icon="plus"
+                onClick={() => setCreating(true)}
+              >
+                공급사 등록
+              </Button>
+            )}
+          </>
         }
       />
 
@@ -138,6 +154,7 @@ export function SupplierListPage() {
           />
         </>
       )}
+      {creating && <VendorCreateModal onClose={() => setCreating(false)} />}
     </>
   )
 }

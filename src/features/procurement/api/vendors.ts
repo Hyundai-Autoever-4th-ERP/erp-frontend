@@ -1,6 +1,17 @@
 import { api } from '@/shared/api/client'
-import type { VendorListParams, VendorPage } from '../model/types'
-import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query'
+import type {
+  VendorListParams,
+  VendorPage,
+  Vendor,
+  CreateVendorInput,
+} from '../model/types'
+import {
+  keepPreviousData,
+  useQueries,
+  useQuery,
+  useMutation,
+  useQueryClient,
+} from '@tanstack/react-query'
 
 /** 공급사 쿼리 키 - 등록, 수정 뒤 목록을 다시 불러올 때 이 키로 찾음 */
 export const vendorKeys = {
@@ -42,4 +53,22 @@ export function useVendorCounts(keyword?: string) {
     (result) => result.data?.totalElements,
   )
   return { all, active, inactive }
+}
+
+/**
+ * 공급사 등록 (POST /api/v1/vendors, ADMIN과 HQ_MANAGER만)
+ * - 같은 코드가 있으면 409 VENDOR_CODE_DUPLICATED
+ */
+export function createVendor(input: CreateVendorInput) {
+  return api.post<Vendor>('/v1/vendors', input)
+}
+
+/** 공급사 등록 - 성공하면 목록과 탭 건수를 다시 불러옴 */
+export function useCreateVendor() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: createVendor,
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: vendorKeys.all }),
+  })
 }

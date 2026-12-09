@@ -26,3 +26,19 @@ export type VendorListParams = {
   page: number
   size: number
 }
+
+/** 공급사 상세 (erp-procurement VendorDetailResponse) */
+export type Vendor = VendorSummary & {
+  contactPerson: string | null
+  phone: string | null
+  address: string | null
+}
+
+/** 공급사 등록 요청 (POST /api/v1/vendors, 새 공급사는 항상 활성) */
+export type CreateVendorInput = {
+  code: string
+  name: string
+  contactPerson?: string
+  phone?: string
+  address?: string
+}
