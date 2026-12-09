@@ -14,7 +14,7 @@ export const warehouseKeys = {
 
 /**
  * 창고 목록 조회 (GET /api/inventory/warehouses)
- * 백엔드는 페이지 없이 전체 목록 줌 -> 검색, 필터, 패이지 나누기 (화면 처리)
+ * 백엔드는 페이지 없이 전체 목록 줌 -> 검색, 필터, 페이지 나누기 (화면 처리)
  */
 export function getWarehouses() {
   return api.get<Warehouse[]>('/inventory/warehouses')
@@ -29,7 +29,7 @@ export function useWarehouses() {
 }
 
 /** 창고 등록 (POST /api/inventory/warehouses)
- * - 같은 코드가 있으면 409 DUPLICATED_WAREHOUSE_CODE
+ * - 같은 코드가 있으면 409 DUPLICATE_WAREHOUSE_CODE
  * - 공급 창고가 활성 본사 창고가 아니면 400 INVALID_SUPPLY_WAREHOUSE
  */
 export function createWarehouse(input: CreateWarehouseInput) {
