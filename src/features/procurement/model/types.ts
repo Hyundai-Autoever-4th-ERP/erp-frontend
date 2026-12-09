@@ -13,7 +13,7 @@ export type VendorPage = {
   page: number
   size: number
   totalElements: number
-  totlaPages: number
+  totalPages: number
 }
 
 /** 공급사 목록 조회 조건 (GET /api/v1/vendors) */

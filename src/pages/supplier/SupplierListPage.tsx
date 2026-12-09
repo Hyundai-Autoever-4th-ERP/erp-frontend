@@ -80,7 +80,7 @@ export function SupplierListPage() {
         actions={
           <Button
             icon="refresh"
-            busy={isFetching && isPending}
+            busy={isFetching && !isPending}
             onClick={() => refetch()}
           >
             새로고침
