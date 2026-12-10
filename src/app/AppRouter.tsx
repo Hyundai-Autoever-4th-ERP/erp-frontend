@@ -12,6 +12,7 @@ import { InventoryPage } from '@/pages/inventory/InventoryPage'
 import { ItemDetailPage } from '@/pages/item/ItemDetailPage'
 import { ItemListPage } from '@/pages/item/ItemListPage'
 import { MyPage } from '@/pages/my/MyPage'
+import { MyPasswordPage } from '@/pages/my/MyPasswordPage'
 import { PurchaseOrderCreatePage } from '@/pages/purchase-order/PurchaseOrderCreatePage'
 import { PurchaseOrderDetailPage } from '@/pages/purchase-order/PurchaseOrderDetailPage'
 import { PurchaseOrderListPage } from '@/pages/purchase-order/PurchaseOrderListPage'
@@ -55,6 +56,7 @@ const router = createBrowserRouter([
             children: [
               { path: '/dashboard', element: <DashboardPage /> },
               { path: '/my', element: <MyPage /> },
+              { path: '/my/password', element: <MyPasswordPage /> },
               { path: '/users', element: <UserListPage /> },
               { path: '/users/:id', element: <UserDetailPage /> },
               { path: '/items', element: <ItemListPage /> },

@@ -14,6 +14,7 @@ const BRANCH: readonly Role[] = ['BRANCH_MANAGER', 'BRANCH_STAFF']
 export const ACCESS: Record<string, readonly Role[]> = {
   '/dashboard': HQ,
   '/my': ALL,
+  '/my/password': ALL,
   '/users': ['ADMIN'],
   '/users/:id': ['ADMIN'],
   '/items': ALL,

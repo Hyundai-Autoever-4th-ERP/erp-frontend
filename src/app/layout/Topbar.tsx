@@ -7,7 +7,7 @@ import {
 import { DropdownMenu } from '@/shared/ui/dropdown-menu/DropdownMenu'
 import { Icon } from '@/shared/ui/icon/Icon'
 
-// 상단바: 오른쪽 프로필 버튼을 누르면 마이페이지, 비밀번호 변경, 로그아웃 메뉴가 열린다
+// 상단바: 오른쪽 프로필 버튼을 누르면 마이페이지, 로그아웃 메뉴가 열린다 (비밀번호 변경은 마이 페이지에서)
 export function Topbar() {
   const user = useSessionStore((state) => state.user)
   const logout = useSessionStore((state) => state.logout)
@@ -32,12 +32,6 @@ export function Topbar() {
             label: '마이페이지',
             icon: 'user',
             onSelect: () => navigate('/my'),
-          },
-          {
-            key: 'password',
-            label: '비밀번호 변경',
-            icon: 'key',
-            onSelect: () => navigate('/password'),
           },
           'divider',
           {
