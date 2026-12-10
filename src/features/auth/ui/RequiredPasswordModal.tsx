@@ -48,7 +48,7 @@ export function RequiredPasswordModal() {
         )}
       />
       {user && (
-        <p>
+        <p className="flex items-center justify-center gap-2 border-t border-line pt-4 text-caption text-sub">
           {user.name} ({user.employeeNo}), {ROLE_LABEL[user.role]}
           {user.tenancyType === 'BRANCH' ? `, ${user.tenancyCode}` : ''}
           <Button variant="link" size="sm" onClick={signOut}>
