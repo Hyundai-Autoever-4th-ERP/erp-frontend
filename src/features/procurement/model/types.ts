@@ -128,3 +128,45 @@ export type PurchaseOrderKpi = {
   /** 확정이면서 도착 예정일이 지난 발주 (confirmed에 포함) */
   delayed: number
 }
+
+/** 구매주문 품목 한 줄 (erp-procurement PurchaseOrderLineResponse) */
+export type PurchaseOrderLine = {
+  lineNo: number
+  sku: string
+  /** 작성 시점 부품명 */
+  unitPrice: number
+  quantity: number
+  /** 지금까지 입고된 수량 */
+  receivedQuantity: number
+  /** 단가 x 수량 */
+  lineAmount: number
+}
+
+/** 구매주문 상세 (erp-procurement PurchaseOrderDetailResponse) */
+export type PurchaseOrderDetail = Omit<
+  PurchaseOrderSummary,
+  'lineCount' | 'expectedArrival'
+> & {
+  targetWarehouseCode: string
+  expectedArrival: string
+  note: string | null
+  confirmedBy: string | null
+  confirmedAt: string | null
+  receivedBy: string | null
+  cancelledBy: string | null
+  cancelReason: string | null
+  lines: PurchaseOrderLine[]
+}
+
+/**
+ * 구매주문 작성 요청 (POST /api/v1/purchase-orders, 작성 중 상태로 만들어짐)
+ * - 품목은 SKU와 수량만 보냄, 부품명과 단가는 서버가 작성 시점 값으로 채움
+ * - 품목 1~100개, 같은 SKU는 한 줄, 도착 예정일은 오늘(한국 시간) 이후
+ */
+export type CreatePurchaseOrderInput = {
+  vendorCode: string
+  targetWarehouseCode: string
+  expectedArrival: string
+  note?: string
+  lines: { sku: string; quantity: number }[]
+}

@@ -3,8 +3,15 @@ import type {
   PurchaseOrderKpi,
   PurchaseOrderListParams,
   PurchaseOrderPage,
+  CreatePurchaseOrderInput,
+  PurchaseOrderDetail,
 } from '../model/types'
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useQuery,
+  useMutation,
+  useQueryClient,
+} from '@tanstack/react-query'
 
 /** 구매주문 쿼리 키 - 작성, 확정, 취소 뒤 목록과 현황 다시 불러올 때 쓰는 키 */
 export const purchaseOrderKeys = {
@@ -42,5 +49,45 @@ export function usePurchaseOrderSummary() {
   return useQuery({
     queryKey: purchaseOrderKeys.summary(),
     queryFn: getPurchaseOrderSummary,
+  })
+}
+
+/** 구매주문 작성 (POST /api/v1/purchase-orders, 작성 중 상태로 저장)
+ * - 거래 중단 공급사나 부품이면 409 VENDOR_INACTIVE, ITEM_INACTIVE
+ */
+export function createPurchaseOrder(input: CreatePurchaseOrderInput) {
+  return api.post<PurchaseOrderDetail>('/v1/purchase-orders', input)
+}
+
+/** 구매주문 작성 - 성공하면 목록과 현황을 다시 불러옴 */
+export function useCreatePurchaseOrder() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: createPurchaseOrder,
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: purchaseOrderKeys.all }),
+  })
+}
+
+/**
+ * 구매주문 확정 (POST /api/v1/purchase-orders/{poNumber}/confirm, 본문 없음)
+ * - 작성 중 상태만 확정 가능, 아니면 409 PURCHASE_ORDER_INVALID_STATUS
+ * - 공급사가 거래 중단이면 409 VENDOR_INACTIVE
+ */
+export function confirmPurchaseOrder(poNumber: string) {
+  return api.post<PurchaseOrderDetail>(
+    `v1/purchase-orders/${encodeURIComponent(poNumber)}/confirm`,
+  )
+}
+
+/** 구매주문 확정 - 성공, 실패와 관계없이 목록과 현황을 다시 불러옴 */
+export function useConfirmPurchaseOrder() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    // 데이터 바꾸는 요청에 쓰는 훅 useMutation
+    mutationFn: confirmPurchaseOrder, // 실제로 서버에 요청 보내는 함수
+    onSettled: () =>
+      // 요청이 끝났을 때 실행 (onSuccess: 성공 시에만 / onError: 실패 시에만 / onSettled: 언제든)
+      queryClient.invalidateQueries({ queryKey: purchaseOrderKeys.all }),
   })
 }
