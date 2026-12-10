@@ -3,7 +3,10 @@ import { Icon } from '../icon/Icon'
 
 type ModalProps = {
   open: boolean
-  /** 닫기 버튼, Esc 키, 바깥 어두운 곳을 눌렀을 때 닫을지 말지는 화면이 정함 */
+  /**
+   * 닫기 버튼, Esc 키, 바깥 어두운 곳을 눌렀을 때 닫을지 말지는 화면이 정함
+   * 넘기지 않으면 닫을 수 없는 모달 (닫기 버튼이 없고 Esc, 바깥 클릭도 무시)
+   */
   onClose?: () => void
   title: string
   /** 제목 아래 회색 설명 */
@@ -22,10 +25,6 @@ type ModalProps = {
  */
 export function Modal({
   open,
-  /**
-   * 닫기 버튼, Esc 키, 바깥 어두운 곳을 눌렀을 때 닫을지 말지는 화면이 정함
-   * 넘기지 않으면 닫을 수 없는 모달 (닫기 버튼이 없고 Esc, 바깥 클릭도 무시)
-   */
   onClose,
   title,
   description,
