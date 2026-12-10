@@ -13,6 +13,10 @@ import { Icon } from '@/shared/ui/icon/Icon'
 type PasswordChangeFormProps = {
   /** 현재 비밀번호 칸 이름 (첫 로그인이면 임시 비밀번호라고 알려 줌) */
   currentLabel: string
+  /** 현재 비밀번호 칸 아래 회색 도움말 */
+  currentHelp?: string
+  /** 현재 비밀번호의 앞뒤 공백을 지울지 (임시 비밀번호는 공백이 없어서 붙여 넣을 때 딸려온 공백만 지움) */
+  trimCurrent?: boolean
   /** 폼 맨 아래 버튼 자리, 버튼 on/off 가능하게 지금 상태 넘겨 줌 */
   actions: (state: { canSubmit: boolean; pending: boolean }) => ReactNode
 }
@@ -25,6 +29,8 @@ type PasswordChangeFormProps = {
  */
 export function PasswordChangeForm({
   currentLabel,
+  currentHelp,
+  trimCurrent = false,
   actions,
 }: PasswordChangeFormProps) {
   const navigate = useNavigate()
@@ -81,6 +87,7 @@ export function PasswordChangeForm({
       <FormField
         label={currentLabel}
         required
+        help={currentHelp}
         message={
           wrongCurrent ? { tone: 'error', text: error.message } : undefined
         }
@@ -88,11 +95,14 @@ export function PasswordChangeForm({
         <PasswordInput
           value={currentPassword}
           onChange={(event) => {
-            setCurrentPassword(event.target.value)
+            const value = event.target.value
+            setCurrentPassword(trimCurrent ? value.trim() : value)
             clearError()
           }}
           autoComplete="current-password"
+          // 페이지에서는 autoFocus, 모달에서는 data-autofocus로 처음 커서를 둠
           autoFocus
+          data-autofocus
         />
       </FormField>
       <div className="flex flex-col gap-2">
