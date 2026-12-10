@@ -57,9 +57,7 @@ export function PasswordChangeForm({
       },
       {
         onSuccess: () => {
-          toast.success(
-            '비밀번호를 변경했습니다. 새 비밀번호로 로그인했습니다.',
-          )
+          toast.success('비밀번호를 변경했습니다. 새 비밀번호로 로그인하세요.')
           logout()
           navigate('/login', { replace: true })
         },

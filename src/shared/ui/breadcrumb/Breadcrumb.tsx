@@ -1,4 +1,4 @@
-import { Fragment } from 'react/jsx-runtime'
+import { Fragment } from 'react'
 import { Link } from 'react-router'
 import { Icon } from '../icon/Icon'
 
@@ -18,7 +18,7 @@ type BreadcrumbProps = {
  */
 export function Breadcrumb({ items }: BreadcrumbProps) {
   return (
-    <nav>
+    <nav aria-label="경로" className="flex items-center gap-1.5 text-caption">
       <Icon name="chevLeft" size={15} strokeWidth={2} className="text-sub" />
       {items.map((item, index) => (
         <Fragment key={item.label}>
