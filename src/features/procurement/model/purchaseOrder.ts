@@ -1,6 +1,6 @@
 import type { BadgeTone } from '@/shared/ui/badge/Badge'
 import type { PurchaseOrderStatus, PurchaseOrderSummary } from './types'
-import { daysBetween, toMonthDay } from '@/shared/lib/data'
+import { daysBetween, toMonthDay } from '@/shared/lib/date'
 
 /** 구매주문 상태 이름과 배지 색 */
 export const PO_STATUS: Record<

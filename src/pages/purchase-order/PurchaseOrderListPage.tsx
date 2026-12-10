@@ -4,7 +4,7 @@ import {
   usePurchaseOrders,
   usePurchaseOrderSummary,
 } from '@/features/procurement/api/purchaseOrders'
-import { useVendor, useVendors } from '@/features/procurement/api/vendors'
+import { useVendors } from '@/features/procurement/api/vendors'
 import {
   arrivalNote,
   isDelayed,
@@ -14,7 +14,7 @@ import type {
   PurchaseOrderStatus,
   PurchaseOrderSummary,
 } from '@/features/procurement/model/types'
-import { recentMonths, today } from '@/shared/lib/data'
+import { recentMonths, today } from '@/shared/lib/date'
 import { formatNumber } from '@/shared/lib/format'
 import { useDebouncedValue } from '@/shared/lib/useDebouncedValue'
 import { Badge } from '@/shared/ui/badge/Badge'

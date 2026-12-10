@@ -1,8 +1,8 @@
 import { api } from '@/shared/api/client'
-import {
+import type {
   PurchaseOrderKpi,
-  type PurchaseOrderListParams,
-  type PurchaseOrderPage,
+  PurchaseOrderListParams,
+  PurchaseOrderPage,
 } from '../model/types'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 
@@ -10,7 +10,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 export const purchaseOrderKeys = {
   all: ['purchase-orders'] as const,
   list: (params: PurchaseOrderListParams) =>
-    ['purchase-order', 'list', params] as const,
+    ['purchase-orders', 'list', params] as const,
   summary: () => ['purchase-orders', 'summary'] as const,
 }
 

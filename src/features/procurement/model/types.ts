@@ -75,6 +75,7 @@ export type PurchaseOrderSummary = {
   status: PurchaseOrderStatus
   /** 도착 예정일 (yyyy-MM-dd), 정하지 않은 작성 중 발주는 null */
   expectedArrival: string | null
+  receivedAt: string | null
   cancelledAt: string | null
   /** 작성자 사번 */
   createdBy: string
