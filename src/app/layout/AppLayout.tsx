@@ -1,6 +1,8 @@
 import { Outlet } from 'react-router'
 import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
+import { RequiredPasswordModal } from '@/features/auth/ui/RequiredPasswordModal'
+import { useSessionStore } from '@/shared/session/sessionStore'
 
 /**
  * 로그인 후 모든 화면을 감싸는 틀 (figma 셸 : 사이드바 232 + 상단바 60)
@@ -8,6 +10,8 @@ import { Topbar } from './Topbar'
  */
 
 export function AppLayout() {
+  const user = useSessionStore((state) => state.user)
+
   return (
     <div className="flex min-h-screen bg-page">
       <Sidebar />
@@ -18,6 +22,8 @@ export function AppLayout() {
           <Outlet />
         </main>
       </div>
+      {/* 비밀번호를 바꿔야 하는 계정은 어느 화면에 있든 변경 모달이 덮음 */}
+      {user?.passwordChangeRequired && <RequiredPasswordModal />}
     </div>
   )
 }

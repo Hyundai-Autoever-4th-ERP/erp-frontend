@@ -28,15 +28,8 @@ export function LoginPage() {
   const [showHelp, setShowHelp] = useState(false)
 
   // 로그인되면 (이미 로그인된 채 /login 접속 시) 역할별 첫 화면으로 nav
-  // 비밀번호 바꿔야 하는 계정은 비밀번호 변경 화면으로 nav
-  if (user) {
-    return (
-      <Navigate
-        to={user.passwordChangeRequired ? '/password' : ROLE_HOME[user.role]}
-        replace
-      />
-    )
-  }
+  // 비밀번호 바꿔야 하는 계정도 첫 화면으로 가고, 그 위에 변경 모달이 뜸 (AppLayout)
+  if (user) return <Navigate to={ROLE_HOME[user.role]} replace />
 
   const employeeNoEmpty = employeeNo.trim() === ''
   const passwordEmpty = password === ''

@@ -5,7 +5,6 @@ import { RequireRole } from './guards/RequireRole'
 import { AppLayout } from './layout/AppLayout'
 import { RouterProvider } from 'react-router/dom'
 import { LoginPage } from '@/pages/auth/LoginPage'
-import { PasswordChangePage } from '@/pages/auth/PasswordChangePage'
 import { DashboardPage } from '@/pages/dashboard/DashboardPage'
 import { InventoryHistoryPage } from '@/pages/inventory/InventoryHistoryPage'
 import { InventoryPage } from '@/pages/inventory/InventoryPage'
@@ -45,7 +44,6 @@ const router = createBrowserRouter([
   {
     element: <RequireAuth />,
     children: [
-      { path: '/password', element: <PasswordChangePage /> },
       {
         element: <AppLayout />,
         children: [
