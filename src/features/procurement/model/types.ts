@@ -55,3 +55,76 @@ export type UpdateVendorInput = {
   address?: string
   active?: boolean
 }
+
+/**
+ * 구매주문 상태 (erp-procurement PurchaseOrderStatus)
+ * - DRAFT 작성 중, CONFIRMED 확정 (입고 대기), RECEIVED 입고 완료, CANCELLED 취소
+ */
+export type PurchaseOrderStatus =
+  'DRAFT' | 'CONFIRMED' | 'RECEIVED' | 'CANCELLED'
+
+/** 구매주문 목록 한 줄 (erp-procurement PurchaseOrderSummaryResponse) */
+export type PurchaseOrderSummary = {
+  poNumber: string
+  vendorCode: string
+  vendorName: string
+  /** 품목 수 */
+  lineCount: number
+  /** 총액 (원, 부가세 별도) */
+  totalAmount: number
+  status: PurchaseOrderStatus
+  /** 도착 예정일 (yyyy-MM-dd), 정하지 않은 작성 중 발주는 null */
+  expectedArrival: string | null
+  receivedAt: string | null
+  cancelledAt: string | null
+  /** 작성자 사번 */
+  createdBy: string
+  createdByName: string
+  createdAt: string
+}
+
+/** 상태 탭 건수 - 상태 조건만 빼고 나머지 검색 조건 적용한 건수 */
+export type PurchaseOrderStatusCounts = {
+  all: number
+  draft: number
+  confirmed: number
+  received: number
+  cancelled: number
+}
+
+/** 구매주문 목록 응답 (페이지 + 상태 탭 건수) */
+export type PurchaseOrderPage = {
+  content: PurchaseOrderSummary[]
+  page: number
+  size: number
+  totalElements: number
+  totalPages: number
+  statusCounts: PurchaseOrderStatusCounts
+}
+
+/**
+ * 구매주문 목록 조회 조건 (GET /api/v1/purchase-orders)
+ * - from, to는 작성일 기준 (yyyy-MM-dd), 둘 다 보내거나 둘 다 생략, 최대 365일
+ * - keyword는 발주번호나 공급사명의 일부
+ */
+export type PurchaseOrderListParams = {
+  status?: PurchaseOrderStatus
+  vendorCode?: string
+  from?: string
+  to?: string
+  keyword?: string
+  page: number
+  size: number
+}
+
+/** 구매주문 현황 숫자 (GET /api/v1/purchase-orders/summary, 검색 조건과 관계없는 전체 현황) */
+export type PurchaseOrderKpi = {
+  /** 취소를 뺀 전체 */
+  activeTotal: number
+  /** 작성 중 */
+  draft: number
+  /** 확정 (입고 대기) */
+  confirmed: number
+  /** 확정이면서 도착 예정일이 지난 발주 (confirmed에 포함) */
+  delayed: number
+}

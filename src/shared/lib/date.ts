@@ -1,0 +1,33 @@
+// 날짜 계산 도우미 - 서버와 주고받는 날짜는 yyyy-MM-dd 문자열 (한국 시간)
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/** Date를 내 컴퓨터 시간 기준 yyyy-MM-dd로 (toISOString은 UTC라 새벽에 하루 밀림) */
+export function toDateString(date: Date) {
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${date.getFullYear()}-${month}-${day}`
+}
+
+/** 오늘 (yyyy-MM-dd) */
+export function today() {
+  return toDateString(new Date())
+}
+
+/** 최근 몇 달 기간 (오늘 포함, 예: 12-10 기준 1개월은 11-11 ~ 12-10) */
+export function recentMonths(months: number) {
+  const from = new Date()
+  from.setMonth(from.getMonth() - months)
+  from.setDate(from.getDate() + 1)
+  return { from: toDateString(from), to: today() }
+}
+
+/** 두 날짜 (yyyy-MM-dd) 사이 일수, to가 더 늦으면 양수 */
+export function daysBetween(from: string, to: string) {
+  return Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS)
+}
+
+/** 날짜나 일시 문자열에서 월-일만 (2026-11-18T09:30:00 -> 11-18) */
+export function toMonthDay(value: string) {
+  return value.slice(5, 10)
+}
