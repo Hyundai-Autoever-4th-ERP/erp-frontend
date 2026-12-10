@@ -4,7 +4,7 @@ import { Icon } from '../icon/Icon'
 type ModalProps = {
   open: boolean
   /** 닫기 버튼, Esc 키, 바깥 어두운 곳을 눌렀을 때 닫을지 말지는 화면이 정함 */
-  onClose: () => void
+  onClose?: () => void
   title: string
   /** 제목 아래 회색 설명 */
   description?: ReactNode
@@ -22,6 +22,10 @@ type ModalProps = {
  */
 export function Modal({
   open,
+  /**
+   * 닫기 버튼, esc 키, 바깥 어두운 곳 눌렀을 때 닫을지 말지는 화면이 결정하도록 수정
+   * 넘기지 않으면 닫을 수 없는 모달
+   */
   onClose,
   title,
   description,
@@ -51,11 +55,16 @@ export function Modal({
       // Esc 키: 브라우저가 바로 닫지 않게 막고, 닫을지는 화면 재량으로 설정
       onCancel={(event) => {
         event.preventDefault()
-        onClose()
+        onClose?.()
+      }}
+      // 브라우저가 Esc 막지 못하고 강제로 닫는 경우 있음 (사용자 동작 없이 Esc 누를 때)
+      // 아직 열려 있어야 하면 다시 엶
+      onClose={() => {
+        if (open) dialogRef.current?.showModal()
       }}
       // 모달 바깥을 누르면 dialog 자신이 늘림, 안쪽 누르면 안쪽 요소가 눌림
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose()
+        if (event.target === event.currentTarget) onClose?.()
       }}
       style={{ width }}
       className="m-auto max-h-[calc(100vh-32px)] max-w-[calc(100vw-32px)] rounded-modal bg-card p-0 shadow-lg backdrop:bg-ink/45"
@@ -73,14 +82,16 @@ export function Modal({
                 </p>
               )}
             </div>
-            <button
-              type="button"
-              aria-label="닫기"
-              onClick={onClose}
-              className="flex size-7 shrink-0 items-center justify-center rounded-badge text-sub hover:bg-fog"
-            >
-              <Icon name="x" size={16} strokeWidth={2} />
-            </button>
+            {onClose && (
+              <button
+                type="button"
+                aria-label="닫기"
+                onClick={onClose}
+                className="flex size-7 shrink-0 items-center justify-center rounded-badge text-sub hover:bg-fog"
+              >
+                <Icon name="x" size={16} strokeWidth={2} />
+              </button>
+            )}
           </div>
           {children}
           {footer && <div className="flex justify-end gap-2">{footer}</div>}
