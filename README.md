@@ -16,9 +16,12 @@ React + Vite + TypeScript, Zustand, TanStack Query, Tailwind
 ## 실행
 
 ```bash
+cp .env.example .env
 npm install
 npm run dev # 개발 서버 http://localhost:5173
 ```
+
+Vite는 브라우저의 `/api` 요청을 `.env`의 `VITE_API_URL`로 전달한다. 팀 개발 서버를 쓸 때는 예제 값을 그대로 사용하고, 로컬 Gateway를 쓸 때는 `http://localhost:8080`으로 설정한다. 주소에는 `/api`를 붙이지 않는다. [통합 Swagger](https://cog-erp.duckdns.org/swagger-ui/index.html)
 
 ## 스크립트
 
