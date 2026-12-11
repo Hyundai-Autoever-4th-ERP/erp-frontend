@@ -6,7 +6,7 @@ import type { VendorSummary } from '@/features/procurement/model/types'
 import { VendorCreateModal } from '@/features/procurement/ui/VendorCreateModal'
 import { VendorEditModal } from '@/features/procurement/ui/VendorEditModal'
 import { VendorStatusModal } from '@/features/procurement/ui/VendorStatusModal'
-import { useDebouncedValue } from '@/shared/lib/useDebouncedValue'
+import { oneOf, useListParams } from '@/shared/lib/useListParams'
 import { useSessionStore } from '@/shared/session/sessionStore'
 import { Badge } from '@/shared/ui/badge/Badge'
 import { Button } from '@/shared/ui/button/Button'
@@ -18,7 +18,8 @@ import { StateView } from '@/shared/ui/state-view/StateView'
 import { Table, type TableColumn } from '@/shared/ui/table/Table'
 import { useState } from 'react'
 
-type StatusTab = 'ALL' | 'ACTIVE' | 'INACTIVE'
+const STATUS_TABS = ['ALL', 'ACTIVE', 'INACTIVE'] as const
+type StatusTab = (typeof STATUS_TABS)[number]
 
 // 탭 값을 조회 조건 active로 바꾼다 (전체는 조건 X)
 const TAB_ACTIVE: Record<StatusTab, boolean | undefined> = {
@@ -57,22 +58,18 @@ export function SupplierListPage() {
   const [editTarget, setEditTarget] = useState<VendorSummary>()
   // 비활성화 또는 활성화할 공급사 (없으면 모달 닫힘)
   const [statusTarget, setStatusTarget] = useState<VendorSummary>()
-  const [tab, setTab] = useState<StatusTab>('ALL')
-  const [keyword, setKeyword] = useState('')
-  // 화면의 쪽 번호는 1부터, API에 보낼 때 1 뺌
-  const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(20)
-
-  // 입력 멈추고 0.3초 뒤에 조회
-  const debouncedKeyword = useDebouncedValue(keyword.trim()) || undefined
+  // 검색 조건은 주소에 둠 (뒤로 가기, 새로고침해도 유지)
+  const params = useListParams()
+  const tab = oneOf(params.get('status'), STATUS_TABS) ?? 'ALL'
 
   const { data, isPending, isError, refetch, isFetching } = useVendors({
-    keyword: debouncedKeyword,
+    keyword: params.query,
     active: TAB_ACTIVE[tab],
-    page: page - 1,
-    size: pageSize,
+    // 화면의 쪽 번호는 1부터, API에 보낼 때 1 뺌
+    page: params.page - 1,
+    size: params.pageSize,
   })
-  const counts = useVendorCounts(debouncedKeyword)
+  const counts = useVendorCounts(params.query)
 
   // 권한 있는 역할만 관리 칸을 붙임
   const columns: TableColumn<VendorSummary>[] = canManage
@@ -104,15 +101,9 @@ export function SupplierListPage() {
       ]
     : COLUMNS
 
-  // 조건이 바뀌면 첫 쪽부터 다시 본다
-  const changeTab = (value: StatusTab) => {
-    setTab(value)
-    setPage(1)
-  }
-  const changeKeyword = (value: string) => {
-    setKeyword(value)
-    setPage(1)
-  }
+  // 조건이 바뀌면 첫 쪽부터 다시 봄 (기본값인 전체 탭은 주소에서 뺌)
+  const changeTab = (value: StatusTab) =>
+    params.update({ status: value === 'ALL' ? undefined : value })
 
   return (
     <>
@@ -153,11 +144,11 @@ export function SupplierListPage() {
         />
         <FilterBar
           search={{
-            value: keyword,
-            onChange: changeKeyword,
+            value: params.keyword,
+            onChange: params.setKeyword,
             placeholder: '공급사 코드 또는 이름 검색',
           }}
-          onResetAll={() => changeKeyword('')}
+          onResetAll={() => params.reset([])}
         />
       </div>
 
@@ -180,14 +171,11 @@ export function SupplierListPage() {
             empty="조건에 맞는 공급사가 없습니다."
           />
           <Pagination
-            page={page}
-            pageSize={pageSize}
+            page={params.page}
+            pageSize={params.pageSize}
             total={data?.totalElements ?? 0}
-            onPageChange={setPage}
-            onPageSizeChange={(size) => {
-              setPageSize(size)
-              setPage(1)
-            }}
+            onPageChange={params.setPage}
+            onPageSizeChange={params.setPageSize}
           />
         </>
       )}
