@@ -134,6 +134,8 @@ export type PurchaseOrderLine = {
   lineNo: number
   sku: string
   /** 작성 시점 부품명 */
+  name: string
+  /** 작성 시점 단가 (원) */
   unitPrice: number
   quantity: number
   /** 지금까지 입고된 수량 */

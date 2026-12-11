@@ -88,7 +88,7 @@ export function PurchaseOrderCreatePage() {
   // 입력 고치면 지난 저장 오류 삭제
   const clearError = () => setError(undefined)
 
-  // 같은 부품을 다시 고르면 세 줄 대신 수량을 1 더함
+  // 같은 부품을 다시 고르면 새 줄 대신 수량을 1 더함
   const addItem = (item: Item) => {
     clearError()
     setLines((prev) => {

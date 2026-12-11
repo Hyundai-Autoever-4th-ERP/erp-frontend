@@ -76,7 +76,7 @@ export function useCreatePurchaseOrder() {
  */
 export function confirmPurchaseOrder(poNumber: string) {
   return api.post<PurchaseOrderDetail>(
-    `v1/purchase-orders/${encodeURIComponent(poNumber)}/confirm`,
+    `/v1/purchase-orders/${encodeURIComponent(poNumber)}/confirm`,
   )
 }
 
