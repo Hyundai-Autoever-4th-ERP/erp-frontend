@@ -3,7 +3,7 @@
 import { useWarehouses } from '@/features/inventory/api/warehouses'
 import type { Item } from '@/features/item/model/types'
 import { ItemPicker } from '@/features/item/ui/ItemPicker'
-import { PurchaseOrderConfirmModal } from '@/features/item/ui/PurchaseOrderConfirmModal'
+import { PurchaseOrderConfirmModal } from '@/features/procurement/ui/PurchaseOrderConfirmModal'
 import { useCreatePurchaseOrder } from '@/features/procurement/api/purchaseOrders'
 import { useVendors } from '@/features/procurement/api/vendors'
 import type { CreatePurchaseOrderInput } from '@/features/procurement/model/types'
