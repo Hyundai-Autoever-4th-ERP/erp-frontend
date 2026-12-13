@@ -1,4 +1,255 @@
-// PO-03 구매 주문 상세
+// PO-03 구매주문 상세
+
+import { useState } from 'react'
+import { useLocation, useNavigate, useParams } from 'react-router'
+import { useWarehouses } from '@/features/inventory/api/warehouses'
+import { usePurchaseOrder } from '@/features/procurement/api/purchaseOrders'
+import { canCancelPurchaseOrders } from '@/features/procurement/model/permissions'
+import {
+  arrivalNote,
+  isDelayed,
+  PO_STATUS,
+} from '@/features/procurement/model/purchaseOrder'
+import type { PurchaseOrderLine } from '@/features/procurement/model/types'
+import { PurchaseOrderCancelModal } from '@/features/procurement/ui/PurchaseOrderCancelModal'
+import { PurchaseOrderDraftConfirmModal } from '@/features/procurement/ui/PurchaseOrderDraftConfirmModal'
+import { PurchaseOrderHistory } from '@/features/procurement/ui/PurchaseOrderHistory'
+import { ApiError } from '@/shared/api/client'
+import { today } from '@/shared/lib/date'
+import { formatNumber } from '@/shared/lib/format'
+import { useSessionStore } from '@/shared/session/sessionStore'
+import { Badge } from '@/shared/ui/badge/Badge'
+import { Breadcrumb } from '@/shared/ui/breadcrumb/Breadcrumb'
+import { Button } from '@/shared/ui/button/Button'
+import { Card } from '@/shared/ui/card/Card'
+import { KeyValue } from '@/shared/ui/key-value/KeyValue'
+import { Notice } from '@/shared/ui/notice/Notice'
+import { PageHeader } from '@/shared/ui/page-header/PageHeader'
+import { StateView } from '@/shared/ui/state-view/StateView'
+import { Table, type TableColumn } from '@/shared/ui/table/Table'
+
 export function PurchaseOrderDetailPage() {
-  return <h1 className="text-title-page text-ink">구매 주문 상세</h1>
+  const { id: poNumber = '' } = useParams()
+  const navigate = useNavigate()
+  // 목록에서 넘겨준 검색 조건 (경로 표시로 돌아갈 때 그대로 보이게)
+  const listSearch = (useLocation().state as { listSearch?: string } | null)
+    ?.listSearch
+  const listPath = `/purchase-orders${listSearch ?? ''}`
+  const role = useSessionStore((state) => state.user?.role)
+  const [confirming, setConfirming] = useState(false)
+  const [cancelling, setCancelling] = useState(false)
+
+  const { data: order, isPending, error, refetch } = usePurchaseOrder(poNumber)
+  const { data: warehouses = [] } = useWarehouses()
+
+  const breadcrumb = (
+    <Breadcrumb
+      items={[{ label: '구매주문(PO)', to: listPath }, { label: poNumber }]}
+    />
+  )
+
+  if (isPending) {
+    return (
+      <>
+        {breadcrumb}
+        <PageHeader title={poNumber} />
+        <StateView title="구매주문을 불러오는 중입니다." />
+      </>
+    )
+  }
+
+  if (error || !order) {
+    const notFound = error instanceof ApiError && error.status === 404
+    return (
+      <>
+        {breadcrumb}
+        <StateView
+          icon={notFound ? 'inbox' : 'alert'}
+          tone={notFound ? 'neutral' : 'red'}
+          title={
+            notFound
+              ? '구매주문을 찾을 수 없습니다'
+              : '구매주문을 불러오지 못했습니다'
+          }
+          description={
+            notFound
+              ? `${poNumber} 구매주문이 없습니다. 번호를 확인하세요.`
+              : '잠시 후 다시 시도하세요. 계속되면 시스템 관리자에게 문의하세요.'
+          }
+          actions={
+            <>
+              {!notFound && (
+                <Button onClick={() => refetch()}>다시 시도</Button>
+              )}
+              <Button onClick={() => navigate(listPath)}>목록으로</Button>
+            </>
+          }
+        />
+      </>
+    )
+  }
+
+  const todayString = today()
+  const warehouseLabel =
+    warehouses.find((warehouse) => warehouse.code === order.targetWarehouseCode)
+      ?.name ?? order.targetWarehouseCode
+  const note = arrivalNote(order, todayString)
+  const arrival = note
+    ? `${order.expectedArrival} (${note})`
+    : order.expectedArrival
+  const isDraft = order.status === 'DRAFT'
+  // 작성 중, 확정 상태만 취소 가능 (본사 매니저 이상)
+  const canCancel =
+    (isDraft || order.status === 'CONFIRMED') && canCancelPurchaseOrders(role)
+  const received = order.status === 'RECEIVED'
+  const totalQuantity = order.lines.reduce(
+    (sum, line) => sum + line.quantity,
+    0,
+  )
+
+  const columns: TableColumn<PurchaseOrderLine>[] = [
+    { key: 'sku', header: 'SKU', width: 150, render: (line) => line.sku },
+    {
+      key: 'name',
+      header: '부품명',
+      render: (line) => line.name,
+      footer: '합계 (부가세 별도)',
+    },
+    {
+      key: 'quantity',
+      header: '수량',
+      width: 72,
+      align: 'right',
+      render: (line) => formatNumber(line.quantity),
+      footer: formatNumber(totalQuantity),
+    },
+    // 입고된 주문만 입고 수량을 보여 줌
+    ...(received
+      ? [
+          {
+            key: 'received',
+            header: '입고 수량',
+            width: 84,
+            align: 'right' as const,
+            render: (line: PurchaseOrderLine) =>
+              formatNumber(line.receivedQuantity),
+          },
+        ]
+      : []),
+    {
+      key: 'unitPrice',
+      header: '단가 (원)',
+      width: 100,
+      align: 'right',
+      render: (line) => formatNumber(line.unitPrice),
+    },
+    {
+      key: 'amount',
+      header: '금액 (원)',
+      width: 120,
+      align: 'right',
+      render: (line) => formatNumber(line.lineAmount),
+      footer: formatNumber(order.totalAmount),
+    },
+  ]
+
+  return (
+    <>
+      {breadcrumb}
+      <PageHeader
+        title={order.poNumber}
+        badges={
+          <Badge tone={PO_STATUS[order.status].tone}>
+            {PO_STATUS[order.status].label}
+          </Badge>
+        }
+        description={`${order.vendorName}, ${warehouseLabel}, 납기 희망일 ${arrival}`}
+        actions={
+          <>
+            {canCancel && (
+              <Button variant="danger" onClick={() => setCancelling(true)}>
+                구매주문 취소
+              </Button>
+            )}
+            {isDraft && (
+              <Button variant="primary" onClick={() => setConfirming(true)}>
+                확정
+              </Button>
+            )}
+          </>
+        }
+      />
+
+      <div className="flex items-start gap-4">
+        <div className="flex w-90 shrink-0 flex-col gap-4">
+          <Card title="기본 정보">
+            <KeyValue
+              labelWidth={80}
+              items={[
+                {
+                  label: '공급사',
+                  value: `${order.vendorName} (${order.vendorCode})`,
+                },
+                { label: '입고 창고', value: warehouseLabel },
+                {
+                  label: '납기 희망일',
+                  value: (
+                    <span
+                      className={
+                        isDelayed(order, todayString)
+                          ? 'font-medium text-red-fg'
+                          : undefined
+                      }
+                    >
+                      {arrival}
+                    </span>
+                  ),
+                },
+                {
+                  label: '총액',
+                  value: `${formatNumber(order.totalAmount)}원 (부가세 별도)`,
+                },
+                { label: '메모', value: order.note ?? '-' },
+              ]}
+            />
+          </Card>
+          <Card title="처리 이력">
+            <PurchaseOrderHistory order={order} />
+          </Card>
+        </div>
+
+        <Card
+          title="품목"
+          right={`${order.lines.length}개 품목, 단가는 작성 시점 기준`}
+          className="min-w-0 flex-1"
+        >
+          <Table
+            columns={columns}
+            rows={order.lines}
+            rowKey={(line) => line.sku}
+          />
+          {isDraft && (
+            <Notice>
+              작성 중인 구매주문은 아직 공급사에 전달되지 않았습니다. 확정하면
+              공급사에 전달됩니다.
+            </Notice>
+          )}
+        </Card>
+      </div>
+
+      {confirming && (
+        <PurchaseOrderDraftConfirmModal
+          order={order}
+          warehouseLabel={warehouseLabel}
+          onClose={() => setConfirming(false)}
+        />
+      )}
+      {cancelling && (
+        <PurchaseOrderCancelModal
+          order={order}
+          onClose={() => setCancelling(false)}
+        />
+      )}
+    </>
+  )
 }
