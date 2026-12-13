@@ -1,5 +1,4 @@
 // PO-01 구매주문 목록
-
 import {
   usePurchaseOrders,
   usePurchaseOrderSummary,
@@ -16,7 +15,7 @@ import type {
 } from '@/features/procurement/model/types'
 import { recentMonths, today } from '@/shared/lib/date'
 import { formatNumber } from '@/shared/lib/format'
-import { useDebouncedValue } from '@/shared/lib/useDebouncedValue'
+import { oneOf, useListParams } from '@/shared/lib/useListParams'
 import { Badge } from '@/shared/ui/badge/Badge'
 import { Button } from '@/shared/ui/button/Button'
 import { FilterBar } from '@/shared/ui/filter-bar/FilterBar'
@@ -26,10 +25,16 @@ import { Pagination } from '@/shared/ui/pagination/Pagination'
 import { SegmentedTabs } from '@/shared/ui/segmented-tabs/SegmentedTabs'
 import { StateView } from '@/shared/ui/state-view/StateView'
 import { Table, type TableColumn } from '@/shared/ui/table/Table'
-import { useState } from 'react'
 import { useNavigate } from 'react-router'
 
-type StatusTab = 'ALL' | PurchaseOrderStatus
+const STATUS_TABS = [
+  'ALL',
+  'DRAFT',
+  'CONFIRMED',
+  'RECEIVED',
+  'CANCELLED',
+] as const satisfies readonly ('ALL' | PurchaseOrderStatus)[]
+type StatusTab = (typeof STATUS_TABS)[number]
 
 // 작성일 기간 필터 (값은 개월 수)
 const PERIOD_OPTIONS = [
@@ -65,17 +70,15 @@ function TwoLine({
 
 export function PurchaseOrderListPage() {
   const navigate = useNavigate()
-  const [tab, setTab] = useState<StatusTab>('ALL')
-  const [keyword, setKeyword] = useState('')
-  const [vendorCode, setVendorCode] = useState<string>()
+  // 검색 조건은 주소에 둠 (뒤로 가기, 새로고침해도 유지)
+  const params = useListParams()
+  const tab = oneOf(params.get('status'), STATUS_TABS) ?? 'ALL'
+  const vendorCode = params.get('vendor')
   // 기간 필터 (개월 수 문자열, 없으면 전체 기간)
-  const [period, setPeriod] = useState<string>()
-  // 화면의 쪽 번호는 1부터, API에 보낼 때 1을 뺌
-  const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(20)
-
-  // 입력 멈추고 0.3초 뒤에 조회
-  const debouncedKeyword = useDebouncedValue(keyword.trim()) || undefined
+  const period = oneOf(
+    params.get('period'),
+    PERIOD_OPTIONS.map((option) => option.value),
+  )
   const range = period ? recentMonths(Number(period)) : undefined
   const todayString = today()
 
@@ -84,9 +87,10 @@ export function PurchaseOrderListPage() {
     vendorCode,
     from: range?.from,
     to: range?.to,
-    keyword: debouncedKeyword,
-    page: page - 1,
-    size: pageSize,
+    keyword: params.query,
+    // 화면의 쪽 번호는 1부터, API에 보낼 때 1을 뺌
+    page: params.page - 1,
+    size: params.pageSize,
   })
   const summary = usePurchaseOrderSummary()
   // 공급사 필터 목록 (지난 발주 찾을 수 있게 비활성 공급사 포함)
@@ -153,31 +157,11 @@ export function PurchaseOrderListPage() {
     },
   ]
 
-  // 조건이 바뀌면 첫 쪽부터 다시 본다
-  const changeTab = (value: StatusTab) => {
-    setTab(value)
-    setPage(1)
-  }
-  const changeKeyword = (value: string) => {
-    setKeyword(value)
-    setPage(1)
-  }
-  const changeVendor = (value?: string) => {
-    setVendorCode(value)
-    setPage(1)
-  }
-
-  const changePeriod = (value?: string) => {
-    setPeriod(value)
-    setPage(1)
-  }
-
-  const resetFilters = () => {
-    setKeyword('')
-    setVendorCode(undefined)
-    setPeriod(undefined)
-    setPage(1)
-  }
+  // 조건이 바뀌면 첫 쪽부터 다시 봄 (기본값인 전체 탭은 주소에서 뺌)
+  const changeTab = (value: StatusTab) =>
+    params.update({ status: value === 'ALL' ? undefined : value })
+  const changeVendor = (value?: string) => params.update({ vendor: value })
+  const changePeriod = (value?: string) => params.update({ period: value })
 
   return (
     <>
@@ -246,8 +230,8 @@ export function PurchaseOrderListPage() {
         />
         <FilterBar
           search={{
-            value: keyword,
-            onChange: changeKeyword,
+            value: params.keyword,
+            onChange: params.setKeyword,
             placeholder: '번호 또는 공급사 검색',
           }}
           filters={[
@@ -270,7 +254,7 @@ export function PurchaseOrderListPage() {
               onClear: () => changePeriod(undefined),
             },
           ]}
-          onResetAll={resetFilters}
+          onResetAll={() => params.reset(['vendor', 'period'])}
         />
       </div>
 
@@ -298,14 +282,11 @@ export function PurchaseOrderListPage() {
             empty="조건에 맞는 구매주문이 없습니다."
           />
           <Pagination
-            page={page}
-            pageSize={pageSize}
+            page={params.page}
+            pageSize={params.pageSize}
             total={data?.totalElements ?? 0}
-            onPageChange={setPage}
-            onPageSizeChange={(size) => {
-              setPageSize(size)
-              setPage(1)
-            }}
+            onPageChange={params.setPage}
+            onPageSizeChange={params.setPageSize}
           />
         </>
       )}

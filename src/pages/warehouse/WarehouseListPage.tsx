@@ -19,11 +19,14 @@ import { Pagination } from '@/shared/ui/pagination/Pagination'
 import { SegmentedTabs } from '@/shared/ui/segmented-tabs/SegmentedTabs'
 import { StateView } from '@/shared/ui/state-view/StateView'
 import { Table, type TableColumn } from '@/shared/ui/table/Table'
+import { oneOf, useListParams } from '@/shared/lib/useListParams'
 import { useState } from 'react'
 
-type StatusTab = 'ALL' | 'ACTIVE' | 'INACTIVE'
+const STATUS_TABS = ['ALL', 'ACTIVE', 'INACTIVE'] as const
+type StatusTab = (typeof STATUS_TABS)[number]
+const WAREHOUSE_TYPES = ['HQ', 'BRANCH'] as const
 
-const TYPE_OPTIONS = (['HQ', 'BRANCH'] as const).map((type) => ({
+const TYPE_OPTIONS = WAREHOUSE_TYPES.map((type) => ({
   value: type,
   label: WAREHOUSE_TYPE_LABEL[type],
 }))
@@ -39,12 +42,12 @@ export function WarehouseListPage() {
   const role = useSessionStore((state) => state.user?.role)
   const canManage = canManageWarehouses(role)
 
-  const [tab, setTab] = useState<StatusTab>('ALL')
-  const [keyword, setKeyword] = useState('')
-  const [type, setType] = useState<WarehouseType>()
+  // 검색 조건은 주소에 둠 (뒤로 가기, 새로고침해도 유지)
+  const params = useListParams()
+  const tab = oneOf(params.get('status'), STATUS_TABS) ?? 'ALL'
+  const type = oneOf(params.get('type'), WAREHOUSE_TYPES)
   // 화면의 쪽 번호는 1부터
-  const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(20)
+  const { page, pageSize } = params
   const [creating, setCreating] = useState(false)
   // 비활성화 또는 활성화할 창고 (없으면 모달 닫힘)
   const [statusTarget, setStatusTarget] = useState<Warehouse>()
@@ -54,7 +57,7 @@ export function WarehouseListPage() {
   const { data: warehouses = [], isPending, isError, refetch } = useWarehouses()
 
   // 백엔드가 전체 목록을 주므로 검색, 필터, 페이지 나누기는 여기서 함
-  const search = keyword.trim().toLowerCase()
+  const search = (params.query ?? '').toLowerCase()
   const searched = warehouses
     .filter(
       (warehouse) =>
@@ -149,24 +152,10 @@ export function WarehouseListPage() {
       : []),
   ]
 
-  // 조건이 바뀌면 첫 쪽부터 다시 본다
-  const changeTab = (value: StatusTab) => {
-    setTab(value)
-    setPage(1)
-  }
-  const changeKeyword = (value: string) => {
-    setKeyword(value)
-    setPage(1)
-  }
-  const changeType = (value?: WarehouseType) => {
-    setType(value)
-    setPage(1)
-  }
-  const resetFilters = () => {
-    setKeyword('')
-    setType(undefined)
-    setPage(1)
-  }
+  // 조건이 바뀌면 첫 쪽부터 다시 봄 (기본값인 전체 탭은 주소에서 뺌)
+  const changeTab = (value: StatusTab) =>
+    params.update({ status: value === 'ALL' ? undefined : value })
+  const changeType = (value?: WarehouseType) => params.update({ type: value })
 
   return (
     <>
@@ -210,8 +199,8 @@ export function WarehouseListPage() {
         />
         <FilterBar
           search={{
-            value: keyword,
-            onChange: changeKeyword,
+            value: params.keyword,
+            onChange: params.setKeyword,
             placeholder: '창고 코드 또는 이름 검색',
           }}
           filters={[
@@ -225,7 +214,7 @@ export function WarehouseListPage() {
               onClear: () => changeType(undefined),
             },
           ]}
-          onResetAll={resetFilters}
+          onResetAll={() => params.reset(['type'])}
         />
       </div>
 
@@ -251,11 +240,8 @@ export function WarehouseListPage() {
             page={page}
             pageSize={pageSize}
             total={filtered.length}
-            onPageChange={setPage}
-            onPageSizeChange={(size) => {
-              setPageSize(size)
-              setPage(1)
-            }}
+            onPageChange={params.setPage}
+            onPageSizeChange={params.setPageSize}
           />
         </>
       )}

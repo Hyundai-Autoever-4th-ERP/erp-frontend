@@ -6,7 +6,7 @@ import { Table, type TableColumn } from '@/shared/ui/table/Table'
 import type { Item } from '@/features/item/model/types'
 import { Badge } from '@/shared/ui/badge/Badge'
 import { useState } from 'react'
-import { useDebouncedValue } from '@/shared/lib/useDebouncedValue'
+import { oneOf, useListParams } from '@/shared/lib/useListParams'
 import { useItems } from '@/features/item/api/items'
 import { PageHeader } from '@/shared/ui/page-header/PageHeader'
 import { SegmentedTabs } from '@/shared/ui/segmented-tabs/SegmentedTabs'
@@ -19,7 +19,8 @@ import { canManageItems } from '@/features/item/model/permissions'
 import { ItemCreateModal } from '@/features/item/ui/ItemCreateModal'
 import { ItemDeactivateModal } from '@/features/item/ui/ItemDeactivateModal'
 
-type StatusTab = 'ALL' | 'ACTIVE' | 'INACTIVE'
+const STATUS_TABS = ['ALL', 'ACTIVE', 'INACTIVE'] as const
+type StatusTab = (typeof STATUS_TABS)[number]
 
 // 탭 값을 조회 조건 active로 바꾼다 (전체는 조건 X)
 const TAB_ACTIVE: Record<StatusTab, boolean | undefined> = {
@@ -74,22 +75,18 @@ export function ItemListPage() {
   const role = useSessionStore((state) => state.user?.role)
   const [creating, setCreating] = useState(false)
   const [deactivating, setDeactivating] = useState<Item>()
-  const [tab, setTab] = useState<StatusTab>('ALL')
-  const [keyword, setKeyword] = useState('')
-  const [category, setCategory] = useState<string>()
-  // 화면의 쪽 번호는 1부터, API에 보낼 때 1을 뺌
-  const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(20)
-
-  // 입력 멈추고 0.3초 뒤에 조회
-  const debouncedKeyword = useDebouncedValue(keyword)
+  // 검색 조건은 주소에 둠 (뒤로 가기, 새로고침해도 유지)
+  const params = useListParams()
+  const tab = oneOf(params.get('status'), STATUS_TABS) ?? 'ALL'
+  const category = oneOf(params.get('category'), ITEM_CATEGORIES)
 
   const { data, isPending, isError, refetch, isFetching } = useItems({
-    q: debouncedKeyword || undefined,
+    q: params.query,
     category,
     active: TAB_ACTIVE[tab],
-    page: page - 1,
-    size: pageSize,
+    // 화면의 쪽 번호는 1부터, API에 보낼 때 1을 뺌
+    page: params.page - 1,
+    size: params.pageSize,
   })
 
   // 권한 있는 역할만 관리 열을 붙임, 이미 비활성인 부품은 버튼 X
@@ -114,24 +111,10 @@ export function ItemListPage() {
       ]
     : COLUMNS
 
-  // 조건이 바뀌면 첫 쪽부터 다시 본다
-  const changeTab = (value: StatusTab) => {
-    setTab(value)
-    setPage(1)
-  }
-  const changeKeyword = (value: string) => {
-    setKeyword(value)
-    setPage(1)
-  }
-  const changeCategory = (value?: string) => {
-    setCategory(value)
-    setPage(1)
-  }
-  const resetFilters = () => {
-    setKeyword('')
-    setCategory(undefined)
-    setPage(1)
-  }
+  // 조건이 바뀌면 첫 쪽부터 다시 봄 (기본값인 전체 탭은 주소에서 뺌)
+  const changeTab = (value: StatusTab) =>
+    params.update({ status: value === 'ALL' ? undefined : value })
+  const changeCategory = (value?: string) => params.update({ category: value })
 
   return (
     <>
@@ -172,8 +155,8 @@ export function ItemListPage() {
         />
         <FilterBar
           search={{
-            value: keyword,
-            onChange: changeKeyword,
+            value: params.keyword,
+            onChange: params.setKeyword,
             placeholder: 'SKU 또는 부품명 검색',
           }}
           filters={[
@@ -186,7 +169,7 @@ export function ItemListPage() {
               onClear: () => changeCategory(undefined),
             },
           ]}
-          onResetAll={resetFilters}
+          onResetAll={() => params.reset(['category'])}
         />
       </div>
 
@@ -209,14 +192,11 @@ export function ItemListPage() {
             empty="조건에 맞는 부품이 없습니다."
           />
           <Pagination
-            page={page}
-            pageSize={pageSize}
+            page={params.page}
+            pageSize={params.pageSize}
             total={data?.totalElements ?? 0}
-            onPageChange={setPage}
-            onPageSizeChange={(size) => {
-              setPageSize(size)
-              setPage(1)
-            }}
+            onPageChange={params.setPage}
+            onPageSizeChange={params.setPageSize}
           />
         </>
       )}
