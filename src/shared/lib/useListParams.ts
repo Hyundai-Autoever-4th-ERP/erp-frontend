@@ -29,7 +29,7 @@ export function useListParams() {
   const get = (key: string) => searchParams.get(key) || undefined
 
   // 1 이상의 정수가 아니면 1쪽
-  const pageValue = Number(get('size'))
+  const pageValue = Number(get('page'))
   const page = Number.isInteger(pageValue) && pageValue > 0 ? pageValue : 1
 
   // 선택지에 없는 크기면 기본 크기
