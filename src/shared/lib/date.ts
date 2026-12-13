@@ -31,3 +31,8 @@ export function daysBetween(from: string, to: string) {
 export function toMonthDay(value: string) {
   return value.slice(5, 10)
 }
+
+/** 일시 문자열을 분까지 (2026-11-25T09:12:30.123 -> 2026-11-25 09:12) */
+export function toDateTime(value: string) {
+  return value.slice(0, 16).replace('T', ' ')
+}
