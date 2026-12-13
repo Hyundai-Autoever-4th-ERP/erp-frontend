@@ -19,6 +19,8 @@ export const purchaseOrderKeys = {
   list: (params: PurchaseOrderListParams) =>
     ['purchase-orders', 'list', params] as const,
   summary: () => ['purchase-orders', 'summary'] as const,
+  detail: (poNumber: string) =>
+    ['purchase-orders', 'detail', poNumber] as const,
 }
 
 /**
@@ -88,6 +90,52 @@ export function useConfirmPurchaseOrder() {
     mutationFn: confirmPurchaseOrder, // 실제로 서버에 요청 보내는 함수
     onSettled: () =>
       // 요청이 끝났을 때 실행 (onSuccess: 성공 시에만 / onError: 실패 시에만 / onSettled: 언제든)
+      queryClient.invalidateQueries({ queryKey: purchaseOrderKeys.all }),
+  })
+}
+
+/**
+ * 구매주문 상세 조회 (GET /api/v1/purchase-orders/{poNumber})
+ * - 없는 발주번호면 404 PURCHASE_ORDER_NOT_FOUND
+ */
+export function getPurchaseOrder(poNumber: string) {
+  return api.get<PurchaseOrderDetail>(
+    `/v1/purchase-orders/${encodeURIComponent(poNumber)}`,
+  )
+}
+
+/** 구매주문 상세 쿼리 - 확정, 취소 뒤 목록과 함께 다시 불러옴 (키가 all로 시작) */
+export function usePurchaseOrder(poNumber: string) {
+  return useQuery({
+    queryKey: purchaseOrderKeys.detail(poNumber),
+    queryFn: () => getPurchaseOrder(poNumber),
+  })
+}
+
+/**
+ * 구매주문 취소 (POST /api/v1/purchase-orders/{poNumber}/cancel, ADMIN, HQ_MANAGER)
+ * - 작성 중, 확정 상태만 취소 가능, 아니면 409 PURCHASE_ORDER_INVALID_STATUS
+ * - 사유는 필수 (공백 불가, 200자 이하)
+ */
+export function cancelPurchaseOrder({
+  poNumber,
+  reason,
+}: {
+  poNumber: string
+  reason: string
+}) {
+  return api.post<PurchaseOrderDetail>(
+    `/v1/purchase-orders/${encodeURIComponent(poNumber)}/cancel`,
+    { reason },
+  )
+}
+
+/** 구매주문 취소 - 성공, 실패와 관계없이 상세, 목록, 현황을 다시 불러옴 */
+export function useCancelPurchaseOrder() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: cancelPurchaseOrder,
+    onSettled: () =>
       queryClient.invalidateQueries({ queryKey: purchaseOrderKeys.all }),
   })
 }

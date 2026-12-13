@@ -25,8 +25,7 @@ import { Pagination } from '@/shared/ui/pagination/Pagination'
 import { SegmentedTabs } from '@/shared/ui/segmented-tabs/SegmentedTabs'
 import { StateView } from '@/shared/ui/state-view/StateView'
 import { Table, type TableColumn } from '@/shared/ui/table/Table'
-import { useNavigate } from 'react-router'
-
+import { useLocation, useNavigate } from 'react-router'
 const STATUS_TABS = [
   'ALL',
   'DRAFT',
@@ -70,6 +69,7 @@ function TwoLine({
 
 export function PurchaseOrderListPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   // 검색 조건은 주소에 둠 (뒤로 가기, 새로고침해도 유지)
   const params = useListParams()
   const tab = oneOf(params.get('status'), STATUS_TABS) ?? 'ALL'
@@ -276,7 +276,9 @@ export function PurchaseOrderListPage() {
               isDelayed(order, todayString) ? 'warn' : undefined
             }
             onRowClick={(order) =>
-              navigate(`/purchase-orders/${order.poNumber}`)
+              navigate(`/purchase-orders/${order.poNumber}`, {
+                state: { listSearch: location.search },
+              })
             }
             loading={isPending}
             empty="조건에 맞는 구매주문이 없습니다."
