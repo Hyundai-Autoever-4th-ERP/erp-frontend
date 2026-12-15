@@ -7,6 +7,7 @@ import { USER_STATUS } from '@/features/user/model/labels'
 import type { User } from '@/features/user/model/types'
 import { UserPasswordResetModal } from '@/features/user/ui/UserPasswordResetModal'
 import { UserStatusModal } from '@/features/user/ui/UserStatusModal'
+import { ApiError } from '@/shared/api/client'
 import { oneOf, useListParams } from '@/shared/lib/useListParams'
 import { ROLE_LABEL, ROLES, type Role } from '@/shared/session/roles'
 import {
@@ -77,7 +78,7 @@ export function UserListPage() {
   const status = oneOf(params.get('status'), STATUSES)
   const sort = toSort(params.get('sort'))
 
-  const { data, isPending, isError, refetch, isFetching } = useUsers({
+  const { data, isPending, isError, error, refetch, isFetching } = useUsers({
     search: params.query,
     role,
     tenancyType,
@@ -272,7 +273,18 @@ export function UserListPage() {
           icon="alert"
           tone="red"
           title="사용자 목록을 불러오지 못했습니다"
-          description="잠시 후 다시 시도하세요. 계속되면 시스템 관리자에게 문의하세요."
+          description={
+            // 서버가 보낸 문구가 있으면 그대로 (예: 비밀번호를 먼저 변경해야 합니다.)
+            error instanceof ApiError
+              ? error.message
+              : '잠시 후 다시 시도하세요. 계속되면 시스템 관리자에게 문의하세요.'
+          }
+          // 문의할 때 그대로 전달할 수 있게 오류 코드와 상태 코드 표시
+          code={
+            error instanceof ApiError
+              ? `오류 코드 ${error.code}${error.status ? ` (HTTP ${error.status})` : ''}`
+              : undefined
+          }
           actions={<Button onClick={() => refetch()}>다시 시도</Button>}
         />
       ) : (
