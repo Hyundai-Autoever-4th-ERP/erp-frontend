@@ -5,20 +5,25 @@ import { formatNumber } from '@/shared/lib/format'
 import { Table, type TableColumn } from '@/shared/ui/table/Table'
 import type { Item } from '@/features/item/model/types'
 import { Badge } from '@/shared/ui/badge/Badge'
-import { useState } from 'react'
+import { useState, type SyntheticEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { oneOf, useListParams } from '@/shared/lib/useListParams'
 import { useItems } from '@/features/item/api/items'
 import { PageHeader } from '@/shared/ui/page-header/PageHeader'
 import { SegmentedTabs } from '@/shared/ui/segmented-tabs/SegmentedTabs'
 import { Button } from '@/shared/ui/button/Button'
+import { DropdownMenu } from '@/shared/ui/dropdown-menu/DropdownMenu'
+import { Icon } from '@/shared/ui/icon/Icon'
 import { FilterBar } from '@/shared/ui/filter-bar/FilterBar'
 import { Pagination } from '@/shared/ui/pagination/Pagination'
 import { StateView } from '@/shared/ui/state-view/StateView'
 import { useSessionStore } from '@/shared/session/sessionStore'
 import { canManageItems } from '@/features/item/model/permissions'
 import { ItemCreateModal } from '@/features/item/ui/ItemCreateModal'
-import { ItemDeactivateModal } from '@/features/item/ui/ItemDeactivateModal'
+import { ItemStatusModal } from '@/features/item/ui/ItemStatusModal'
+
+// 행 안의 메뉴를 눌렀을 때 행 클릭(상세로 이동)까지 같이 일어나지 않게 막음
+const stop = (event: SyntheticEvent) => event.stopPropagation()
 
 const STATUS_TABS = ['ALL', 'ACTIVE', 'INACTIVE'] as const
 type StatusTab = (typeof STATUS_TABS)[number]
@@ -77,7 +82,8 @@ export function ItemListPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const [creating, setCreating] = useState(false)
-  const [deactivating, setDeactivating] = useState<Item>()
+  // 비활성화 또는 비활성 해제할 부품 (없으면 모달 닫힘)
+  const [statusTarget, setStatusTarget] = useState<Item>()
   // 검색 조건은 주소에 둠 (뒤로 가기, 새로고침해도 유지)
   const params = useListParams()
   const tab = oneOf(params.get('status'), STATUS_TABS) ?? 'ALL'
@@ -92,28 +98,67 @@ export function ItemListPage() {
     size: params.pageSize,
   })
 
-  // 권한 있는 역할만 관리 열을 붙임, 이미 비활성인 부품은 버튼 X
+  // 상세로 이동 (수정 메뉴로 가면 상세가 수정 모드로 열림)
+  const openDetail = (item: Item, edit = false) =>
+    navigate(`/items/${encodeURIComponent(item.sku)}`, {
+      state: { listSearch: location.search, edit },
+    })
+
+  // 권한 있는 역할만 관리 메뉴를 붙임 (지점은 조회 전용이라 메뉴 X)
+  // 활성 부품: 상세, 수정, 비활성 / 비활성 부품: 상세, 비활성 해제
   const columns: TableColumn<Item>[] = canManageItems(role)
     ? [
         ...COLUMNS,
         {
           key: 'manage',
-          header: '관리',
-          width: 88,
-          render: (item) =>
-            item.active && (
-              <Button
-                size="sm"
-                variant="link"
-                onClick={(event) => {
-                  // 행을 눌러 상세로 가는 것까지 같이 일어나지 않게
-                  event.stopPropagation()
-                  setDeactivating(item)
-                }}
-              >
-                비활성화
-              </Button>
-            ),
+          header: '',
+          width: 56,
+          render: (item) => (
+            <div onClick={stop} onKeyDown={stop}>
+              <DropdownMenu
+                align="end"
+                width={160}
+                trigger={(props) => (
+                  <button
+                    type="button"
+                    {...props}
+                    aria-label={`${item.name} 관리`}
+                    className="flex size-7 items-center justify-center rounded-badge text-sub hover:bg-fog hover:text-ink"
+                  >
+                    <Icon name="more" size={16} />
+                  </button>
+                )}
+                items={[
+                  {
+                    key: 'detail',
+                    label: '상세',
+                    onSelect: () => openDetail(item),
+                  },
+                  ...(item.active
+                    ? [
+                        {
+                          key: 'edit',
+                          label: '수정',
+                          onSelect: () => openDetail(item, true),
+                        },
+                        {
+                          key: 'deactivate',
+                          label: '비활성화',
+                          tone: 'danger' as const,
+                          onSelect: () => setStatusTarget(item),
+                        },
+                      ]
+                    : [
+                        {
+                          key: 'activate',
+                          label: '비활성 해제',
+                          onSelect: () => setStatusTarget(item),
+                        },
+                      ]),
+                ]}
+              />
+            </div>
+          ),
         },
       ]
     : COLUMNS
@@ -195,11 +240,7 @@ export function ItemListPage() {
             rows={data?.content ?? []}
             rowKey={(item) => item.sku}
             rowTone={(item) => (item.active ? undefined : 'dim')}
-            onRowClick={(item) =>
-              navigate(`/items/${encodeURIComponent(item.sku)}`, {
-                state: { listSearch: location.search },
-              })
-            }
+            onRowClick={(item) => openDetail(item)}
             loading={isPending}
             empty="조건에 맞는 부품이 없습니다."
           />
@@ -213,10 +254,10 @@ export function ItemListPage() {
         </>
       )}
       {creating && <ItemCreateModal onClose={() => setCreating(false)} />}
-      {deactivating && (
-        <ItemDeactivateModal
-          item={deactivating}
-          onClose={() => setDeactivating(undefined)}
+      {statusTarget && (
+        <ItemStatusModal
+          item={statusTarget}
+          onClose={() => setStatusTarget(undefined)}
         />
       )}
     </>
