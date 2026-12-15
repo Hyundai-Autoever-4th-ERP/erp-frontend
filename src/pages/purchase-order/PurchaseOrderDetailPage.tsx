@@ -4,7 +4,10 @@ import { useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import { useWarehouses } from '@/features/inventory/api/warehouses'
 import { usePurchaseOrder } from '@/features/procurement/api/purchaseOrders'
-import { canCancelPurchaseOrders } from '@/features/procurement/model/permissions'
+import {
+  canCancelPurchaseOrders,
+  canReceivePurchaseOrders,
+} from '@/features/procurement/model/permissions'
 import {
   arrivalNote,
   isDelayed,
@@ -14,6 +17,7 @@ import type { PurchaseOrderLine } from '@/features/procurement/model/types'
 import { PurchaseOrderCancelModal } from '@/features/procurement/ui/PurchaseOrderCancelModal'
 import { PurchaseOrderDraftConfirmModal } from '@/features/procurement/ui/PurchaseOrderDraftConfirmModal'
 import { PurchaseOrderHistory } from '@/features/procurement/ui/PurchaseOrderHistory'
+import { PurchaseOrderReceiveModal } from '@/features/procurement/ui/PurchaseOrderReceiveModal'
 import { ApiError } from '@/shared/api/client'
 import { today } from '@/shared/lib/date'
 import { formatNumber } from '@/shared/lib/format'
@@ -38,6 +42,7 @@ export function PurchaseOrderDetailPage() {
   const role = useSessionStore((state) => state.user?.role)
   const [confirming, setConfirming] = useState(false)
   const [cancelling, setCancelling] = useState(false)
+  const [receiving, setReceiving] = useState(false)
 
   const { data: order, isPending, error, refetch } = usePurchaseOrder(poNumber)
   const { data: warehouses = [] } = useWarehouses()
@@ -102,6 +107,10 @@ export function PurchaseOrderDetailPage() {
   const canCancel =
     (isDraft || order.status === 'CONFIRMED') && canCancelPurchaseOrders(role)
   const received = order.status === 'RECEIVED'
+  // 확정, 입고 처리 중(재고 반영 확인 전이라 다시 입고) 상태만 입고 가능
+  const canReceive =
+    (order.status === 'CONFIRMED' || order.status === 'RECEIVING') &&
+    canReceivePurchaseOrders(role)
   const totalQuantity = order.lines.reduce(
     (sum, line) => sum + line.quantity,
     0,
@@ -185,6 +194,11 @@ export function PurchaseOrderDetailPage() {
                 </Button>
               </>
             )}
+            {canReceive && (
+              <Button variant="primary" onClick={() => setReceiving(true)}>
+                입고 처리
+              </Button>
+            )}
           </>
         }
       />
@@ -243,6 +257,19 @@ export function PurchaseOrderDetailPage() {
               공급사에 전달됩니다.
             </Notice>
           )}
+          {order.status === 'CONFIRMED' && (
+            <Notice>
+              입고 처리하면 {warehouseLabel} 재고가 늘어나며, 같은 구매주문은 한
+              번만 입고할 수 있습니다.
+            </Notice>
+          )}
+          {order.status === 'RECEIVING' && (
+            <Notice tone="warn">
+              재고 반영 결과를 확인하지 못해 입고 처리 중으로 남아 있습니다.
+              입고 처리를 다시 누르면 이어서 처리하며, 재고는 한 번만
+              늘어납니다.
+            </Notice>
+          )}
         </Card>
       </div>
 
@@ -251,6 +278,13 @@ export function PurchaseOrderDetailPage() {
           order={order}
           warehouseLabel={warehouseLabel}
           onClose={() => setConfirming(false)}
+        />
+      )}
+      {receiving && (
+        <PurchaseOrderReceiveModal
+          order={order}
+          warehouseLabel={warehouseLabel}
+          onClose={() => setReceiving(false)}
         />
       )}
       {cancelling && (

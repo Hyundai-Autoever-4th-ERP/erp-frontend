@@ -183,3 +183,34 @@ export function useUpdatePurchaseOrder() {
       queryClient.invalidateQueries({ queryKey: purchaseOrderKeys.all }),
   })
 }
+
+/**
+ * 구매주문 입고 (POST /api/v1/purchase-orders/{poNumber}/receive, ADMIN, HQ_MANAGER, HQ_STAFF)
+ * - 확정, 입고 처리 중 상태만 가능, 전량 입고 (품목별 입고 수량 = 발주 수량)
+ * - 입고 창고 재고가 늘어나고, 같은 발주를 여러 번 요청해도 재고는 한 번만 늘어남
+ * - 이미 입고 완료, 작성 중, 취소면 409 PURCHASE_ORDER_INVALID_STATUS
+ * - 그 사이 다른 사람이 바꿨으면 409 CONCURRENT_MODIFICATION
+ * - 재고 반영 결과를 확인하지 못하면 503, 발주는 입고 처리 중으로 남음 (상세를 다시 받아 다시 입고)
+ */
+export function receivePurchaseOrder({
+  poNumber,
+  version,
+}: {
+  poNumber: string
+  version: number
+}) {
+  return api.post<PurchaseOrderDetail>(
+    `/v1/purchase-orders/${encodeURIComponent(poNumber)}/receive`,
+    { version },
+  )
+}
+
+/** 구매주문 입고 - 성공, 실패와 관계없이 상세, 목록, 현황을 다시 불러옴 */
+export function useReceivePurchaseOrder() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: receivePurchaseOrder,
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: purchaseOrderKeys.all }),
+  })
+}
