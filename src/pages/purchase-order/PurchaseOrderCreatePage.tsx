@@ -11,7 +11,7 @@ import { Button } from '@/shared/ui/button/Button'
 import { Notice } from '@/shared/ui/notice/Notice'
 import { PageHeader } from '@/shared/ui/page-header/PageHeader'
 import { toast } from '@/shared/ui/toast/toastStore'
-import { PurchaseOrderForm } from './purchaseOrderForm'
+import { PurchaseOrderForm } from './PurchaseOrderForm'
 import {
   EMPTY_FORM,
   summarize,
