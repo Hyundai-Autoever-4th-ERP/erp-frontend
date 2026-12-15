@@ -3,8 +3,12 @@
 import {
   useConfirmPurchaseOrder,
   useCreatePurchaseOrder,
+  useUpdatePurchaseOrder,
 } from '../api/purchaseOrders'
-import type { CreatePurchaseOrderInput } from '../model/types'
+import type {
+  CreatePurchaseOrderInput,
+  UpdatePurchaseOrderInput,
+} from '../model/types'
 import { ApiError } from '@/shared/api/client'
 import { formatNumber } from '@/shared/lib/format'
 import { Button } from '@/shared/ui/button/Button'
@@ -16,8 +20,10 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 
 type PurchaseOrderConfirmModalProps = {
-  /** 서버에 보낼 작성 내용 */
+  /** 서버에 보낼 작성 내용 (수정 화면에서는 모달에 보여 주는 용도) */
   input: CreatePurchaseOrderInput
+  /** 수정 화면: 새로 작성하지 않고 이 발주를 바뀐 값으로 저장한 뒤 확정 */
+  edit?: { poNumber: string; changes: UpdatePurchaseOrderInput }
   /** 화면에 보여 줄 이름들 (코드 대신) */
   vendorLabel: string
   warehouseLabel: string
@@ -31,9 +37,11 @@ type PurchaseOrderConfirmModalProps = {
  * PO-02c 구매주문 확정 확인 모달
  * - 서버에 "작성하면서 확정" 이 없어서 작성(POST) 뒤 확정(confirm)을 이어서 요청
  * - 작성은 됐는데 확정이 실패하면 작성 중으로 남았다고 알리고 목록으로 이동
+ * - 수정 화면에서는 작성 대신 수정(PATCH) 뒤 확정, 끝나면 상세로 이동
  */
 export function PurchaseOrderConfirmModal({
   input,
+  edit,
   vendorLabel,
   warehouseLabel,
   lineSummary,
@@ -42,10 +50,13 @@ export function PurchaseOrderConfirmModal({
 }: PurchaseOrderConfirmModalProps) {
   const navigate = useNavigate()
   const createPurchaseOrder = useCreatePurchaseOrder()
+  const updatePurchaseOrder = useUpdatePurchaseOrder()
   const confirmPurchaseOrder = useConfirmPurchaseOrder()
   const [error, setError] = useState<ApiError>()
   const pending =
-    createPurchaseOrder.isPending || confirmPurchaseOrder.isPending
+    createPurchaseOrder.isPending ||
+    updatePurchaseOrder.isPending ||
+    confirmPurchaseOrder.isPending
 
   // 처리 중에는 닫지 않음
   const close = () => {
@@ -55,10 +66,21 @@ export function PurchaseOrderConfirmModal({
   const submit = async () => {
     setError(undefined)
 
-    // 1) 작성: 실패하면 아무것도 저장되지 않았으니 모달에 오류 보여주고 유지
+    // 1) 저장 (작성 또는 수정): 실패하면 아무것도 바뀌지 않았으니 모달에 오류 보여주고 유지
     let poNumber: string
     try {
-      poNumber = (await createPurchaseOrder.mutateAsync(input)).poNumber
+      if (!edit) {
+        poNumber = (await createPurchaseOrder.mutateAsync(input)).poNumber
+      } else {
+        poNumber = edit.poNumber
+        // 바뀐 값이 없으면 저장은 건너뛰고 확정만
+        if (Object.keys(edit.changes).length > 0) {
+          await updatePurchaseOrder.mutateAsync({
+            poNumber,
+            input: edit.changes,
+          })
+        }
+      }
     } catch (err) {
       setError(
         err instanceof ApiError
@@ -68,7 +90,7 @@ export function PurchaseOrderConfirmModal({
       return
     }
 
-    // 2) 확정: 실패해도 작성 중으로는 저장됐으니 알리고 목록으로 이동
+    // 2) 확정: 실패해도 작성 중으로는 저장됐으니 알리고 이동 (작성은 목록, 수정은 상세로)
     try {
       await confirmPurchaseOrder.mutateAsync(poNumber)
       toast.success(`${poNumber} 구매주문을 확정했습니다.`)
@@ -78,7 +100,7 @@ export function PurchaseOrderConfirmModal({
         `${poNumber} 구매주문을 작성 중으로 저장했지만 확정하지 못했습니다.${reason}`,
       )
     }
-    navigate('/purchase-orders')
+    navigate(edit ? `/purchase-orders/${poNumber}` : '/purchase-orders')
   }
 
   return (
