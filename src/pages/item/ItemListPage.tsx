@@ -6,6 +6,7 @@ import { Table, type TableColumn } from '@/shared/ui/table/Table'
 import type { Item } from '@/features/item/model/types'
 import { Badge } from '@/shared/ui/badge/Badge'
 import { useState } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 import { oneOf, useListParams } from '@/shared/lib/useListParams'
 import { useItems } from '@/features/item/api/items'
 import { PageHeader } from '@/shared/ui/page-header/PageHeader'
@@ -73,6 +74,8 @@ const COLUMNS: TableColumn<Item>[] = [
 
 export function ItemListPage() {
   const role = useSessionStore((state) => state.user?.role)
+  const navigate = useNavigate()
+  const location = useLocation()
   const [creating, setCreating] = useState(false)
   const [deactivating, setDeactivating] = useState<Item>()
   // 검색 조건은 주소에 둠 (뒤로 가기, 새로고침해도 유지)
@@ -102,7 +105,11 @@ export function ItemListPage() {
               <Button
                 size="sm"
                 variant="link"
-                onClick={() => setDeactivating(item)}
+                onClick={(event) => {
+                  // 행을 눌러 상세로 가는 것까지 같이 일어나지 않게
+                  event.stopPropagation()
+                  setDeactivating(item)
+                }}
               >
                 비활성화
               </Button>
@@ -188,6 +195,11 @@ export function ItemListPage() {
             rows={data?.content ?? []}
             rowKey={(item) => item.sku}
             rowTone={(item) => (item.active ? undefined : 'dim')}
+            onRowClick={(item) =>
+              navigate(`/items/${encodeURIComponent(item.sku)}`, {
+                state: { listSearch: location.search },
+              })
+            }
             loading={isPending}
             empty="조건에 맞는 부품이 없습니다."
           />

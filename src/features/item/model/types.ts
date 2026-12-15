@@ -52,3 +52,32 @@ export type CreateItemInput = {
 export type UpdateItemInput = Partial<
   Pick<Item, 'name' | 'category' | 'safetyStock' | 'unitPrice' | 'active'>
 >
+
+/** 단가 변경 이력 한 건 (GET /api/v1/items/{sku}/price-history, 최신순) */
+export type PriceChange = {
+  id: number
+  oldPrice: number
+  newPrice: number
+  changedAt: string
+}
+
+/** 이름이 붙은 항목 (제조사, 차종) */
+export type NamedEntry = {
+  id: number
+  name: string
+}
+
+/** 단위 환산: 추가 단위 1개가 기준 단위로 몇 개인지 */
+export type UnitFactor = {
+  unit: string
+  baseQuantity: number
+}
+
+/** 부품의 제조사, 호환 차종, 단위 환산 (GET /api/v1/items/{sku}/catalog-details) */
+export type ItemCatalogDetail = {
+  /** 없으면 null */
+  manufacturer: NamedEntry | null
+  vehicleModels: NamedEntry[]
+  baseUnit: string
+  unitFactors: UnitFactor[]
+}

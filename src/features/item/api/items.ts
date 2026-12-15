@@ -8,15 +8,20 @@ import { api } from '@/shared/api/client'
 import type {
   CreateItemInput,
   Item,
+  ItemCatalogDetail,
   ItemListParams,
   ItemPage,
+  PriceChange,
   UpdateItemInput,
 } from '../model/types'
 
-/** 부품 쿼리 키 - 등록, 수정 뒤 목록을 다시 불러올 때 이 키로 찾는다 */
+/** 부품 쿼리 키 - 등록, 수정 뒤 목록을 다시 불러올 때 이 키로 찾는다 (모두 items로 시작해서 all로 상세까지 함께 새로 고침) */
 export const itemKeys = {
   all: ['items'] as const,
   list: (params: ItemListParams) => ['items', 'list', params] as const,
+  detail: (sku: string) => ['items', 'detail', sku] as const,
+  priceHistory: (sku: string) => ['items', 'detail', sku, 'prices'] as const,
+  catalog: (sku: string) => ['items', 'detail', sku, 'catalog'] as const,
 }
 
 /**
@@ -77,5 +82,48 @@ export function useUpdateItem() {
     mutationFn: ({ sku, input }: { sku: string; input: UpdateItemInput }) =>
       updateItem(sku, input),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: itemKeys.all }),
+  })
+}
+
+/**
+ * 부품 상세 (GET /api/v1/items/{sku}) - 비활성 부품도 조회됨
+ * - SKU가 없으면 404 ITEM_NOT_FOUND
+ */
+export function getItem(sku: string) {
+  return api.get<Item>(`/v1/items/${encodeURIComponent(sku)}`)
+}
+
+export function useItem(sku: string) {
+  return useQuery({
+    queryKey: itemKeys.detail(sku),
+    queryFn: () => getItem(sku),
+  })
+}
+
+/** 단가 변경 이력 (GET /api/v1/items/{sku}/price-history, 최신순) */
+export function getItemPriceHistory(sku: string) {
+  return api.get<PriceChange[]>(
+    `/v1/items/${encodeURIComponent(sku)}/price-history`,
+  )
+}
+
+export function useItemPriceHistory(sku: string) {
+  return useQuery({
+    queryKey: itemKeys.priceHistory(sku),
+    queryFn: () => getItemPriceHistory(sku),
+  })
+}
+
+/** 제조사, 호환 차종, 단위 환산 (GET /api/v1/items/{sku}/catalog-details) */
+export function getItemCatalog(sku: string) {
+  return api.get<ItemCatalogDetail>(
+    `/v1/items/${encodeURIComponent(sku)}/catalog-details`,
+  )
+}
+
+export function useItemCatalog(sku: string) {
+  return useQuery({
+    queryKey: itemKeys.catalog(sku),
+    queryFn: () => getItemCatalog(sku),
   })
 }
