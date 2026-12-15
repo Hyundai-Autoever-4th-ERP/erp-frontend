@@ -1,6 +1,6 @@
 import { useSessionStore } from '@/shared/session/sessionStore'
 import { Modal } from '@/shared/ui/modal/Modal'
-import { useNavigate } from 'react-router'
+import { useSignOut } from '../api/logout'
 import { PasswordChangeForm } from './PasswordChangeForm'
 import { ROLE_LABEL } from '@/shared/session/roles'
 import { Button } from '@/shared/ui/button/Button'
@@ -11,14 +11,8 @@ import { Button } from '@/shared/ui/button/Button'
  * - 로그인할 때 쓴 임시 비밀번호를 한 번 더 붙여 넣게 안내하고, 딸려온 공백 지움
  */
 export function RequiredPasswordModal() {
-  const navigate = useNavigate()
   const user = useSessionStore((state) => state.user)
-  const logout = useSessionStore((state) => state.logout)
-
-  const signOut = () => {
-    logout()
-    navigate('/login', { replace: true })
-  }
+  const signOut = useSignOut()
 
   return (
     <Modal

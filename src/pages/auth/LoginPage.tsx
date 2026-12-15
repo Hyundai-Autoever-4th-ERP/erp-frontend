@@ -49,7 +49,7 @@ export function LoginPage() {
     try {
       const result = await requestLogin(employeeNo, password)
       // user가 생기면 위의 Navigate가 다음 화면으로 보냄
-      login(result.user, result.accessToken)
+      login(result.user, result.accessToken, result.refreshToken)
     } catch (caught) {
       setError(
         caught instanceof ApiError

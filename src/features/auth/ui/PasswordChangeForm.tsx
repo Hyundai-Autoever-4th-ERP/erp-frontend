@@ -1,6 +1,5 @@
-import { useSessionStore } from '@/shared/session/sessionStore'
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { useNavigate } from 'react-router'
+import { useSignOut } from '../api/logout'
 import { useChangePassword } from '../api/password'
 import { ApiError } from '@/shared/api/client'
 import { meetsPasswordRules, PASSWORD_RULES } from '../model/passwordRules'
@@ -33,8 +32,7 @@ export function PasswordChangeForm({
   trimCurrent = false,
   actions,
 }: PasswordChangeFormProps) {
-  const navigate = useNavigate()
-  const logout = useSessionStore((state) => state.logout)
+  const signOut = useSignOut()
   const changePassword = useChangePassword()
 
   const [currentPassword, setCurrentPassword] = useState('')
@@ -64,8 +62,7 @@ export function PasswordChangeForm({
       {
         onSuccess: () => {
           toast.success('비밀번호를 변경했습니다. 새 비밀번호로 로그인하세요.')
-          logout()
-          navigate('/login', { replace: true })
+          signOut()
         },
         onError: (err) =>
           setError(

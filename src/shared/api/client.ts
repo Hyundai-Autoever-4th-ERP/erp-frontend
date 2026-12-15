@@ -1,4 +1,8 @@
-import axios, { AxiosError, type AxiosRequestConfig } from 'axios'
+import axios, {
+  AxiosError,
+  type AxiosRequestConfig,
+  type InternalAxiosRequestConfig,
+} from 'axios'
 import { useSessionStore } from '../session/sessionStore'
 
 /** 백엔드 공통 응답 모양 */
@@ -36,18 +40,73 @@ http.interceptors.request.use((config) => {
   return config
 })
 
-// 토큰이 만료되면 (401) 세션을 지운다 -> RequireAuth가 로그인 화면으로 보냄
-// 로그인 요청의 401 (비밀번호 틀림)은 토큰이 없을 때라 해당 없음
-// 재발급 API 생성 이후 여기에 재발급 후 다시 요청
-http.interceptors.response.use(undefined, (error) => {
+/**
+ * 재발급 결과
+ * - 새 액세스 토큰: 성공
+ * - 'invalid': refreshToken이 만료됐거나 폐기됨 (다시 로그인해야 함)
+ * - 'error': 서버에 닿지 못함 (로그인은 유지하고 원래 요청만 실패 처리)
+ */
+type RefreshResult = string | 'invalid' | 'error'
+
+// 진행 중인 재발급 (여러 요청이 동시에 401을 받아도 재발급은 한 번만)
+let refreshing: Promise<RefreshResult> | null = null
+
+/**
+ * refreshToken으로 새 토큰 2개를 받아 세션에 저장 (POST /api/auth/refresh)
+ * - 쓴 refreshToken은 바로 폐기되므로 반드시 한 번만 요청해야 함
+ * - http가 아닌 axios로 직접 보냄 (401이 나도 재발급을 다시 시도하지 않게)
+ */
+function refreshTokens(): Promise<RefreshResult> {
+  refreshing ??= (async (): Promise<RefreshResult> => {
+    const { refreshToken } = useSessionStore.getState()
+    if (!refreshToken) return 'invalid'
+    try {
+      const response = await axios.post<
+        ApiResponse<{ accessToken: string; refreshToken: string }>
+      >('/api/auth/refresh', { refreshToken }, { timeout: 10_000 })
+      const { accessToken, refreshToken: nextRefreshToken } = response.data.data
+      useSessionStore.getState().setTokens(accessToken, nextRefreshToken)
+      return accessToken
+    } catch (error) {
+      const status = error instanceof AxiosError ? error.response?.status : 0
+      return status && status < 500 ? 'invalid' : 'error'
+    }
+  })().finally(() => {
+    refreshing = null
+  })
+  return refreshing
+}
+
+// 401 (액세스 토큰 만료)이면 재발급 받아 원래 요청을 한 번 다시 보낸다
+// - 로그인 요청의 401 (비밀번호 틀림)은 토큰이 없을 때라 해당 없음
+// - 재발급이 안 되면 세션을 지운다 -> RequireAuth가 로그인 화면으로 보냄
+http.interceptors.response.use(undefined, async (error) => {
+  const original = (error instanceof AxiosError ? error.config : undefined) as
+    (InternalAxiosRequestConfig & { retried?: boolean }) | undefined
+  const { accessToken } = useSessionStore.getState()
   if (
-    error instanceof AxiosError &&
-    error.response?.status === 401 &&
-    useSessionStore.getState().accessToken
+    !(error instanceof AxiosError) ||
+    error.response?.status !== 401 ||
+    !original ||
+    original.retried ||
+    !accessToken
   ) {
-    useSessionStore.getState().expire()
+    return Promise.reject(error)
   }
-  return Promise.reject(error)
+  original.retried = true
+
+  // 이 요청을 보낸 사이 다른 요청이 이미 재발급했으면 새 토큰으로 바로 다시 보냄
+  const sentToken = original.headers.Authorization
+  const result =
+    sentToken === `Bearer ${accessToken}` ? await refreshTokens() : accessToken
+
+  if (result === 'invalid') {
+    useSessionStore.getState().expire()
+    return Promise.reject(error)
+  }
+  if (result === 'error') return Promise.reject(error)
+  // 새 토큰은 요청 인터셉터가 세션에서 꺼내 붙임
+  return http.request(original)
 })
 
 // axios 오류를 ApiError 하나로 맞춘다
