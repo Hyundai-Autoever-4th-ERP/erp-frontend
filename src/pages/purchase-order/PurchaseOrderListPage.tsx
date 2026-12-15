@@ -30,6 +30,7 @@ const STATUS_TABS = [
   'ALL',
   'DRAFT',
   'CONFIRMED',
+  'RECEIVING',
   'RECEIVED',
   'CANCELLED',
 ] as const satisfies readonly ('ALL' | PurchaseOrderStatus)[]
@@ -222,6 +223,11 @@ export function PurchaseOrderListPage() {
             { value: 'ALL', label: '전체', count: counts?.all },
             { value: 'DRAFT', label: '작성 중', count: counts?.draft },
             { value: 'CONFIRMED', label: '확정', count: counts?.confirmed },
+            {
+              value: 'RECEIVING',
+              label: '입고 처리 중',
+              count: counts?.receiving,
+            },
             { value: 'RECEIVED', label: '입고 완료', count: counts?.received },
             { value: 'CANCELLED', label: '취소됨', count: counts?.cancelled },
           ]}

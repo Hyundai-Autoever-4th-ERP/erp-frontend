@@ -53,20 +53,23 @@ function toSteps(order: PurchaseOrderDetail): Step[] {
   if (!order.confirmedAt) {
     steps.push({ title: '확정', when: '확정 전', state: 'todo' })
   }
-  steps.push(
-    order.receivedAt
-      ? {
-          title: '입고 완료',
-          who: order.receivedBy ?? undefined,
-          when: toDateTime(order.receivedAt),
-          state: 'done',
-        }
-      : {
-          title: '입고 완료',
-          when: `납기 ${order.expectedArrival}`,
-          state: 'todo',
-        },
-  )
+  if (order.receivedAt) {
+    steps.push({
+      title: '입고 완료',
+      who: order.receivedBy ?? undefined,
+      when: toDateTime(order.receivedAt),
+      state: 'done',
+    })
+  } else {
+    steps.push({
+      title: '입고 완료',
+      when:
+        order.status === 'RECEIVING'
+          ? '입고 처리 중 (재고 반영 확인 전)'
+          : `납기 ${order.expectedArrival}`,
+      state: 'todo',
+    })
+  }
   return steps
 }
 

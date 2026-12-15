@@ -13,3 +13,14 @@ const PURCHASE_ORDER_CANCEL_ROLES: readonly Role[] = ['ADMIN', 'HQ_MANAGER']
 export function canCancelPurchaseOrders(role: Role | undefined) {
   return role !== undefined && PURCHASE_ORDER_CANCEL_ROLES.includes(role)
 }
+
+// 구매주문을 입고 처리할 수 있는 역할 (백엔드와 동일)
+const PURCHASE_ORDER_RECEIVE_ROLES: readonly Role[] = [
+  'ADMIN',
+  'HQ_MANAGER',
+  'HQ_STAFF',
+]
+
+export function canReceivePurchaseOrders(role: Role | undefined) {
+  return role !== undefined && PURCHASE_ORDER_RECEIVE_ROLES.includes(role)
+}
