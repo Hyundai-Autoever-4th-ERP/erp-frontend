@@ -23,6 +23,7 @@ export const PO_STATUS: Record<
 > = {
   DRAFT: { label: '작성 중', tone: 'gray' },
   CONFIRMED: { label: '확정', tone: 'blue' },
+  RECEIVING: { label: '입고 처리 중', tone: 'amber' },
   RECEIVED: { label: '입고 완료', tone: 'green' },
   CANCELLED: { label: '취소됨', tone: 'red' },
 }

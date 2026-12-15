@@ -61,7 +61,7 @@ export type UpdateVendorInput = {
  * - DRAFT 작성 중, CONFIRMED 확정 (입고 대기), RECEIVED 입고 완료, CANCELLED 취소
  */
 export type PurchaseOrderStatus =
-  'DRAFT' | 'CONFIRMED' | 'RECEIVED' | 'CANCELLED'
+  'DRAFT' | 'CONFIRMED' | 'RECEIVING' | 'RECEIVED' | 'CANCELLED'
 
 /** 구매주문 목록 한 줄 (erp-procurement PurchaseOrderSummaryResponse) */
 export type PurchaseOrderSummary = {
@@ -88,6 +88,7 @@ export type PurchaseOrderStatusCounts = {
   all: number
   draft: number
   confirmed: number
+  receiving: number
   received: number
   cancelled: number
 }
