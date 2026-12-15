@@ -5,6 +5,7 @@ import type {
   PurchaseOrderPage,
   CreatePurchaseOrderInput,
   PurchaseOrderDetail,
+  UpdatePurchaseOrderInput,
 } from '../model/types'
 import {
   keepPreviousData,
@@ -135,6 +136,34 @@ export function useCancelPurchaseOrder() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: cancelPurchaseOrder,
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: purchaseOrderKeys.all }),
+  })
+}
+
+/**
+ * 작성 중 구매주문 수정 (PATCH /api/v1/purchase-orders/{poNumber})
+ * - 바꿀 값이 하나도 없으면 400, 작성 중이 아니면 409 PURCHASE_ORDER_INVALID_STATUS
+ * - 새로 추가한 부품이 거래 중단이면 409 ITEM_INACTIVE
+ */
+export function updatePurchaseOrder({
+  poNumber,
+  input,
+}: {
+  poNumber: string
+  input: UpdatePurchaseOrderInput
+}) {
+  return api.patch<PurchaseOrderDetail>(
+    `/v1/purchase-orders/${encodeURIComponent(poNumber)}`,
+    input,
+  )
+}
+
+/** 구매주문 수정 - 성공, 실패와 관계없이 상세, 목록, 현황을 다시 불러옴 */
+export function useUpdatePurchaseOrder() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: updatePurchaseOrder,
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: purchaseOrderKeys.all }),
   })

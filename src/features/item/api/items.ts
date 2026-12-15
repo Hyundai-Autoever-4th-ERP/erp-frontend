@@ -28,12 +28,19 @@ export function getItems(params: ItemListParams) {
   return api.get<ItemPage>('/v1/items', params)
 }
 
-/** 부품 목록 쿼리 - 조건 변경되어도 새 결과가 나올 때까지 이전 목록 보여줌 */
-export function useItems(params: ItemListParams) {
+/**
+ * 부품 목록 쿼리 - 조건 변경되어도 새 결과가 나올 때까지 이전 목록 보여줌
+ * - enabled: false면 조회하지 않음 (조회 조건이 아직 준비되지 않았을 때)
+ */
+export function useItems(
+  params: ItemListParams,
+  { enabled = true }: { enabled?: boolean } = {},
+) {
   return useQuery({
     queryKey: itemKeys.list(params),
     queryFn: () => getItems(params),
     placeholderData: keepPreviousData,
+    enabled,
   })
 }
 

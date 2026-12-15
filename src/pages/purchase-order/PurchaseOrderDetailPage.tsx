@@ -172,9 +172,18 @@ export function PurchaseOrderDetailPage() {
               </Button>
             )}
             {isDraft && (
-              <Button variant="primary" onClick={() => setConfirming(true)}>
-                확정
-              </Button>
+              <>
+                <Button
+                  onClick={() =>
+                    navigate(`/purchase-orders/${order.poNumber}/edit`)
+                  }
+                >
+                  수정
+                </Button>
+                <Button variant="primary" onClick={() => setConfirming(true)}>
+                  확정
+                </Button>
+              </>
             )}
           </>
         }

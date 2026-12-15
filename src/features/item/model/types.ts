@@ -31,6 +31,8 @@ export type ItemListParams = {
   category?: string
   /** 생략하면 전체 */
   active?: boolean
+  /** 쉼표로 구분한 SKU (최대 100개), 이 부품들만 조회 */
+  skus?: string
   /** 0부터 */
   page: number
   size: number

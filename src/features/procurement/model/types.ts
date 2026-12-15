@@ -172,3 +172,16 @@ export type CreatePurchaseOrderInput = {
   note?: string
   lines: { sku: string; quantity: number }[]
 }
+
+/**
+ * 작성 중 구매주문 수정 요청 (PATCH /api/v1/purchase-orders/{poNumber}, 보낸 항목만 바뀜)
+ * - 공급사는 바꿀 수 없음 (바꾸려면 취소 후 다시 작성)
+ * - note에 ''을 보내면 메모를 지움
+ * - lines를 보내면 품목 전체 교체, 원래 있던 SKU는 작성 시점 이름과 단가 유지
+ */
+export type UpdatePurchaseOrderInput = {
+  targetWarehouseCode?: string
+  expectedArrival?: string
+  note?: string
+  lines?: { sku: string; quantity: number }[]
+}

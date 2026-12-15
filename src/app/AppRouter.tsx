@@ -14,6 +14,7 @@ import { MyPage } from '@/pages/my/MyPage'
 import { MyPasswordPage } from '@/pages/my/MyPasswordPage'
 import { PurchaseOrderCreatePage } from '@/pages/purchase-order/PurchaseOrderCreatePage'
 import { PurchaseOrderDetailPage } from '@/pages/purchase-order/PurchaseOrderDetailPage'
+import { PurchaseOrderEditPage } from '@/pages/purchase-order/PurchaseOrderEditPage'
 import { PurchaseOrderListPage } from '@/pages/purchase-order/PurchaseOrderListPage'
 import { SalesOrderListRoute } from './routes/SalesOrderListRoute'
 import { SalesOrderCreatePage } from '@/pages/sales-order/SalesOrderCreatePage'
@@ -70,6 +71,10 @@ const router = createBrowserRouter([
               {
                 path: '/purchase-orders/:id',
                 element: <PurchaseOrderDetailPage />,
+              },
+              {
+                path: '/purchase-orders/:id/edit',
+                element: <PurchaseOrderEditPage />,
               },
               { path: '/suppliers', element: <SupplierListPage /> },
               { path: '/sales-orders', element: <SalesOrderListRoute /> },
