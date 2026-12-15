@@ -73,13 +73,22 @@ export function useCreatePurchaseOrder() {
 }
 
 /**
- * 구매주문 확정 (POST /api/v1/purchase-orders/{poNumber}/confirm, 본문 없음)
+ * 구매주문 확정 (POST /api/v1/purchase-orders/{poNumber}/confirm)
+ * - version: 가장 최근에 받은 응답의 version
  * - 작성 중 상태만 확정 가능, 아니면 409 PURCHASE_ORDER_INVALID_STATUS
  * - 공급사가 거래 중단이면 409 VENDOR_INACTIVE
+ * - 그 사이 다른 사람이 바꿨으면 409 CONCURRENT_MODIFICATION
  */
-export function confirmPurchaseOrder(poNumber: string) {
+export function confirmPurchaseOrder({
+  poNumber,
+  version,
+}: {
+  poNumber: string
+  version: number
+}) {
   return api.post<PurchaseOrderDetail>(
     `/v1/purchase-orders/${encodeURIComponent(poNumber)}/confirm`,
+    { version },
   )
 }
 
@@ -117,17 +126,20 @@ export function usePurchaseOrder(poNumber: string) {
  * 구매주문 취소 (POST /api/v1/purchase-orders/{poNumber}/cancel, ADMIN, HQ_MANAGER)
  * - 작성 중, 확정 상태만 취소 가능, 아니면 409 PURCHASE_ORDER_INVALID_STATUS
  * - 사유는 필수 (공백 불가, 200자 이하)
+ * - 그 사이 다른 사람이 바꿨으면 409 CONCURRENT_MODIFICATION
  */
 export function cancelPurchaseOrder({
   poNumber,
+  version,
   reason,
 }: {
   poNumber: string
+  version: number
   reason: string
 }) {
   return api.post<PurchaseOrderDetail>(
     `/v1/purchase-orders/${encodeURIComponent(poNumber)}/cancel`,
-    { reason },
+    { version, reason },
   )
 }
 
@@ -145,17 +157,20 @@ export function useCancelPurchaseOrder() {
  * 작성 중 구매주문 수정 (PATCH /api/v1/purchase-orders/{poNumber})
  * - 바꿀 값이 하나도 없으면 400, 작성 중이 아니면 409 PURCHASE_ORDER_INVALID_STATUS
  * - 새로 추가한 부품이 거래 중단이면 409 ITEM_INACTIVE
+ * - 그 사이 다른 사람이 바꿨으면 409 CONCURRENT_MODIFICATION
  */
 export function updatePurchaseOrder({
   poNumber,
+  version,
   input,
 }: {
   poNumber: string
+  version: number
   input: UpdatePurchaseOrderInput
 }) {
   return api.patch<PurchaseOrderDetail>(
     `/v1/purchase-orders/${encodeURIComponent(poNumber)}`,
-    input,
+    { ...input, version },
   )
 }
 

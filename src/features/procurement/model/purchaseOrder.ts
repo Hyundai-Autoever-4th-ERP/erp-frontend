@@ -1,6 +1,14 @@
 import type { BadgeTone } from '@/shared/ui/badge/Badge'
 import type { PurchaseOrderStatus, PurchaseOrderSummary } from './types'
+import { ApiError } from '@/shared/api/client'
 import { daysBetween, toMonthDay } from '@/shared/lib/date'
+
+/** 그 사이 다른 사람이 먼저 바꿔서 거절된 요청인지 (409 CONCURRENT_MODIFICATION, 이 요청은 저장되지 않음) */
+export const isConflict = (err: unknown) =>
+  err instanceof ApiError && err.code === 'CONCURRENT_MODIFICATION'
+
+export const CONFLICT_MESSAGE =
+  '다른 사용자가 먼저 수정했습니다. 최신 내용을 확인한 뒤 다시 시도하세요.'
 
 /** 납기 표시에 필요한 값만 (목록 한 줄과 상세 모두 넘길 수 있게) */
 type ArrivalFields = Pick<

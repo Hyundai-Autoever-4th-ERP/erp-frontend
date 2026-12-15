@@ -8,6 +8,7 @@ import { RadioGroup } from '@/shared/ui/radio-group/RadioGroup'
 import { Textarea } from '@/shared/ui/textarea/Textarea'
 import { toast } from '@/shared/ui/toast/toastStore'
 import { useCancelPurchaseOrder } from '../api/purchaseOrders'
+import { CONFLICT_MESSAGE, isConflict } from '../model/purchaseOrder'
 import type { PurchaseOrderDetail } from '../model/types'
 
 // 취소 사유 분류 (서버에는 "분류: 상세 사유" 한 줄로 보냄)
@@ -26,6 +27,7 @@ type PurchaseOrderCancelModalProps = {
  * PO-03x 구매주문 취소 (ADMIN, HQ_MANAGER)
  * - 사유 분류와 상세 사유 모두 필수
  * - 확정된 주문이면 공급사에 따로 알려야 한다고 안내
+ * - 그 사이 다른 사람이 바꿨으면 알리고 닫음 (다시 불러온 상세를 확인하고 다시 취소)
  */
 export function PurchaseOrderCancelModal({
   order,
@@ -47,13 +49,22 @@ export function PurchaseOrderCancelModal({
     if (!canSubmit) return
     setError(undefined)
     cancelPurchaseOrder.mutate(
-      { poNumber: order.poNumber, reason: `${reasonType}: ${detail.trim()}` },
+      {
+        poNumber: order.poNumber,
+        version: order.version,
+        reason: `${reasonType}: ${detail.trim()}`,
+      },
       {
         onSuccess: () => {
           toast.success(`${order.poNumber} 구매주문을 취소했습니다.`)
           onClose()
         },
-        onError: (err) =>
+        onError: (err) => {
+          if (isConflict(err)) {
+            toast.danger(CONFLICT_MESSAGE)
+            onClose()
+            return
+          }
           setError(
             err instanceof ApiError
               ? err
@@ -61,7 +72,8 @@ export function PurchaseOrderCancelModal({
                   'UNKNOWN',
                   '취소하지 못했습니다. 다시 시도하세요.',
                 ),
-          ),
+          )
+        },
       },
     )
   }
