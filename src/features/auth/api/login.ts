@@ -18,12 +18,13 @@ type LoginResponse = {
 export type LoginResult = {
   user: SessionUser
   accessToken: string
+  refreshToken: string
 }
 
 /**
  * 사번과 비밀번호로 로그인한다
  * - 실패 시 ApiError를 던짐 (INVALID_CREDENTIALS: 사번/비밀번호 오류, ACCOUNT_SUSPENDED: 정지 계정)
- * - refreshToken은 재발급 API 생기면 저장함
+ * - refreshToken은 액세스 토큰이 만료됐을 때 재발급에 씀
  */
 export async function requestLogin(
   employeeNo: string,
@@ -44,5 +45,6 @@ export async function requestLogin(
       passwordChangeRequired: data.passwordChangeRequired,
     },
     accessToken: data.accessToken,
+    refreshToken: data.refreshToken,
   }
 }
