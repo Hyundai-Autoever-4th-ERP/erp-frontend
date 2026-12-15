@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router'
+import { useSignOut } from '@/features/auth/api/logout'
 import { ROLE_LABEL } from '@/shared/session/roles'
 import {
   useSessionStore,
@@ -10,7 +11,7 @@ import { Icon } from '@/shared/ui/icon/Icon'
 // 상단바: 오른쪽 프로필 버튼을 누르면 마이페이지, 로그아웃 메뉴가 열린다 (비밀번호 변경은 마이 페이지에서)
 export function Topbar() {
   const user = useSessionStore((state) => state.user)
-  const logout = useSessionStore((state) => state.logout)
+  const signOut = useSignOut()
   const navigate = useNavigate()
 
   if (!user) return null
@@ -39,10 +40,7 @@ export function Topbar() {
             label: '로그아웃',
             icon: 'logout',
             tone: 'danger',
-            onSelect: () => {
-              logout()
-              navigate('/login', { replace: true })
-            },
+            onSelect: signOut,
           },
         ]}
         trigger={(props) => (

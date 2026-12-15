@@ -12,20 +12,16 @@ import type { IconName } from '@/shared/ui/icon/icons'
 import { PageHeader } from '@/shared/ui/page-header/PageHeader'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
+import { useSignOut } from '@/features/auth/api/logout'
 
 // 직급, 등록일, 마지막 로그인, 비밀번호 마지막 변경일, 최근 활동은 내 정보 조회 API 생기면 추가 예정
 export function MyPage() {
   const navigate = useNavigate()
   const user = useSessionStore((state) => state.user)
-  const logout = useSessionStore((state) => state.logout)
+  const signOut = useSignOut()
 
   // RequireAuth 안쪽이라 실제로는 항상 있음
   if (!user) return null
-
-  const signOut = () => {
-    logout()
-    navigate('/login', { replace: true })
-  }
 
   return (
     <>
