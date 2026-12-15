@@ -59,6 +59,7 @@ export type UpdateVendorInput = {
 /**
  * 구매주문 상태 (erp-procurement PurchaseOrderStatus)
  * - DRAFT 작성 중, CONFIRMED 확정 (입고 대기), RECEIVED 입고 완료, CANCELLED 취소
+ * - RECEIVING 입고 처리 중: 재고 반영 결과를 확인하지 못한 상태, 다시 입고하면 이어서 처리 (취소 불가)
  */
 export type PurchaseOrderStatus =
   'DRAFT' | 'CONFIRMED' | 'RECEIVING' | 'RECEIVED' | 'CANCELLED'
