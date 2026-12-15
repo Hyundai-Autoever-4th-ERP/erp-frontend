@@ -13,6 +13,10 @@ import type {
   PurchaseOrderDetail,
   UpdatePurchaseOrderInput,
 } from '@/features/procurement/model/types'
+import {
+  CONFLICT_MESSAGE,
+  isConflict,
+} from '@/features/procurement/model/purchaseOrder'
 import { PurchaseOrderConfirmModal } from '@/features/procurement/ui/PurchaseOrderConfirmModal'
 import { ApiError } from '@/shared/api/client'
 import { Breadcrumb } from '@/shared/ui/breadcrumb/Breadcrumb'
@@ -177,6 +181,8 @@ function EditForm({
   const navigate = useNavigate()
   const detailPath = `/purchase-orders/${order.poNumber}`
   const [values, setValues] = useState(initial)
+  // 화면을 연 시점의 version (상세를 다시 불러와도 바꾸지 않아야 그 사이 다른 사람의 수정을 서버가 알아챔)
+  const [version] = useState(order.version)
   const [error, setError] = useState<ApiError>()
   const [confirming, setConfirming] = useState(false)
   const updatePurchaseOrder = useUpdatePurchaseOrder()
@@ -207,13 +213,20 @@ function EditForm({
   const save = () => {
     if (!filled || !dirty || updatePurchaseOrder.isPending) return
     updatePurchaseOrder.mutate(
-      { poNumber: order.poNumber, input: changes },
+      { poNumber: order.poNumber, version, input: changes },
       {
         onSuccess: () => {
           toast.success(`${order.poNumber} 구매주문을 저장했습니다.`)
           navigate(detailPath)
         },
-        onError: (err) =>
+        onError: (err) => {
+          // 그 사이 다른 사람이 바꿨으면 입력값을 다시 보내지 않고 상세에서 최신 내용을 확인하게 함
+          // (품목은 통째로 바뀌어서 다시 보내면 다른 사람이 추가한 품목이 지워짐)
+          if (isConflict(err)) {
+            toast.danger(CONFLICT_MESSAGE)
+            navigate(detailPath)
+            return
+          }
           setError(
             err instanceof ApiError
               ? err
@@ -221,7 +234,8 @@ function EditForm({
                   'UNKNOWN',
                   '저장하지 못했습니다. 다시 시도하세요.',
                 ),
-          ),
+          )
+        },
       },
     )
   }
@@ -272,7 +286,7 @@ function EditForm({
       {confirming && (
         <PurchaseOrderConfirmModal
           input={input}
-          edit={{ poNumber: order.poNumber, changes }}
+          edit={{ poNumber: order.poNumber, version, changes }}
           vendorLabel={vendorLabel}
           warehouseLabel={
             warehouseOptions.find(

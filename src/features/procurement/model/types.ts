@@ -158,6 +158,8 @@ export type PurchaseOrderDetail = Omit<
   cancelledBy: string | null
   cancelReason: string | null
   lines: PurchaseOrderLine[]
+  /** 저장할 때마다 1씩 늘어남, 수정, 확정, 취소 요청에 같이 보내서 그 사이 다른 사람이 바꿨는지 서버가 확인 */
+  version: number
 }
 
 /**

@@ -7,6 +7,7 @@ import { Modal } from '@/shared/ui/modal/Modal'
 import { Notice } from '@/shared/ui/notice/Notice'
 import { toast } from '@/shared/ui/toast/toastStore'
 import { useConfirmPurchaseOrder } from '../api/purchaseOrders'
+import { CONFLICT_MESSAGE, isConflict } from '../model/purchaseOrder'
 import type { PurchaseOrderDetail } from '../model/types'
 
 type PurchaseOrderDraftConfirmModalProps = {
@@ -19,6 +20,7 @@ type PurchaseOrderDraftConfirmModalProps = {
 /**
  * 상세 화면에서 작성 중 구매주문 확정 (PO-02c와 같은 내용)
  * - 실패하면 모달에 오류를 보여 주고 머묾, 상세는 다시 불러와서 최신 상태가 보임
+ * - 그 사이 다른 사람이 바꿨으면 알리고 닫음 (다시 불러온 상세를 확인하고 다시 확정)
  */
 export function PurchaseOrderDraftConfirmModal({
   order,
@@ -35,18 +37,30 @@ export function PurchaseOrderDraftConfirmModal({
 
   const submit = () => {
     setError(undefined)
-    confirmPurchaseOrder.mutate(order.poNumber, {
-      onSuccess: () => {
-        toast.success(`${order.poNumber} 구매주문을 확정했습니다.`)
-        onClose()
+    confirmPurchaseOrder.mutate(
+      { poNumber: order.poNumber, version: order.version },
+      {
+        onSuccess: () => {
+          toast.success(`${order.poNumber} 구매주문을 확정했습니다.`)
+          onClose()
+        },
+        onError: (err) => {
+          if (isConflict(err)) {
+            toast.danger(CONFLICT_MESSAGE)
+            onClose()
+            return
+          }
+          setError(
+            err instanceof ApiError
+              ? err
+              : new ApiError(
+                  'UNKNOWN',
+                  '확정하지 못했습니다. 다시 시도하세요.',
+                ),
+          )
+        },
       },
-      onError: (err) =>
-        setError(
-          err instanceof ApiError
-            ? err
-            : new ApiError('UNKNOWN', '확정하지 못했습니다. 다시 시도하세요.'),
-        ),
-    })
+    )
   }
 
   return (
