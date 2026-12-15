@@ -12,7 +12,8 @@ import type {
   ItemCatalogDetail,
   PriceChange,
 } from '@/features/item/model/types'
-import { ItemDeactivateModal } from '@/features/item/ui/ItemDeactivateModal'
+import { ItemEditForm } from '@/features/item/ui/ItemEditForm'
+import { ItemStatusModal } from '@/features/item/ui/ItemStatusModal'
 import { ApiError } from '@/shared/api/client'
 import { toDateTime } from '@/shared/lib/date'
 import { formatNumber } from '@/shared/lib/format'
@@ -103,12 +104,17 @@ function catalogItems(catalog: ItemCatalogDetail) {
 export function ItemDetailPage() {
   const { id: sku = '' } = useParams()
   const navigate = useNavigate()
-  // 목록에서 넘겨준 검색 조건 (경로 표시로 돌아갈 때 그대로 보이게)
-  const listSearch = (useLocation().state as { listSearch?: string } | null)
-    ?.listSearch
+  // 목록에서 넘겨준 검색 조건 (경로 표시로 돌아갈 때 그대로 보이게), 목록의 수정 메뉴로 왔으면 edit
+  const locationState = useLocation().state as {
+    listSearch?: string
+    edit?: boolean
+  } | null
+  const listSearch = locationState?.listSearch
   const listPath = `/items${listSearch ?? ''}`
   const role = useSessionStore((state) => state.user?.role)
-  const [deactivating, setDeactivating] = useState(false)
+  const [changingStatus, setChangingStatus] = useState(false)
+  // 기본 정보 카드를 수정 모드로 (활성 부품만)
+  const [editing, setEditing] = useState(locationState?.edit === true)
 
   const { data: item, isPending, error, refetch } = useItem(sku)
   const prices = useItemPriceHistory(sku)
@@ -174,10 +180,18 @@ export function ItemDetailPage() {
         description={`${item.sku}, ${item.category}`}
         actions={
           canManageItems(role) &&
-          item.active && (
-            <Button variant="danger" onClick={() => setDeactivating(true)}>
-              비활성화
-            </Button>
+          !editing && (
+            <>
+              {item.active && (
+                <Button onClick={() => setEditing(true)}>수정</Button>
+              )}
+              <Button
+                variant={item.active ? 'danger' : 'default'}
+                onClick={() => setChangingStatus(true)}
+              >
+                {item.active ? '비활성화' : '비활성 해제'}
+              </Button>
+            </>
           )
         }
       />
@@ -191,24 +205,28 @@ export function ItemDetailPage() {
 
       <div className="flex items-start gap-4">
         <div className="flex w-90 shrink-0 flex-col gap-4">
-          <Card title="기본 정보">
-            <KeyValue
-              labelWidth={104}
-              items={[
-                { label: 'SKU', value: item.sku },
-                { label: '부품명', value: item.name },
-                { label: '분류', value: item.category },
-                { label: '단위', value: item.unit },
-                {
-                  label: '현재 단가',
-                  value: `${formatNumber(item.unitPrice)}원`,
-                },
-                {
-                  label: '안전재고 (기본)',
-                  value: `${formatNumber(item.safetyStock)} ${item.unit}`,
-                },
-              ]}
-            />
+          <Card title={editing && item.active ? '기본 정보 수정' : '기본 정보'}>
+            {editing && item.active ? (
+              <ItemEditForm item={item} onDone={() => setEditing(false)} />
+            ) : (
+              <KeyValue
+                labelWidth={104}
+                items={[
+                  { label: 'SKU', value: item.sku },
+                  { label: '부품명', value: item.name },
+                  { label: '분류', value: item.category },
+                  { label: '단위', value: item.unit },
+                  {
+                    label: '현재 단가',
+                    value: `${formatNumber(item.unitPrice)}원`,
+                  },
+                  {
+                    label: '안전재고 (기본)',
+                    value: `${formatNumber(item.safetyStock)} ${item.unit}`,
+                  },
+                ]}
+              />
+            )}
           </Card>
           <Card title="제조사, 호환 차종">
             {catalog.isPending ? (
@@ -242,11 +260,8 @@ export function ItemDetailPage() {
         </Card>
       </div>
 
-      {deactivating && (
-        <ItemDeactivateModal
-          item={item}
-          onClose={() => setDeactivating(false)}
-        />
+      {changingStatus && (
+        <ItemStatusModal item={item} onClose={() => setChangingStatus(false)} />
       )}
     </>
   )
