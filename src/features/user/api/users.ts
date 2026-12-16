@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-query'
 import { api } from '@/shared/api/client'
 import type {
+  CreateUserInput,
   User,
   UserCredentialResult,
   UserListParams,
@@ -71,5 +72,23 @@ export function useResetUserPassword() {
   return useMutation({
     mutationFn: resetUserPassword,
     onSettled: () => queryClient.invalidateQueries({ queryKey: userKeys.all }),
+  })
+}
+
+/**
+ * 사용자 등록 (POST /api/users, ADMIN 전용)
+ * - 사번이 이미 있으면 409 DUPLICATE_EMPLOYEE_NUMBER
+ * - 임시 비밀번호는 이 응답에서만 받을 수 있음
+ */
+export function createUser(input: CreateUserInput) {
+  return api.post<UserCredentialResult>('/users', input)
+}
+
+/** 사용자 등록 - 성공하면 목록을 다시 불러옴 */
+export function useCreateUser() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: createUser,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: userKeys.all }),
   })
 }
