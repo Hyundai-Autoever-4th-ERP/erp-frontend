@@ -1,10 +1,10 @@
 // MY-01 마이페이지
 
+import { useMe } from '@/features/auth/api/me'
+import { useWarehouses } from '@/features/inventory/api/warehouses'
+import { toDateTime } from '@/shared/lib/date'
 import { ROLE_LABEL } from '@/shared/session/roles'
-import {
-  useSessionStore,
-  type SessionUser,
-} from '@/shared/session/sessionStore'
+import { useSessionStore } from '@/shared/session/sessionStore'
 import { Badge } from '@/shared/ui/badge/Badge'
 import { Button } from '@/shared/ui/button/Button'
 import { Icon } from '@/shared/ui/icon/Icon'
@@ -14,14 +14,37 @@ import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { useSignOut } from '@/features/auth/api/logout'
 
-// 직급, 등록일, 마지막 로그인, 비밀번호 마지막 변경일, 최근 활동은 내 정보 조회 API 생기면 추가 예정
+// 이름, 사번, 역할, 소속은 로그인 정보로 바로 보이고
+// 직급, 등록일, 마지막 로그인, 비밀번호 변경일, 이메일은 내 정보 API로 채움 (최근 활동은 API 생기면 추가)
 export function MyPage() {
   const navigate = useNavigate()
   const user = useSessionStore((state) => state.user)
   const signOut = useSignOut()
+  const me = useMe()
+  // 지점 소속은 지점 코드(= 창고 코드)라서 창고 이름으로 보여 줌
+  const { data: warehouses = [] } = useWarehouses()
 
   // RequireAuth 안쪽이라 실제로는 항상 있음
   if (!user) return null
+
+  const profile = me.data
+  // 불러오는 중이거나 실패하면 "-"
+  const position = profile?.position || '-'
+  const createdAt = profile ? profile.createdAt.slice(0, 10) : '-'
+  const lastLoginAt = profile?.lastLoginAt
+    ? toDateTime(profile.lastLoginAt)
+    : '-'
+  const email = profile ? (profile.email ?? '-') : (user.email ?? '-')
+  const passwordDescription = profile
+    ? profile.passwordChangedAt
+      ? `마지막 변경 ${profile.passwordChangedAt.slice(0, 10)}`
+      : '변경 기록 없음'
+    : '현재 비밀번호를 확인한 뒤 새 비밀번호로 바꿉니다.'
+  const tenancy =
+    user.tenancyType === 'HQ'
+      ? '본사'
+      : (warehouses.find((warehouse) => warehouse.code === user.tenancyCode)
+          ?.name ?? user.tenancyCode)
 
   return (
     <>
@@ -43,12 +66,25 @@ export function MyPage() {
             <Badge tone="blue">{ROLE_LABEL[user.role]}</Badge>
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-3">
+            {/* 두 열: 왼쪽 사번, 역할, 소속, 이메일 / 오른쪽 직급, 등록일, 마지막 로그인 */}
             <dl className="grid grid-cols-2 gap-x-10">
               <InfoRow label="사번" value={user.employeeNo} />
+              <InfoRow label="직급" value={position} />
               <InfoRow label="역할" value={ROLE_LABEL[user.role]} />
-              <InfoRow label="소속" value={tenancyLabel(user)} />
-              <InfoRow label="이메일" value={user.email ?? '-'} />
+              <InfoRow label="등록일" value={createdAt} />
+              <InfoRow label="소속" value={tenancy} />
+              <InfoRow label="마지막 로그인" value={lastLoginAt} />
+              <InfoRow label="이메일" value={email} />
             </dl>
+            {me.isError && (
+              <p className="flex items-center gap-2 text-caption text-red-fg">
+                <Icon name="alert" size={14} className="shrink-0" />
+                추가 정보를 불러오지 못했습니다.
+                <Button size="sm" variant="link" onClick={() => me.refetch()}>
+                  다시 시도
+                </Button>
+              </p>
+            )}
             <p className="flex items-center gap-1.5 pt-1 text-caption text-sub">
               <Icon name="info" size={14} className="shrink-0" />
               본인 정보 수정은 시스템 관리자에게 요청하세요.
@@ -62,7 +98,7 @@ export function MyPage() {
           <SecurityRow
             icon="key"
             title="비밀번호"
-            description="현재 비밀번호를 확인한 뒤 새 비밀번호로 바꿉니다."
+            description={passwordDescription}
             action={
               <Button
                 variant="primary"
@@ -87,11 +123,6 @@ export function MyPage() {
       </SectionCard>
     </>
   )
-}
-
-// 본사면 본사, 지점이면 지점 코드 (지점 이름은 창고 API 찾아 바꿀 예정)
-function tenancyLabel(user: SessionUser) {
-  return user.tenancyType === 'HQ' ? '본사' : `지점 (${user.tenancyCode})`
 }
 
 // 회색 머리글 띠가 있는 카드 -> 마이페이지 섹션 카드
