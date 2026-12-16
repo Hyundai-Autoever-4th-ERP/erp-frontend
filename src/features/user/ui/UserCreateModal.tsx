@@ -1,22 +1,18 @@
-import { ApiError } from '@/shared/api/client'
-import {
-  isBranchRole,
-  ROLE_LABEL,
-  ROLES,
-  type Role,
-} from '@/shared/session/roles'
-import type { TenancyType } from '@/shared/session/sessionStore'
 import { useId, useState, type FormEvent } from 'react'
-import { useCreateUser } from '../api/users'
-import { Modal } from '@/shared/ui/modal/Modal'
+import { ApiError } from '@/shared/api/client'
+import { ROLE_LABEL, ROLES, type Role } from '@/shared/session/roles'
 import { Button } from '@/shared/ui/button/Button'
-import { TemporaryPassword } from './TemporaryPassword'
 import { FormField } from '@/shared/ui/form-field/FormField'
-import { Select } from '@/shared/ui/select/Select'
 import { Input } from '@/shared/ui/input/Input'
+import { Modal } from '@/shared/ui/modal/Modal'
 import { Notice } from '@/shared/ui/notice/Notice'
-import type { UserCredentialResult } from '../model/types'
+import { Select } from '@/shared/ui/select/Select'
+import { useCreateUser } from '../api/users'
+import { tenancyMismatch } from '../model/tenancy'
+import type { TenancyOption, UserCredentialResult } from '../model/types'
+import { TemporaryPassword } from './TemporaryPassword'
 
+// 사번은 영문과 숫자만 (기존 사번 HQ002, BR001 모양)
 const EMPLOYEE_NUMBER_PATTERN = /^[A-Z0-9]+$/
 const MAX_NAME = 30
 
@@ -24,14 +20,6 @@ const ROLE_OPTIONS = ROLES.map((role) => ({
   value: role,
   label: ROLE_LABEL[role],
 }))
-
-/** 소속 선택지 (본사, 활성 지점), 지점은 창고 목록에서 화면이 만들어 넘김 */
-export type TenancyOption = {
-  /** 본사는 HQ, 지점은 지점 코드 (=창고 코드) */
-  value: string
-  label: string
-  type: TenancyType
-}
 
 type FormValues = {
   employeeNumber: string
@@ -83,11 +71,11 @@ export function UserCreateModal({
     form.employeeNumber !== '' &&
     !EMPLOYEE_NUMBER_PATTERN.test(form.employeeNumber)
   const duplicate = error?.code === 'DUPLICATE_EMPLOYEE_NUMBER'
-  // 지점 역할은 지점 소속, 본사 역할 (ADMIN 포함)은 본사 소속
+  // 역할과 소속이 맞지 않는 이유 (둘 다 골랐을 때만)
   const mismatch =
-    tenancy !== undefined &&
-    form.role !== '' &&
-    isBranchRole(form.role) !== (tenancy.type === 'BRANCH')
+    tenancy && form.role !== ''
+      ? tenancyMismatch(form.role, tenancy.type)
+      : undefined
   const filled =
     form.employeeNumber !== '' &&
     form.name.trim() !== '' &&
@@ -168,7 +156,9 @@ export function UserCreateModal({
             type="submit"
             form={formId}
             variant="primary"
-            disabled={!filled || employeeNumberInvalid || mismatch}
+            disabled={
+              !filled || employeeNumberInvalid || mismatch !== undefined
+            }
             busy={createUser.isPending}
           >
             등록
@@ -225,17 +215,7 @@ export function UserCreateModal({
         <FormField
           label="역할"
           required
-          message={
-            mismatch
-              ? {
-                  tone: 'error',
-                  text:
-                    tenancy?.type === 'BRANCH'
-                      ? '지점 소속은 지점장, 지점 담당자만 고를 수 있습니다.'
-                      : '본사 소속은 지점 역할을 고를 수 없습니다.',
-                }
-              : undefined
-          }
+          message={mismatch ? { tone: 'error', text: mismatch } : undefined}
         >
           <Select
             options={ROLE_OPTIONS}

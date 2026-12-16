@@ -86,3 +86,11 @@ export type UpdateUserInput = Partial<{
   tenancyType: TenancyType
   tenancyCode: string
 }>
+
+/** 소속 선택지 (본사, 활성 지점), 지점은 창고 목록에서 화면이 만들어 넘김 */
+export type TenancyOption = {
+  /** 본사는 HQ, 지점은 지점 코드 (= 창고 코드) */
+  value: string
+  label: string
+  type: TenancyType
+}

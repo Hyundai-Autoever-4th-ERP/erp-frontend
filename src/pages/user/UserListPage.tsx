@@ -1,14 +1,11 @@
 // US-01 사용자 목록 (ADMIN 전용)
 
-import { useState } from 'react'
-import { useWarehouses } from '@/features/inventory/api/warehouses'
+import { useState, type SyntheticEvent } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 import { useUsers } from '@/features/user/api/users'
 import { USER_STATUS } from '@/features/user/model/labels'
 import type { User } from '@/features/user/model/types'
-import {
-  UserCreateModal,
-  type TenancyOption,
-} from '@/features/user/ui/UserCreateModal'
+import { UserCreateModal } from '@/features/user/ui/UserCreateModal'
 import { UserPasswordResetModal } from '@/features/user/ui/UserPasswordResetModal'
 import { UserStatusModal } from '@/features/user/ui/UserStatusModal'
 import { ApiError } from '@/shared/api/client'
@@ -31,6 +28,7 @@ import {
   type TableColumn,
   type TableSort,
 } from '@/shared/ui/table/Table'
+import { useTenancyOptions } from './useTenancyOptions'
 
 const STATUSES = ['PENDING', 'ACTIVE', 'SUSPENDED'] as const
 const TENANCY_TYPES = ['HQ', 'BRANCH'] as const
@@ -60,6 +58,9 @@ const ROLE_TONE: Record<Role, 'blue' | 'gray'> = {
   BRANCH_STAFF: 'gray',
 }
 
+// 행 메뉴를 눌러도 행 클릭(상세 이동)이 같이 일어나지 않게
+const stop = (event: SyntheticEvent) => event.stopPropagation()
+
 /** 주소의 정렬 값 (예: name,asc) -> 표 정렬 상태, 잘못된 값이면 없음 */
 function toSort(value: string | undefined): TableSort | undefined {
   const [key, direction] = value?.split(',') ?? []
@@ -71,6 +72,8 @@ function toSort(value: string | undefined): TableSort | undefined {
 }
 
 export function UserListPage() {
+  const navigate = useNavigate()
+  const location = useLocation()
   const me = useSessionStore((state) => state.user?.employeeNo)
   // 정지 또는 해제, 비밀번호 초기화할 사용자 (없으면 모달 닫힘)
   const [statusTarget, setStatusTarget] = useState<User>()
@@ -93,24 +96,14 @@ export function UserListPage() {
     page: params.page - 1,
     size: params.pageSize,
   })
-  // 지점 소속은 지점 코드(= 창고 코드)라서 창고 이름으로 보여 줌
-  const { data: warehouses = [] } = useWarehouses()
-  // 사용자 추가의 소속 선택지: 본사 + 활성 지점 창고
-  const tenancyOptions: TenancyOption[] = [
-    { value: 'HQ', label: '본사', type: 'HQ' },
-    ...warehouses
-      .filter((warehouse) => warehouse.type === 'BRANCH' && warehouse.active)
-      .map((warehouse) => ({
-        value: warehouse.code,
-        label: warehouse.name,
-        type: 'BRANCH' as const,
-      })),
-  ]
-  const tenancyLabel = (user: User) =>
-    user.tenancyType === 'HQ'
-      ? '본사'
-      : (warehouses.find((warehouse) => warehouse.code === user.tenancyCode)
-          ?.name ?? user.tenancyCode)
+  // 소속 이름과 사용자 추가의 소속 선택지 (본사 + 활성 지점)
+  const { tenancyOptions, tenancyLabel } = useTenancyOptions()
+
+  // 상세로 이동 (경로 표시로 돌아올 때 검색 조건이 그대로 보이게 넘김)
+  const openDetail = (user: User) =>
+    navigate(`/users/${user.id}`, {
+      state: { listSearch: location.search },
+    })
 
   const columns: TableColumn<User>[] = [
     {
@@ -173,50 +166,58 @@ export function UserListPage() {
         // 본인은 정지, 초기화할 수 없음 (스스로 잠그는 일 방지)
         const isMe = user.employeeNumber === me
         return (
-          <DropdownMenu
-            align="end"
-            width={180}
-            trigger={(props) => (
-              <button
-                type="button"
-                {...props}
-                aria-label={`${user.name} 관리`}
-                className="flex size-7 items-center justify-center rounded-badge text-sub hover:bg-fog hover:text-ink"
-              >
-                <Icon name="more" size={16} />
-              </button>
-            )}
-            items={[
-              user.userStatus === 'SUSPENDED'
-                ? {
-                    key: 'activate',
-                    label: '정지 해제',
-                    icon: 'checkCircle',
-                    onSelect: () => setStatusTarget(user),
-                  }
-                : {
-                    key: 'suspend',
-                    label: '정지',
-                    icon: 'ban',
-                    tone: 'danger',
-                    disabled: isMe,
-                    description: isMe
-                      ? '본인 계정은 정지할 수 없습니다.'
-                      : undefined,
-                    onSelect: () => setStatusTarget(user),
-                  },
-              {
-                key: 'reset',
-                label: '비밀번호 초기화',
-                icon: 'key',
-                disabled: isMe,
-                description: isMe
-                  ? '본인 비밀번호는 마이페이지에서 바꿉니다.'
-                  : undefined,
-                onSelect: () => setResetTarget(user),
-              },
-            ]}
-          />
+          <div onClick={stop} onKeyDown={stop}>
+            <DropdownMenu
+              align="end"
+              width={180}
+              trigger={(props) => (
+                <button
+                  type="button"
+                  {...props}
+                  aria-label={`${user.name} 관리`}
+                  className="flex size-7 items-center justify-center rounded-badge text-sub hover:bg-fog hover:text-ink"
+                >
+                  <Icon name="more" size={16} />
+                </button>
+              )}
+              items={[
+                {
+                  key: 'detail',
+                  label: '상세',
+                  icon: 'eye',
+                  onSelect: () => openDetail(user),
+                },
+                user.userStatus === 'SUSPENDED'
+                  ? {
+                      key: 'activate',
+                      label: '정지 해제',
+                      icon: 'checkCircle',
+                      onSelect: () => setStatusTarget(user),
+                    }
+                  : {
+                      key: 'suspend',
+                      label: '정지',
+                      icon: 'ban',
+                      tone: 'danger',
+                      disabled: isMe,
+                      description: isMe
+                        ? '본인 계정은 정지할 수 없습니다.'
+                        : undefined,
+                      onSelect: () => setStatusTarget(user),
+                    },
+                {
+                  key: 'reset',
+                  label: '비밀번호 초기화',
+                  icon: 'key',
+                  disabled: isMe,
+                  description: isMe
+                    ? '본인 비밀번호는 마이페이지에서 바꿉니다.'
+                    : undefined,
+                  onSelect: () => setResetTarget(user),
+                },
+              ]}
+            />
+          </div>
         )
       },
     },
@@ -320,6 +321,7 @@ export function UserListPage() {
             rowKey={(user) => user.id}
             sort={sort}
             onSortChange={changeSort}
+            onRowClick={openDetail}
             rowTone={(user) =>
               user.userStatus === 'SUSPENDED' ? 'dim' : undefined
             }
