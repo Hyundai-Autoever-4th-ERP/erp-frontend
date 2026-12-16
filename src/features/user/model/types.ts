@@ -75,7 +75,7 @@ export type CreateUserInput = {
 }
 
 /**
- * 사용자 정보 수정 요청 (PATCH /api/users/{id}, ADMIN 전용, 바꿀 항목만 보냄
+ * 사용자 정보 수정 요청 (PATCH /api/users/{id}, ADMIN 전용, 바꿀 항목만 보냄)
  * - 사번은 변경할 수 없음
  * - 소속 변경 시 tenancyType, tenancyCode 함께 보냄
  */
