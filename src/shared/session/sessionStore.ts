@@ -21,17 +21,11 @@ type SessionState = {
   user: SessionUser | null
   /** API 요청 헤더에 붙일 토큰 - (임시 계정 로그인은 토큰 X로 null) */
   accessToken: string | null
-  /** 액세스 토큰이 만료되면 새 토큰을 받을 때 쓰는 토큰 (재발급할 때마다 바뀜) */
-  refreshToken: string | null
   /** 로그인 시간이 지나 자동으로 로그아웃됐는지 (로그인 화면 안내용) */
   expired: boolean
-  login: (
-    user: SessionUser,
-    accessToken?: string,
-    refreshToken?: string,
-  ) => void
-  /** 재발급 받은 두 토큰으로 바꿈 */
-  setTokens: (accessToken: string, refreshToken: string) => void
+  login: (user: SessionUser, accessToken?: string) => void
+  /** 재발급 받은 엑세스 토큰으로 바꿈 (리프레시 토큰은 서버가 HttpOnly 쿠키로 관리) */
+  setAccessToken: (accessToken: string) => void
   logout: () => void
   /** 토큰 만료 (401 응답) 시 호출 - 세션을 지우고 만료 안내를 켬 */
   expire: () => void
@@ -44,31 +38,12 @@ export const useSessionStore = create<SessionState>()(
       // user, login, logout을 한 곳에 둠 / 어느 컴포넌트에서든 접근 가능
       user: null,
       accessToken: null,
-      refreshToken: null,
       expired: false,
-      login: (user, accessToken, refreshToken) =>
-        set({
-          user,
-          accessToken: accessToken ?? null,
-          refreshToken: refreshToken ?? null,
-          expired: false,
-        }),
-      setTokens: (accessToken, refreshToken) =>
-        set({ accessToken, refreshToken }),
-      logout: () =>
-        set({
-          user: null,
-          accessToken: null,
-          refreshToken: null,
-          expired: false,
-        }),
-      expire: () =>
-        set({
-          user: null,
-          accessToken: null,
-          refreshToken: null,
-          expired: true,
-        }),
+      login: (user, accessToken) =>
+        set({ user, accessToken: accessToken ?? null, expired: false }),
+      setAccessToken: (accessToken) => set({ accessToken }),
+      logout: () => set({ user: null, accessToken: null, expired: false }),
+      expire: () => set({ user: null, accessToken: null, expired: true }),
     }),
     {
       name: 'erp-session', // 저장 시 쓰는 이름 (키)
@@ -76,7 +51,6 @@ export const useSessionStore = create<SessionState>()(
       partialize: (state) => ({
         user: state.user,
         accessToken: state.accessToken,
-        refreshToken: state.refreshToken,
       }),
     },
   ),
