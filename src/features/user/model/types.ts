@@ -1,0 +1,59 @@
+import type { Role } from '@/shared/session/roles'
+import type { TenancyType } from '@/shared/session/sessionStore'
+
+/**
+ * 계정 상태 (erp-auth UserStatus)
+ * - PENDING 대기: 첫 로그인 전이나 비밀번호 초기화 직후 (로그인하면 비밀번호 변경 강제)
+ * - ACTIVE 활성, SUSPENDED 정지 (로그인 불가)
+ */
+export type UserStatus = 'PENDING' | 'ACTIVE' | 'SUSPENDED'
+
+/** 사용자 (erp-auth UserResponse) */
+export type User = {
+  id: number
+  employeeNumber: string
+  name: string
+  /** 직급, 없으면 null */
+  position: string | null
+  role: Role
+  tenancyType: TenancyType
+  /** 소속 코드, 지점이면 지점 코드 (= 창고 코드) */
+  tenancyCode: string
+  userStatus: UserStatus
+  createdAt: string
+  passwordChangedAt: string | null
+  lastLoginAt: string | null
+}
+
+/** 사용자 목록 한 쪽 (Spring Page, 쪽 번호는 number, 0부터) */
+export type UserPage = {
+  content: User[]
+  totalElements: number
+  totalPages: number
+  number: number
+  size: number
+}
+
+/** 사용자 목록 조회 조건 (GET /api/users, ADMIN 전용) */
+export type UserListParams = {
+  /** 이름 또는 사번 일부 */
+  search?: string
+  role?: Role
+  tenancyType?: TenancyType
+  userStatus?: UserStatus
+  /** "열,asc" 또는 "열,desc", 생략하면 가입일 최신순 */
+  sort?: string
+  /** 0부터 */
+  page: number
+  size: number
+}
+
+/** 사용자 생성, 비밀번호 초기화 응답 (임시 비밀번호는 이 응답에서 한 번만 받음) */
+export type UserCredentialResult = {
+  id: number
+  employeeNumber: string
+  name: string
+  role: Role
+  userStatus: UserStatus
+  temporaryPassword: string
+}

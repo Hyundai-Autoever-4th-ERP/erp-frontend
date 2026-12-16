@@ -2,8 +2,8 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useDebouncedValue } from './useDebouncedValue'
 
-// 쪽 크기 선택지 (Pagination 기본 선택지와 동일), 첫 값이 기본
-const PAGE_SIZE = [20, 50, 100]
+// 쪽 크기 선택지 기본값 (Pagination 기본 선택지와 동일)
+const PAGE_SIZES = [20, 50, 100]
 const DEFAULT_PAGE_SIZE = 20
 
 /** 주소 값이 허용된 값 중 하나면 그 값, 아니면 undefined (잘못된 주소값 거르기) */
@@ -21,8 +21,12 @@ export function oneOf<T extends string>(
  * - 쪽 번호 말고 다른 조건이 바뀌면 1쪽으로 돌아감
  * - 검색어는 입력 칸 값 (Keyword)과 조회에 쓰는 값(query)을 따로 둠
  * 입력이 0.3초 멈추면 주소에 쓰고 글자마다 뒤로 가기 기록이 쌓이지 않게 replace로 씀
+ * - pageSizes, defaultPageSize: 화면마다 쪽 크기 선택지가 다를 때 (예: 사용자 목록 10, 20, 50)
  */
-export function useListParams() {
+export function useListParams({
+  pageSizes = PAGE_SIZES,
+  defaultPageSize = DEFAULT_PAGE_SIZE,
+}: { pageSizes?: number[]; defaultPageSize?: number } = {}) {
   const [searchParams, setSearchParams] = useSearchParams()
 
   /** 주소 값 읽기, 없거나 빈 문자열이면 undefined */
@@ -34,7 +38,7 @@ export function useListParams() {
 
   // 선택지에 없는 크기면 기본 크기
   const sizeValue = Number(get('size'))
-  const pageSize = PAGE_SIZE.includes(sizeValue) ? sizeValue : DEFAULT_PAGE_SIZE
+  const pageSize = pageSizes.includes(sizeValue) ? sizeValue : defaultPageSize
 
   /**
    * 조건 바꾸기
@@ -59,7 +63,7 @@ export function useListParams() {
   const setPage = (value: number) =>
     update({ page: value > 1 ? String(value) : undefined })
   const setPageSize = (value: number) =>
-    update({ size: value !== DEFAULT_PAGE_SIZE ? String(value) : undefined })
+    update({ size: value !== defaultPageSize ? String(value) : undefined })
 
   // 검색어: 조회에는 주소 값을 쓰고, 입력 칸은 화면 상태로 둠
   const query = get('keyword')?.trim() ?? ''
@@ -98,6 +102,7 @@ export function useListParams() {
     update,
     page,
     pageSize,
+    pageSizes,
     setPage,
     setPageSize,
     keyword,
