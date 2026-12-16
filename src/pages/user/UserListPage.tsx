@@ -5,6 +5,10 @@ import { useWarehouses } from '@/features/inventory/api/warehouses'
 import { useUsers } from '@/features/user/api/users'
 import { USER_STATUS } from '@/features/user/model/labels'
 import type { User } from '@/features/user/model/types'
+import {
+  UserCreateModal,
+  type TenancyOption,
+} from '@/features/user/ui/UserCreateModal'
 import { UserPasswordResetModal } from '@/features/user/ui/UserPasswordResetModal'
 import { UserStatusModal } from '@/features/user/ui/UserStatusModal'
 import { ApiError } from '@/shared/api/client'
@@ -71,6 +75,7 @@ export function UserListPage() {
   // 정지 또는 해제, 비밀번호 초기화할 사용자 (없으면 모달 닫힘)
   const [statusTarget, setStatusTarget] = useState<User>()
   const [resetTarget, setResetTarget] = useState<User>()
+  const [creating, setCreating] = useState(false)
   // 검색 조건은 주소에 둠 (뒤로 가기, 새로고침해도 유지)
   const params = useListParams({ pageSizes: PAGE_SIZES })
   const role = oneOf(params.get('role'), ROLES)
@@ -90,6 +95,17 @@ export function UserListPage() {
   })
   // 지점 소속은 지점 코드(= 창고 코드)라서 창고 이름으로 보여 줌
   const { data: warehouses = [] } = useWarehouses()
+  // 사용자 추가의 소속 선택지: 본사 + 활성 지점 창고
+  const tenancyOptions: TenancyOption[] = [
+    { value: 'HQ', label: '본사', type: 'HQ' },
+    ...warehouses
+      .filter((warehouse) => warehouse.type === 'BRANCH' && warehouse.active)
+      .map((warehouse) => ({
+        value: warehouse.code,
+        label: warehouse.name,
+        type: 'BRANCH' as const,
+      })),
+  ]
   const tenancyLabel = (user: User) =>
     user.tenancyType === 'HQ'
       ? '본사'
@@ -214,13 +230,22 @@ export function UserListPage() {
         title="사용자 관리"
         description="전사 모든 소속의 사용자를 조회하고 정지, 비밀번호 초기화를 처리합니다."
         actions={
-          <Button
-            icon="refresh"
-            busy={isFetching && !isPending}
-            onClick={() => refetch()}
-          >
-            새로고침
-          </Button>
+          <>
+            <Button
+              icon="refresh"
+              busy={isFetching && !isPending}
+              onClick={() => refetch()}
+            >
+              새로고침
+            </Button>
+            <Button
+              variant="primary"
+              icon="plus"
+              onClick={() => setCreating(true)}
+            >
+              사용자 추가
+            </Button>
+          </>
         }
       />
 
@@ -324,6 +349,12 @@ export function UserListPage() {
         </>
       )}
 
+      {creating && (
+        <UserCreateModal
+          tenancyOptions={tenancyOptions}
+          onClose={() => setCreating(false)}
+        />
+      )}
       {statusTarget && (
         <UserStatusModal
           user={statusTarget}
