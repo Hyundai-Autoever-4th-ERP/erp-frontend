@@ -61,7 +61,7 @@ export type UserCredentialResult = {
 /**
  * 사용자 등록 요청 (POST /api/users, ADMIN 전용)
  * - 새 계정은 대기(PENDING), 임시 비밀번호는 서버가 만들어 응답에 한 번만 줌
- * - 본사 소속이면 tenacnyCode는 HQ, 지점이면 지점 코드 (= 창고 코드)
+ * - 본사 소속이면 tenancyCode는 HQ, 지점이면 지점 코드 (= 창고 코드)
  */
 export type CreateUserInput = {
   employeeNumber: string
