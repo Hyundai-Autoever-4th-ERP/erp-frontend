@@ -23,6 +23,8 @@ export type User = {
   createdAt: string
   passwordChangedAt: string | null
   lastLoginAt: string | null
+  /** 이메일, 등록 전이면 null */
+  email: string | null
 }
 
 /** 사용자 목록 한 쪽 (Spring Page, 쪽 번호는 number, 0부터) */
@@ -70,4 +72,25 @@ export type CreateUserInput = {
   tenancyType: TenancyType
   tenancyCode: string
   position?: string
+}
+
+/**
+ * 사용자 정보 수정 요청 (PATCH /api/users/{id}, ADMIN 전용, 바꿀 항목만 보냄)
+ * - 사번은 변경할 수 없음
+ * - 소속 변경 시 tenancyType, tenancyCode 함께 보냄
+ */
+export type UpdateUserInput = Partial<{
+  name: string
+  position: string
+  role: Role
+  tenancyType: TenancyType
+  tenancyCode: string
+}>
+
+/** 소속 선택지 (본사, 활성 지점), 지점은 창고 목록에서 화면이 만들어 넘김 */
+export type TenancyOption = {
+  /** 본사는 HQ, 지점은 지점 코드 (= 창고 코드) */
+  value: string
+  label: string
+  type: TenancyType
 }
