@@ -4,9 +4,9 @@ import { Button } from '@/shared/ui/button/Button'
 import { KeyValue } from '@/shared/ui/key-value/KeyValue'
 import { Modal } from '@/shared/ui/modal/Modal'
 import { Notice } from '@/shared/ui/notice/Notice'
-import { toast } from '@/shared/ui/toast/toastStore'
 import { useResetUserPassword } from '../api/users'
 import type { User } from '../model/types'
+import { TemporaryPassword } from './TemporaryPassword'
 
 type UserPasswordResetModalProps = {
   user: User
@@ -51,16 +51,6 @@ export function UserPasswordResetModal({
     })
   }
 
-  const copy = async () => {
-    if (!temporaryPassword) return
-    try {
-      await navigator.clipboard.writeText(temporaryPassword)
-      toast.success('임시 비밀번호를 복사했습니다.')
-    } catch {
-      toast.danger('복사하지 못했습니다. 직접 선택해서 복사하세요.')
-    }
-  }
-
   // 2) 발급 완료: 임시 비밀번호 한 번만 보여 줌
   if (temporaryPassword) {
     return (
@@ -68,7 +58,7 @@ export function UserPasswordResetModal({
         open
         onClose={onClose}
         title="비밀번호를 초기화했습니다"
-        description={`${user.name} (${user.employeeNumber}) 계정은 대기 상태가 되며, 이 임시 비밀번호로 로그인하면 비밀번호를 바꿔야 합니다.`}
+        description={`${user.name} (${user.employeeNumber}) 사용자는 이 임시 비밀번호로 로그인한 뒤 비밀번호를 바꿔야 합니다.`}
         width={480}
         footer={
           <Button variant="primary" onClick={onClose}>
@@ -76,18 +66,7 @@ export function UserPasswordResetModal({
           </Button>
         }
       >
-        <div className="flex items-center gap-2 rounded-ctl border border-line bg-fog px-4 py-3">
-          <span className="flex-1 font-mono text-body-strong tracking-wider text-ink select-all">
-            {temporaryPassword}
-          </span>
-          <Button size="sm" icon="copy" onClick={copy}>
-            복사
-          </Button>
-        </div>
-        <Notice tone="warn">
-          창을 닫으면 임시 비밀번호를 다시 볼 수 없습니다. 사용자에게 전달한 뒤
-          닫으세요.
-        </Notice>
+        <TemporaryPassword value={temporaryPassword} />
       </Modal>
     )
   }
@@ -98,7 +77,7 @@ export function UserPasswordResetModal({
       open
       onClose={close}
       title="비밀번호를 초기화할까요?"
-      description="임시 비밀번호를 새로 발급하고, 계정은 대기 상태로 바뀝니다."
+      description="임시 비밀번호를 새로 발급합니다. 사용자는 다음 로그인 때 비밀번호를 바꿔야 합니다."
       width={480}
       footer={
         <>
