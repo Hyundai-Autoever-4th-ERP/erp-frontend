@@ -3,7 +3,7 @@ import type { TenancyType } from '@/shared/session/sessionStore'
 
 /**
  * 계정 상태 (erp-auth UserStatus)
- * - PENDING 대기: 첫 로그인 전이나 비밀번호 초기화 직후 (로그인하면 비밀번호 변경 강제)
+ * - PENDING 대기: 등록 후 첫 비밀번호 변경 전 (비밀번호 초기화는 상태를 바꾸지 않고 변경만 강제)
  * - ACTIVE 활성, SUSPENDED 정지 (로그인 불가)
  */
 export type UserStatus = 'PENDING' | 'ACTIVE' | 'SUSPENDED'
