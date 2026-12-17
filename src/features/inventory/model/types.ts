@@ -151,7 +151,7 @@ export type ItemStock = {
 /** 재고 조정 유형: 증가(더할 수량), 감소(뺄 수량), 실사 보정(실제로 센 최종 수량) */
 export type AdjustmentType = 'INCREASE' | 'DECREASE' | 'STOCKTAKE'
 
-/** 재고 조정 사요: 입고 누락, 파손, 실사 보정, 반품, 기타 (기타는 메모 필수) */
+/** 재고 조정 사유: 입고 누락, 파손, 실사 보정, 반품, 기타 (기타는 메모 필수) */
 export type AdjustmentReason =
   'MISSING_INBOUND' | 'DAMAGED' | 'STOCKTAKE' | 'RETURN' | 'OTHER'
 
@@ -162,7 +162,7 @@ export type AdjustmentInput = {
   warehouseCode: string
   sku: string
   type: AdjustmentType
-  /** 증가 감소는 1 이상 (바꿀 양), 실사 보정은 0 이상 (최종 수량), 최대 1,000,000 */
+  /** 증가, 감소는 1 이상 (바꿀 양), 실사 보정은 0 이상 (최종 수량), 최대 1,000,000 */
   quantity: number
   /** 화면에 보인 현재 재고 (없던 조합이면 0), 서버 값과 다르면 409 */
   expectedCurrentStock: number
