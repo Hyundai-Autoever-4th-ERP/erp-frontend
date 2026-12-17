@@ -21,7 +21,7 @@ import { PurchaseOrderHistory } from '@/features/procurement/ui/PurchaseOrderHis
 import { PurchaseOrderReceiveModal } from '@/features/procurement/ui/PurchaseOrderReceiveModal'
 import { ApiError } from '@/shared/api/client'
 import { today } from '@/shared/lib/date'
-import { formatNumber, sumQuantityByUnit } from '@/shared/lib/format'
+import { formatNumber, formatQuantityByUnit } from '@/shared/lib/format'
 import { useSessionStore } from '@/shared/session/sessionStore'
 import { Badge } from '@/shared/ui/badge/Badge'
 import { Breadcrumb } from '@/shared/ui/breadcrumb/Breadcrumb'
@@ -125,7 +125,7 @@ export function PurchaseOrderDetailPage() {
     (order.status === 'CONFIRMED' || order.status === 'RECEIVING') &&
     canReceivePurchaseOrders(role)
   // 단위가 다른 수량은 더하지 않고 단위마다 따로 셈 (단위를 아직 못 불러왔으면 숫자만)
-  const quantityTotals = sumQuantityByUnit(
+  const quantityTotals = formatQuantityByUnit(
     order.lines.map((line) => ({
       unit: unitBySku.get(line.sku) ?? '',
       quantity: line.quantity,
@@ -152,15 +152,7 @@ export function PurchaseOrderDetailPage() {
       width: 96,
       align: 'right',
       render: (line) => formatNumber(line.quantity),
-      footer: (
-        <div className="flex flex-col items-end">
-          {quantityTotals.map(({ unit, quantity }) => (
-            <span key={unit} className="whitespace-nowrap">
-              {formatNumber(quantity)} {unit}
-            </span>
-          ))}
-        </div>
-      ),
+      footer: <span className="whitespace-nowrap">{quantityTotals}</span>,
     },
     // 입고된 주문만 입고 수량을 보여 줌
     ...(received

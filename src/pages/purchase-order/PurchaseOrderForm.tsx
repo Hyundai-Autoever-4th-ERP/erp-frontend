@@ -3,7 +3,7 @@
 import type { Item } from '@/features/item/model/types'
 import { ItemPicker } from '@/features/item/ui/ItemPicker'
 import { today } from '@/shared/lib/date'
-import { formatNumber, sumQuantityByUnit } from '@/shared/lib/format'
+import { formatNumber, formatQuantityByUnit } from '@/shared/lib/format'
 import { Card } from '@/shared/ui/card/Card'
 import { FormField } from '@/shared/ui/form-field/FormField'
 import { Icon } from '@/shared/ui/icon/Icon'
@@ -117,15 +117,11 @@ export function PurchaseOrderForm({
           invalid={quantityOf(line) < 1}
         />
       ),
-      // 단위가 다른 수량은 더하지 않고 단위마다 한 줄씩
+      // 단위가 다른 수량은 더하지 않고 단위별로 한 줄에 (예: 2 EA, 2 SET)
       footer: (
-        <div className="flex flex-col items-end">
-          {sumQuantityByUnit(quantities).map(({ unit, quantity }) => (
-            <span key={unit} className="whitespace-nowrap">
-              {formatNumber(quantity)} {unit}
-            </span>
-          ))}
-        </div>
+        <span className="whitespace-nowrap">
+          {formatQuantityByUnit(quantities)}
+        </span>
       ),
     },
     {

@@ -25,5 +25,5 @@ export function formatQuantityByUnit(
     .map(({ unit, quantity }) =>
       unit ? `${formatNumber(quantity)} ${unit}` : formatNumber(quantity),
     )
-    .join('')
+    .join(', ')
 }
