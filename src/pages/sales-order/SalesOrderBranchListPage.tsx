@@ -1,4 +1,7 @@
-// SO-04 발주 요청 - 지점 목록
+// SO-04 발주 요청 - 지점 목록 (BRANCH_MANAGER, BRANCH_STAFF, 자기 지점만)
+
+import { SalesOrderList } from './SalesOrderList'
+
 export function SalesOrderBranchListPage() {
-  return <h1 className="text-title-page text-ink">발주 요청 - 지점 목록</h1>
+  return <SalesOrderList scope="branch" />
 }

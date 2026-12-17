@@ -1,0 +1,17 @@
+import type { BadgeTone } from '@/shared/ui/badge/Badge'
+import type { SalesOrderStatus } from './types'
+
+/** 발주 요청서 상태 이름과 배지 색 */
+export const SO_STATUS: Record<
+  SalesOrderStatus,
+  { label: string; tone: BadgeTone }
+> = {
+  DRAFT: { label: '작성 중', tone: 'gray' },
+  REQUESTED: { label: '승인 대기', tone: 'amber' },
+  APPROVING: { label: '승인 처리 중', tone: 'amber' },
+  APPROVED: { label: '출고 대기', tone: 'blue' },
+  SHIPPED: { label: '배송 중', tone: 'blue' },
+  RECEIVED: { label: '도착', tone: 'green' },
+  REJECTED: { label: '거절', tone: 'red' },
+  CANCELLED: { label: '취소', tone: 'gray' },
+}

@@ -28,6 +28,15 @@ export function addDays(value: string, days: number) {
   return toDateString(new Date(year, month - 1, day + days))
 }
 
+/** yyyy-MM-dd 형식의 실제 있는 날짜인지 (2026-02-30 같은 값은 거름) */
+export function isDateString(value: string | undefined): value is string {
+  return (
+    value !== undefined &&
+    /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    addDays(value, 0) === value
+  )
+}
+
 /** 두 날짜 (yyyy-MM-dd) 사이 일수, to가 더 늦으면 양수 */
 export function daysBetween(from: string, to: string) {
   return Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS)

@@ -6,8 +6,12 @@ type KpiCardProps = {
   value?: number
   /** 숫자 아래 작은 설명 */
   sub?: string
-  /** red면 설명을 빨간색으로 (납기 지연 등의 주의가 필요한 숫자의 경우) */
-  tone?: 'red'
+  /**
+   * 설명 글자 색
+   * - red: 납기 지연 등 주의가 필요한 숫자
+   * - blue: 처리할 일이 있는 숫자 (승인 대기 등)
+   */
+  tone?: 'red' | 'blue'
   /** 있으면 카드를 누를 수 있음 (예: 누르면 그 상태로 표 필터) */
   onClick?: () => void
   /** 카드의 조건이 지금 표에 적용됨 (파란 테두리) */
@@ -36,7 +40,7 @@ export function KpiCard({
       </span>
       {sub && (
         <span
-          className={`text-caption ${tone === 'red' ? 'font-medium text-red-fg' : 'text-sub'}`}
+          className={`text-caption ${tone === 'red' ? 'font-medium text-red-fg' : tone === 'blue' ? 'font-medium text-blueD' : 'text-sub'}`}
         >
           {sub}
         </span>
