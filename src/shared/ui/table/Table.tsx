@@ -26,7 +26,11 @@ type TableProps<T> = {
   rowKey: (row: T) => string | number
   sort?: TableSort
   onSortChange?: (sort: TableSort) => void
+  /** 있으면 내림차순 열을 한 번 더 누를 때 정렬을 해제함 (오름, 내림, 해제 순) */
+  onSortClear?: () => void
   onRowClick?: (row: T) => void
+  /** 키보드 위아래로 옆 행에 초점을 옮기며 onRowClick도 부름 (상세 패널이 옆에 열리는 표) */
+  arrowSelect?: boolean
   rowTone?: (row: T) => RowTone | undefined
   /** 첫 조회 중: 머리줄은 그대로 두고 행 자리에 회색 막대를 보여 준다 (ST-01) */
   loading?: boolean
@@ -55,7 +59,9 @@ export function Table<T>({
   rowKey,
   sort,
   onSortChange,
+  onSortClear,
   onRowClick,
+  arrowSelect = false,
   rowTone,
   loading = false,
   empty = '조회된 항목이 없습니다.',
@@ -64,14 +70,35 @@ export function Table<T>({
 
   // 같은 열을 다시 누르면 방향을 바꾸고, 다른 열을 누르면 오름차순부터
   const handleSort = (key: string) => {
+    if (onSortClear && sort?.key === key && sort.direction === 'desc') {
+      onSortClear()
+      return
+    }
     const direction =
       sort?.key === key && sort.direction === 'asc' ? 'desc' : 'asc'
     onSortChange?.({ key, direction })
   }
 
   // 마우스뿐 아니라 키보드(Tab으로 이동, Enter)로도 행을 열 수 있게 한다
-  const handleRowKeyDown = (event: KeyboardEvent, row: T) => {
+  const handleRowKeyDown = (
+    event: KeyboardEvent<HTMLTableRowElement>,
+    row: T,
+    index: number,
+  ) => {
     if (event.key === 'Enter') onRowClick?.(row)
+    if (!arrowSelect) return
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+    // 위아래 행으로 초점과 선택을 함께 옮김 (끝에서는 멈춤), 화면 스크롤은 막음
+    event.preventDefault()
+    const nextIndex = index + (event.key === 'ArrowDown' ? 1 : -1)
+    const next = rows[nextIndex]
+    if (next === undefined) return
+    const sibling =
+      event.key === 'ArrowDown'
+        ? event.currentTarget.nextElementSibling
+        : event.currentTarget.previousElementSibling
+    if (sibling instanceof HTMLElement) sibling.focus()
+    onRowClick?.(next)
   }
 
   return (
@@ -147,7 +174,7 @@ export function Table<T>({
             </tr>
           )}
           {!loading &&
-            rows.map((row) => {
+            rows.map((row, index) => {
               const tone = rowTone?.(row)
               return (
                 <tr
@@ -155,7 +182,7 @@ export function Table<T>({
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
                   onKeyDown={
                     onRowClick
-                      ? (event) => handleRowKeyDown(event, row)
+                      ? (event) => handleRowKeyDown(event, row, index)
                       : undefined
                   }
                   tabIndex={onRowClick ? 0 : undefined}

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Button } from '../button/Button'
 import { DropdownMenu, type TriggerProps } from '../dropdown-menu/DropdownMenu'
 import { Icon } from '../icon/Icon'
+import { MultiFilter, type MultiFilterItem } from './MultiFilter'
 
 export type FilterOption = { value: string; label: string }
 
@@ -27,6 +28,8 @@ type FilterBarProps = {
     width?: number
   }
   filters?: FilterItem[]
+  /** 여러 개를 고르는 필터 (예: 창고), 한 개짜리 필터 앞에 놓임 */
+  multiFilters?: MultiFilterItem[]
   /** 검색어와 필터를 모두 비운다, 적용된 것이 있을 때만 버튼이 보인다 */
   onResetAll?: () => void
   /** 오른쪽 끝 자리 (정렬 선택, 내려받기 버튼 등) */
@@ -41,11 +44,14 @@ type FilterBarProps = {
 export function FilterBar({
   search,
   filters = [],
+  multiFilters = [],
   onResetAll,
   right,
 }: FilterBarProps) {
   const appliedCount =
-    filters.filter((filter) => filter.value).length + (search?.value ? 1 : 0)
+    filters.filter((filter) => filter.value).length +
+    multiFilters.filter((filter) => filter.values.length > 0).length +
+    (search?.value ? 1 : 0)
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -75,6 +81,10 @@ export function FilterBar({
           )}
         </label>
       )}
+
+      {multiFilters.map((filter) => (
+        <MultiFilter key={filter.key} filter={filter} />
+      ))}
 
       {filters.map((filter) => (
         <FilterButton key={filter.key} filter={filter} />
