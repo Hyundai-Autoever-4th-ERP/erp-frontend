@@ -1,5 +1,11 @@
 import type { BadgeTone } from '@/shared/ui/badge/Badge'
-import type { MovementType, StockStatus, WarehouseType } from './types'
+import type {
+  AdjustmentReason,
+  AdjustmentType,
+  MovementType,
+  StockStatus,
+  WarehouseType,
+} from './types'
 
 export const WAREHOUSE_TYPE_LABEL: Record<WarehouseType, string> = {
   HQ: '본사',
@@ -23,4 +29,20 @@ export const MOVEMENT_TYPE_LABEL: Record<MovementType, string> = {
   OUTBOUND: '출고',
   ADJUST: '조정',
   TRANSFER: '이동',
+}
+
+/** 재고 조정 유형 이름 */
+export const ADJUSTMENT_TYPE_LABEL: Record<AdjustmentType, string> = {
+  INCREASE: '증가 +',
+  DECREASE: '감소 -',
+  STOCKTAKE: '실사 보정',
+}
+
+/** 재고 조정 사유 이름 (선택 상자 순서) */
+export const ADJUSTMENT_REASON_LABEL: Record<AdjustmentReason, string> = {
+  MISSING_INBOUND: '입고 누락',
+  DAMAGED: '파손',
+  STOCKTAKE: '실사 보정',
+  RETURN: '반품',
+  OTHER: '기타',
 }

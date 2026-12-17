@@ -147,3 +147,46 @@ export type ItemStock = {
   /** 최근 5건, 최신순 */
   recentMovements: RecentMovement[]
 }
+
+/** 재고 조정 유형: 증가(더할 수량), 감소(뺄 수량), 실사 보정(실제로 센 최종 수량) */
+export type AdjustmentType = 'INCREASE' | 'DECREASE' | 'STOCKTAKE'
+
+/** 재고 조정 사요: 입고 누락, 파손, 실사 보정, 반품, 기타 (기타는 메모 필수) */
+export type AdjustmentReason =
+  'MISSING_INBOUND' | 'DAMAGED' | 'STOCKTAKE' | 'RETURN' | 'OTHER'
+
+/** 재고 조정 요청 (POST /api/inventory/adjustments, ADMIN, HQ_MANAGER) */
+export type AdjustmentInput = {
+  /** 요청 키: 저장을 처음 누를 때 만들고 재시도에도 같은 값 (같은 키는 한 번만 반영) */
+  idempotencyKey: string
+  warehouseCode: string
+  sku: string
+  type: AdjustmentType
+  /** 증가 감소는 1 이상 (바꿀 양), 실사 보정은 0 이상 (최종 수량), 최대 1,000,000 */
+  quantity: number
+  /** 화면에 보인 현재 재고 (없던 조합이면 0), 서버 값과 다르면 409 */
+  expectedCurrentStock: number
+  reason: AdjustmentReason
+  /** 500자 이내, 사유가 기타면 필수 */
+  memo?: string
+}
+
+/** 재고 조정 결과 (조정 전후 재고와 남긴 이력) */
+export type AdjustmentResult = {
+  /** 조정 번호 (예: ADJ-20261215-3F9A1C2B), 재고 이력의 처리 번호 */
+  adjustmentNo: string
+  warehouseCode: string
+  sku: string
+  type: AdjustmentType
+  reason: AdjustmentReason
+  memo: string | null
+  previousStock: number
+  /** 실제 변화량 (+, -) */
+  quantityChange: number
+  currentStock: number
+  reservedStock: number
+  availableStock: number
+  status: StockStatus
+  performedBy: string
+  createdAt: string
+}
