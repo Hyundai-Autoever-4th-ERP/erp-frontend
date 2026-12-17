@@ -31,6 +31,14 @@ export const MOVEMENT_TYPE_LABEL: Record<MovementType, string> = {
   TRANSFER: '이동',
 }
 
+/** 재고 이동 구분 배지 색 (재고 이력 표) */
+export const MOVEMENT_TYPE_TONE: Record<MovementType, BadgeTone> = {
+  INBOUND: 'blue',
+  OUTBOUND: 'gray',
+  ADJUST: 'amber',
+  TRANSFER: 'gray',
+}
+
 /** 재고 조정 유형 이름 */
 export const ADJUSTMENT_TYPE_LABEL: Record<AdjustmentType, string> = {
   INCREASE: '증가 +',
