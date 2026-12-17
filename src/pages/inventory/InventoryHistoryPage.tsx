@@ -75,13 +75,14 @@ function toSort(value: string | undefined): TableSort | undefined {
     : undefined
 }
 
-/** 원천 문서 링크 (새 탭, 워크북: 원천 화면은 새 탭으로) */
+/**
+ * 원천 문서 링크 (같은 탭, 뒤로 가기로 보던 조건 그대로 돌아옴)
+ * - 로그인 정보가 탭마다 따로라서 새 탭으로 열면 로그인 화면으로 감
+ */
 function SourceLink({ to, children }: { to: string; children: string }) {
   return (
     <Link
       to={to}
-      target="_blank"
-      rel="noopener noreferrer"
       className="font-medium text-blueD underline-offset-2 hover:underline"
     >
       {children}
