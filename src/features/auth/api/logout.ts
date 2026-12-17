@@ -3,7 +3,7 @@ import { api } from '@/shared/api/client'
 import { useSessionStore } from '@/shared/session/sessionStore'
 
 /**
- * 로그아웃 (POST /api/auth/logout, 본문 X) - 서버가 refreshToken을 폐기함
+ * 로그아웃 (POST /api/auth/logout, 본문 X) - 서버가 refreshToken을 폐기하고 쿠키를 지움
  * - 서버는 유효한 액세스 토큰이 있어야 처리함, 만료됐으면 client가 재발급 뒤 다시 보냄
  */
 export function requestLogout() {

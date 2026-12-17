@@ -43,7 +43,7 @@ http.interceptors.request.use((config) => {
 /**
  * 재발급 결과
  * - 새 액세스 토큰: 성공
- * - 'invalid': refreshToken이 만료됐거나 폐기됨 (다시 로그인해야 함)
+ * - 'invalid': refreshToken 쿠키가 없거나 만료, 폐기됨 (다시 로그인해야 함)
  * - 'error': 서버에 닿지 못함 (로그인은 유지하고 원래 요청만 실패 처리)
  */
 type RefreshResult = string | 'invalid' | 'error'
@@ -52,20 +52,21 @@ type RefreshResult = string | 'invalid' | 'error'
 let refreshing: Promise<RefreshResult> | null = null
 
 /**
- * refreshToken으로 새 토큰 2개를 받아 세션에 저장 (POST /api/auth/refresh)
- * - 쓴 refreshToken은 바로 폐기되므로 반드시 한 번만 요청해야 함
- * - http가 아닌 axios로 직접 보냄 (401이 나도 재발급을 다시 시도하지 않게)
+ * 새 엑세스 토큰을 받아 세션에 저장 (POST /api/auth/refresh, 본문 X)
+ * - 리프레시 토큰은 HttpOnly 쿠키라 브라우저가 이 요청에만 자동으로 붙이고, 서버가 새 쿠키로 바꿔 줌
+ * - 쓴 리프레시 토큰은 바로 폐기되므로, 반드시 한 번만 요청해야 함
+ * - http가 아닌 axios로 직접 보냄 (401이 나도 재발급을 다시 시도하지 않도록 함)
  */
-function refreshTokens(): Promise<RefreshResult> {
+function refreshAccessToken(): Promise<RefreshResult> {
   refreshing ??= (async (): Promise<RefreshResult> => {
-    const { refreshToken } = useSessionStore.getState()
-    if (!refreshToken) return 'invalid'
     try {
-      const response = await axios.post<
-        ApiResponse<{ accessToken: string; refreshToken: string }>
-      >('/api/auth/refresh', { refreshToken }, { timeout: 10_000 })
-      const { accessToken, refreshToken: nextRefreshToken } = response.data.data
-      useSessionStore.getState().setTokens(accessToken, nextRefreshToken)
+      const response = await axios.post<ApiResponse<{ accessToken: string }>>(
+        '/api/auth/refresh',
+        undefined,
+        { timeout: 10_100 },
+      )
+      const { accessToken } = response.data.data
+      useSessionStore.getState().setAccessToken(accessToken)
       return accessToken
     } catch (error) {
       const status = error instanceof AxiosError ? error.response?.status : 0
@@ -98,7 +99,9 @@ http.interceptors.response.use(undefined, async (error) => {
   // 이 요청을 보낸 사이 다른 요청이 이미 재발급했으면 새 토큰으로 바로 다시 보냄
   const sentToken = original.headers.Authorization
   const result =
-    sentToken === `Bearer ${accessToken}` ? await refreshTokens() : accessToken
+    sentToken === `Bearer ${accessToken}`
+      ? await refreshAccessToken()
+      : accessToken
 
   if (result === 'invalid') {
     useSessionStore.getState().expire()
