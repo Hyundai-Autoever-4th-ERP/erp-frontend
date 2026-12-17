@@ -1,5 +1,5 @@
 import type { BadgeTone } from '@/shared/ui/badge/Badge'
-import type { SalesOrderStatus } from './types'
+import type { SalesOrderPriority, SalesOrderStatus } from './types'
 
 /** 발주 요청서 상태 이름과 배지 색 */
 export const SO_STATUS: Record<
@@ -14,4 +14,10 @@ export const SO_STATUS: Record<
   RECEIVED: { label: '도착', tone: 'green' },
   REJECTED: { label: '거절', tone: 'red' },
   CANCELLED: { label: '취소', tone: 'gray' },
+}
+
+/** 품목 우선순위 이름 */
+export const SO_PRIORITY_LABEL: Record<SalesOrderPriority, string> = {
+  URGENT: '긴급',
+  NORMAL: '일반',
 }
