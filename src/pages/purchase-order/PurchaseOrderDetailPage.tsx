@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import { useWarehouses } from '@/features/inventory/api/warehouses'
+import { useItems } from '@/features/item/api/items'
 import { usePurchaseOrder } from '@/features/procurement/api/purchaseOrders'
 import {
   canCancelPurchaseOrders,
@@ -20,7 +21,7 @@ import { PurchaseOrderHistory } from '@/features/procurement/ui/PurchaseOrderHis
 import { PurchaseOrderReceiveModal } from '@/features/procurement/ui/PurchaseOrderReceiveModal'
 import { ApiError } from '@/shared/api/client'
 import { today } from '@/shared/lib/date'
-import { formatNumber } from '@/shared/lib/format'
+import { formatNumber, sumQuantityByUnit } from '@/shared/lib/format'
 import { useSessionStore } from '@/shared/session/sessionStore'
 import { Badge } from '@/shared/ui/badge/Badge'
 import { Breadcrumb } from '@/shared/ui/breadcrumb/Breadcrumb'
@@ -46,6 +47,18 @@ export function PurchaseOrderDetailPage() {
 
   const { data: order, isPending, error, refetch } = usePurchaseOrder(poNumber)
   const { data: warehouses = [] } = useWarehouses()
+  // 상세에 없는 단위를 채우려고 이 발주의 부품만 조회 (수정 화면과 같은 방식)
+  const items = useItems(
+    {
+      skus: order?.lines.map((line) => line.sku).join(','),
+      page: 0,
+      size: 100,
+    },
+    { enabled: order !== undefined },
+  )
+  const unitBySku = new Map(
+    (items.data?.content ?? []).map((item) => [item.sku, item.unit]),
+  )
 
   const breadcrumb = (
     <Breadcrumb
@@ -111,9 +124,12 @@ export function PurchaseOrderDetailPage() {
   const canReceive =
     (order.status === 'CONFIRMED' || order.status === 'RECEIVING') &&
     canReceivePurchaseOrders(role)
-  const totalQuantity = order.lines.reduce(
-    (sum, line) => sum + line.quantity,
-    0,
+  // 단위가 다른 수량은 더하지 않고 단위마다 따로 셈 (단위를 아직 못 불러왔으면 숫자만)
+  const quantityTotals = sumQuantityByUnit(
+    order.lines.map((line) => ({
+      unit: unitBySku.get(line.sku) ?? '',
+      quantity: line.quantity,
+    })),
   )
 
   const columns: TableColumn<PurchaseOrderLine>[] = [
@@ -125,12 +141,26 @@ export function PurchaseOrderDetailPage() {
       footer: '합계 (부가세 별도)',
     },
     {
+      key: 'unit',
+      header: '단위',
+      width: 56,
+      render: (line) => unitBySku.get(line.sku) ?? '-',
+    },
+    {
       key: 'quantity',
       header: '수량',
-      width: 72,
+      width: 96,
       align: 'right',
       render: (line) => formatNumber(line.quantity),
-      footer: formatNumber(totalQuantity),
+      footer: (
+        <div className="flex flex-col items-end">
+          {quantityTotals.map(({ unit, quantity }) => (
+            <span key={unit} className="whitespace-nowrap">
+              {formatNumber(quantity)} {unit}
+            </span>
+          ))}
+        </div>
+      ),
     },
     // 입고된 주문만 입고 수량을 보여 줌
     ...(received
