@@ -190,3 +190,69 @@ export type AdjustmentResult = {
   performedBy: string
   createdAt: string
 }
+
+/** 재고 이력 정렬 기준 (서버 MovementSort, 같은 값이면 최신순) */
+export type MovementSort =
+  | 'CREATED_AT'
+  | 'SKU'
+  | 'WAREHOUSE'
+  | 'MOVEMENT_TYPE'
+  | 'QUANTITY'
+  | 'PERFORMED_BY'
+
+/** 재고 이력 한 건 (erp-inventory MovementResponse) */
+export type Movement = {
+  id: number
+  sku: string
+  /** 부품 마스터에 없는 SKU면 null (비활성 부품도 이름이 옴) */
+  itemName: string | null
+  warehouseCode: string
+  /** 비활성 창고도 이름이 옴 (이력은 과거 사실) */
+  warehouseName: string
+  movementType: MovementType
+  /** 늘면 +, 줄면 - */
+  quantityChange: number
+  /** 처리 번호 (구매주문 번호, 판매주문 번호, 조정 번호, INITIAL-STOCK 등) */
+  referenceNo: string | null
+  /** 처리한 직원 사번, 초기 재고는 SYSTEM */
+  performedBy: string
+  /** 조정 사유 (재고 조정만) */
+  reason: AdjustmentReason | null
+  /** 조정 메모 (재고 조정만, 없을 수 있음) */
+  memo: string | null
+  /** 한국 시간 (예: 2026-12-14T15:44:11.893+09:00) */
+  createdAt: string
+}
+
+/** 재고 이력 한 쪽 (page는 0부터) */
+export type MovementPage = {
+  content: Movement[]
+  page: number
+  size: number
+  totalElements: number
+  totalPages: number
+}
+
+/** 재고 이력 조회 조건 (GET /api/inventory/movements, 지점 사용자는 자기 창고만) */
+export type MovementListParams = {
+  /** 부품명 또는 부품 코드 일부 (최대 100자) */
+  keyword?: string
+  /** 창고 코드 여러 개를 쉼표로, 없으면 전체 */
+  warehouseCodes?: string
+  /** 부품 코드 정확히 일치 (재고 조회의 "전체 이력 보기") */
+  sku?: string
+  /** 이동 유형 여러 개를 쉼표로, 없으면 전체 */
+  movementTypes?: string
+  /** 시작일 yyyy-MM-dd (포함), 시작일부터 종료일까지 최대 365일 */
+  from: string
+  /** 종료일 yyyy-MM-dd (포함) */
+  to: string
+  /** 생략하면 일시 */
+  sort?: MovementSort
+  /** 생략하면 DESC */
+  direction?: 'ASC' | 'DESC'
+  /** 0부터 */
+  page: number
+  /** 1~100 */
+  size: number
+}

@@ -6,7 +6,11 @@ import { Badge } from '@/shared/ui/badge/Badge'
 import { Button } from '@/shared/ui/button/Button'
 import { Icon } from '@/shared/ui/icon/Icon'
 import { useItemStock } from '../api/stocks'
-import { MOVEMENT_TYPE_LABEL, STOCK_STATUS } from '../model/labels'
+import {
+  MOVEMENT_TYPE_LABEL,
+  MOVEMENT_TYPE_TONE,
+  STOCK_STATUS,
+} from '../model/labels'
 import type { ItemStock } from '../model/types'
 
 type ItemStockPanelProps = {
@@ -184,7 +188,7 @@ export function ItemStockPanel({
                   key={`${movement.createdAt}-${index}`}
                   className="flex items-center gap-3 border-b border-line py-2 last:border-b-0"
                 >
-                  <Badge tone="gray">
+                  <Badge tone={MOVEMENT_TYPE_TONE[movement.movementType]}>
                     {MOVEMENT_TYPE_LABEL[movement.movementType]}
                   </Badge>
                   <div className="flex min-w-0 flex-1 flex-col">

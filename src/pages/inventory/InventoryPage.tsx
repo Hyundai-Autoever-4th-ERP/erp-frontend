@@ -22,7 +22,7 @@ import {
   type AdjustTarget,
 } from '@/features/inventory/ui/StockAdjustModal'
 import { ItemPicker } from '@/features/item/ui/ItemPicker'
-import { toDateTime } from '@/shared/lib/date'
+import { addDays, toDateTime, today } from '@/shared/lib/date'
 import { formatNumber } from '@/shared/lib/format'
 import { oneOf, useListParams } from '@/shared/lib/useListParams'
 import { isBranchRole } from '@/shared/session/roles'
@@ -313,6 +313,12 @@ export function InventoryPage() {
           label="최근 7일 조정"
           value={summary.data?.recentAdjustmentCount}
           sub="오늘 포함 7일"
+          // 재고 표로는 거를 수 없어서 재고 이력 화면으로 (유형 조정, 오늘 포함 7일)
+          onClick={() =>
+            navigate(
+              `/inventory/history?types=ADJUST&from=${addDays(today(), -6)}`,
+            )
+          }
         />
       </div>
 

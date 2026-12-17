@@ -22,6 +22,12 @@ export function recentMonths(months: number) {
   return { from: toDateString(from), to: today() }
 }
 
+/** 날짜 (yyyy-MM-dd)에 며칠을 더함, 빼려면 음수 (예: addDays('2026-12-17', -30)) */
+export function addDays(value: string, days: number) {
+  const [year, month, day] = value.split('-').map(Number)
+  return toDateString(new Date(year, month - 1, day + days))
+}
+
 /** 두 날짜 (yyyy-MM-dd) 사이 일수, to가 더 늦으면 양수 */
 export function daysBetween(from: string, to: string) {
   return Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS)
