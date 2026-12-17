@@ -66,11 +66,12 @@ export function Modal({
         if (event.target === event.currentTarget) onClose?.()
       }}
       style={{ width }}
-      className="m-auto max-h-[calc(100vh-32px)] max-w-[calc(100vw-32px)] rounded-modal bg-card p-0 shadow-lg backdrop:bg-ink/45"
+      className="m-auto max-h-[calc(100vh-32px)] max-w-[calc(100vw-32px)] overflow-hidden rounded-modal bg-card p-0 shadow-lg backdrop:bg-ink/45"
     >
+      {/* 내용이 길면 제목과 버튼은 두고 가운데만 스크롤 (스크롤바가 모서리를 각지게 만들지 않게 dialog는 overflow-hidden) */}
       {open && (
-        <div className="flex flex-col gap-4.5 p-6">
-          <div className="flex items-start gap-3">
+        <div className="flex max-h-[calc(100vh-32px)] flex-col">
+          <div className="flex items-start gap-3 px-6 pt-6">
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <h2 id={titleId} className="text-title-modal break-keep text-ink">
                 {title}
@@ -92,8 +93,21 @@ export function Modal({
               </button>
             )}
           </div>
-          {children}
-          {footer && <div className="flex justify-end gap-2">{footer}</div>}
+          {/* py-1: 위아래 끝 입력칸의 초점 테두리가 잘리지 않게 (간격은 mt, pt와 합쳐 18px) */}
+          {children && (
+            <div className="mt-3.5 flex min-h-0 flex-1 flex-col gap-4.5 overflow-y-auto px-6 py-1">
+              {children}
+            </div>
+          )}
+          {footer ? (
+            <div
+              className={`flex justify-end gap-2 px-6 pb-6 ${children ? 'pt-3.5' : 'pt-4.5'}`}
+            >
+              {footer}
+            </div>
+          ) : (
+            <div className={children ? 'pb-5' : 'pb-6'} />
+          )}
         </div>
       )}
     </dialog>
