@@ -1,4 +1,6 @@
-// SO-01 발주 요청 - 본사 목록
+// SO-01 발주 요청 - 본사 목록 (ADMIN, HQ_MANAGER, HQ_STAFF, 전체 지점)
+import { SalesOrderList } from './SalesOrderList'
+
 export function SalesOrderHqListPage() {
-  return <h1 className="text-title-page text-ink">발주 요청 - 본사 목록</h1>
+  return <SalesOrderList scope="hq" />
 }
