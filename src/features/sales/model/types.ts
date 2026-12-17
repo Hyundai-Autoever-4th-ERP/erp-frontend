@@ -101,3 +101,55 @@ export type SalesOrderKpi = {
   /** 지연 (승인 처리 중 포함) */
   delayed: number
 }
+
+/** 품목 우선순위 (긴급, 일반), 긴급이 하나라도 있으면 요청서가 긴급 */
+export type SalesOrderPriority = 'URGENT' | 'NORMAL'
+
+/** 발주 요청 작성의 품목 한 줄 (부품명, 단위, 단가는 서버가 부품 정보에서 채움) */
+export type SalesOrderLineInput = {
+  sku: string
+  /** 1 이상 정수 */
+  quantity: number
+  /** 생략하면 일반 */
+  priority?: SalesOrderPriority
+}
+
+/**
+ * 발주 요청 작성, 임시저장 (POST /api/v1/sales-orders, POST /api/v1/sales-orders/drafts)
+ * - 요청 지점과 요청자는 로그인 정보로 정해짐
+ */
+export type CreateSalesOrderInput = {
+  /** 도착 희망일 yyyy-MM-dd (오늘부터 60일 이후까지) */
+  requestedDeliveryDate: string
+  /** 500자 이내 */
+  note?: string
+  /** 1~100개, 같은 SKU는 한 줄 */
+  lines: SalesOrderLineInput[]
+}
+
+/** 발주 요청서 품목 한 줄 (erp-sales SalesOrderLineResponse) */
+export type SalesOrderLine = {
+  lineNo: number
+  sku: string
+  /** 작성 시점 부품명 */
+  name: string
+  /** 작성 시점 단위 */
+  unit: string | null
+  /** 작성 시점 단가 (원) */
+  unitPrice: number
+  quantity: number
+  priority: SalesOrderPriority
+  /** 도착 확인한 수량, 도착 전이면 null */
+  receivedQuantity: number | null
+}
+
+/** 발주 요청서 상세 (erp-sales SalesOrderDetailResponse, 화면에서 쓰는 항목) */
+export type SalesOrderDetail = Omit<
+  SalesOrderSummary,
+  'delayed' | 'lineCount'
+> & {
+  note: string | null
+  /** 수정, 제출, 취소할 때 그대로 보내는 버전 */
+  version: number
+  lines: SalesOrderLine[]
+}

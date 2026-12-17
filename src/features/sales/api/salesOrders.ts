@@ -1,6 +1,13 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { api } from '@/shared/api/client'
 import type {
+  CreateSalesOrderInput,
+  SalesOrderDetail,
   SalesOrderKpi,
   SalesOrderListParams,
   SalesOrderPage,
@@ -51,5 +58,33 @@ export function useSalesOrderSummary(
     queryKey: salesOrderKeys.summary(from, to),
     queryFn: () => getSalesOrderSummary(from, to),
     enabled,
+  })
+}
+
+/**
+ * 발주 요청 작성 (draft: false면 바로 제출되어 승인 대기, true면 작성 중으로 임시저장)
+ * - POST /api/v1/sales-orders 또는 POST /api/v1/sales-orders/drafts (본문과 검사는 같음)
+ * - 400: 날짜 범위, 품목 수, 수량, 같은 SKU 두 줄 등 / 409 ITEM_INACTIVE: 거래 중단 부품
+ */
+export function createSalesOrder({
+  input,
+  draft,
+}: {
+  input: CreateSalesOrderInput
+  draft: boolean
+}) {
+  return api.post<SalesOrderDetail>(
+    draft ? '/v1/sales-orders/drafts' : '/v1/sales-orders',
+    input,
+  )
+}
+
+/** 발주 요청 작성 - 성공하면 목록과 KPI를 다시 불러옴 */
+export function useCreateSalesOrder() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: createSalesOrder,
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: salesOrderKeys.all }),
   })
 }

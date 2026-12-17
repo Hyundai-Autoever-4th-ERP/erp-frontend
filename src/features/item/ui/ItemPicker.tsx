@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import type { Item } from '../model/types'
 import { useDebouncedValue } from '@/shared/lib/useDebouncedValue'
@@ -14,6 +14,10 @@ type ItemPickerProps = {
 
 // 한 번에 보여 줄 검색 결과 수
 const RESULT_SIZE = 8
+// 결과 목록 최대 높이 (px), 아래 공간이 이보다 좁고 위가 더 넓으면 위로 펼침
+const LIST_MAX_HEIGHT = 320
+// 화면 끝과 목록 사이 여백 (px)
+const VIEWPORT_GAP = 16
 
 /**
  * 부품 검색 상자: SKU나 부품명을 입력하면 아래에 활성 부품 목록이 펼쳐짐
@@ -29,6 +33,12 @@ export function ItemPicker({
   const [open, setOpen] = useState(false)
   // 키보드로 가리키고 있는 결과 순번
   const [activeIndex, setActiveIndex] = useState(0)
+  // 목록을 펼칠 방향과 높이 (검색 칸이 화면 아래쪽이면 위로)
+  const [placement, setPlacement] = useState({
+    up: false,
+    maxHeight: LIST_MAX_HEIGHT,
+  })
+  const rootRef = useRef<HTMLDivElement>(null)
 
   // 입력 멈추고 0.3초 뒤에 조회, 비활성 부품은 빼고 찾음
   const q = useDebouncedValue(keyword.trim()) || undefined
@@ -39,6 +49,21 @@ export function ItemPicker({
     size: RESULT_SIZE,
   })
   const items = data?.content ?? []
+
+  // 목록을 열 때 검색 칸 위아래 남은 공간을 재서 방향과 높이를 정함
+  const openList = () => {
+    const rect = rootRef.current?.getBoundingClientRect()
+    if (rect) {
+      const below = window.innerHeight - rect.bottom - VIEWPORT_GAP
+      const above = rect.top - VIEWPORT_GAP
+      const up = below < LIST_MAX_HEIGHT && above > below
+      setPlacement({
+        up,
+        maxHeight: Math.max(Math.min(LIST_MAX_HEIGHT, up ? above : below), 120),
+      })
+    }
+    setOpen(true)
+  }
 
   // 고르면 검색어를 비우고 목록을 닫음 (다시 입력하면 열림)
   const pick = (item: Item) => {
@@ -51,7 +76,7 @@ export function ItemPicker({
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'ArrowDown') {
       event.preventDefault()
-      setOpen(true)
+      openList()
       setActiveIndex((index) => Math.min(index + 1, items.length - 1))
     } else if (event.key === 'ArrowUp') {
       event.preventDefault()
@@ -65,16 +90,16 @@ export function ItemPicker({
     }
   }
   return (
-    <div className="relative">
+    <div ref={rootRef} className="relative">
       <Input
         icon="search"
         value={keyword}
         onChange={(event) => {
           setKeyword(event.target.value)
           setActiveIndex(0)
-          setOpen(true)
+          openList()
         }}
-        onFocus={() => setOpen(true)}
+        onFocus={openList}
         onBlur={() => setOpen(false)}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
@@ -91,7 +116,8 @@ export function ItemPicker({
         <ul
           id={listId}
           role="listbox"
-          className="absolute top-full right-0 left-0 z-10 mt-1 max-h-80 overflow-y-auto rounded-ctl border border-line bg-card py-1 shadow-lg"
+          style={{ maxHeight: placement.maxHeight }}
+          className={`absolute right-0 left-0 z-10 overflow-y-auto rounded-ctl border border-line bg-card py-1 shadow-lg ${placement.up ? 'bottom-full mb-1' : 'top-full mt-1'}`}
         >
           {items.length === 0 ? (
             <li className="px-3 py-2.5 text-body text-sub">
