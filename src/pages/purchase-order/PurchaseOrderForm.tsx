@@ -3,7 +3,7 @@
 import type { Item } from '@/features/item/model/types'
 import { ItemPicker } from '@/features/item/ui/ItemPicker'
 import { today } from '@/shared/lib/date'
-import { formatNumber } from '@/shared/lib/format'
+import { formatNumber, sumQuantityByUnit } from '@/shared/lib/format'
 import { Card } from '@/shared/ui/card/Card'
 import { FormField } from '@/shared/ui/form-field/FormField'
 import { Icon } from '@/shared/ui/icon/Icon'
@@ -41,7 +41,7 @@ export function PurchaseOrderForm({
   lockedVendorLabel,
 }: PurchaseOrderFormProps) {
   const { lines } = values
-  const { totalQuantity, totalAmount } = summarize(values)
+  const { quantities, totalAmount } = summarize(values)
 
   const change = (changes: Partial<PurchaseOrderFormValues>) =>
     onChange({ ...values, ...changes })
@@ -117,7 +117,16 @@ export function PurchaseOrderForm({
           invalid={quantityOf(line) < 1}
         />
       ),
-      footer: formatNumber(totalQuantity),
+      // 단위가 다른 수량은 더하지 않고 단위마다 한 줄씩
+      footer: (
+        <div className="flex flex-col items-end">
+          {sumQuantityByUnit(quantities).map(({ unit, quantity }) => (
+            <span key={unit} className="whitespace-nowrap">
+              {formatNumber(quantity)} {unit}
+            </span>
+          ))}
+        </div>
+      ),
     },
     {
       key: 'unitPrice',

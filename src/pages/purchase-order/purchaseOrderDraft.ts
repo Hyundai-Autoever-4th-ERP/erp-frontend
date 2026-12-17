@@ -2,7 +2,7 @@
 
 import { useWarehouses } from '@/features/inventory/api/warehouses'
 import { useVendors } from '@/features/procurement/api/vendors'
-import { formatNumber } from '@/shared/lib/format'
+import { formatQuantityByUnit } from '@/shared/lib/format'
 
 /** 주문 품목 한 줄 - 부품을 고를 때 이름, 단위, 단가를 같이 담아 둠 (화면 표시용) */
 export type DraftLine = {
@@ -40,26 +40,22 @@ export const toLineInputs = (lines: DraftLine[]) =>
 /** 합계와 모달에 보여 줄 요약, 필수 값이 다 찼는지 */
 export function summarize(values: PurchaseOrderFormValues) {
   const { lines } = values
-  const totalQuantity = lines.reduce((sum, line) => sum + quantityOf(line), 0)
   const totalAmount = lines.reduce(
     (sum, line) => sum + line.unitPrice * quantityOf(line),
     0,
   )
 
-  // 예: 2개 품목, 50 SET, 100 EA
-  const unitTotals = new Map<string, number>()
-  for (const line of lines) {
-    unitTotals.set(
-      line.unit,
-      (unitTotals.get(line.unit) ?? 0) + quantityOf(line),
-    )
-  }
+  // 단위가 다르면 따로 셈 (예: 2개 품목, 50 SET, 100 EA)
+  const quantities = lines.map((line) => ({
+    unit: line.unit,
+    quantity: quantityOf(line),
+  }))
   const lineSummary = [
     `${lines.length}개 품목`,
-    ...[...unitTotals].map(
-      ([unit, quantity]) => `${formatNumber(quantity)} ${unit}`,
-    ),
-  ].join(', ')
+    formatQuantityByUnit(quantities),
+  ]
+    .filter(Boolean)
+    .join(', ')
 
   const filled =
     values.vendorCode !== '' &&
@@ -68,7 +64,7 @@ export function summarize(values: PurchaseOrderFormValues) {
     lines.length > 0 &&
     lines.every((line) => quantityOf(line) >= 1)
 
-  return { totalQuantity, totalAmount, lineSummary, filled }
+  return { quantities, totalAmount, lineSummary, filled }
 }
 
 /**
