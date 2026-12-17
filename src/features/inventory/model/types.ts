@@ -128,7 +128,7 @@ export type RecentMovement = {
   quantityChange: number
   /** 처리 번호 (구매주문 번호 등) */
   referenceNo: string | null
-  /** 처리한 직원 사번, 시스템 ㅓㅊ리는 SYSTEM */
+  /** 처리한 직원 사번, 시스템 처리는 SYSTEM */
   performedBy: string
 }
 
