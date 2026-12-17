@@ -10,12 +10,18 @@ import {
 } from '@/features/inventory/api/stocks'
 import { useWarehouses } from '@/features/inventory/api/warehouses'
 import { STOCK_STATUS } from '@/features/inventory/model/labels'
+import { canAdjustStock } from '@/features/inventory/model/permissions'
 import type {
   Stock,
   StockSort,
   StockStatus,
 } from '@/features/inventory/model/types'
 import { ItemStockPanel } from '@/features/inventory/ui/ItemStockPanel'
+import {
+  StockAdjustModal,
+  type AdjustTarget,
+} from '@/features/inventory/ui/StockAdjustModal'
+import { ItemPicker } from '@/features/item/ui/ItemPicker'
 import { toDateTime } from '@/shared/lib/date'
 import { formatNumber } from '@/shared/lib/format'
 import { oneOf, useListParams } from '@/shared/lib/useListParams'
@@ -153,7 +159,14 @@ export function InventoryPage() {
   // 지점 사용자는 서버가 자기 창고만 주므로 창고 선택을 숨김
   const branch = role !== undefined && isBranchRole(role)
   // 상세 패널에 연 재고 행 (다른 쪽으로 넘어가도 패널은 유지)
-  const [selected, setSelected] = useState<{ id: number; sku: string }>()
+  const [selected, setSelected] =
+    useState<Pick<Stock, 'id' | 'sku' | 'warehouseCode'>>()
+  // 재고 조정 모달 (상단 버튼은 빈 값, 상세 패널은 부품과 창고를 채움), 닫혀 있으면 undefined
+  const [adjusting, setAdjusting] = useState<{
+    item?: AdjustTarget
+    warehouseCode?: string
+  }>()
+  const canAdjust = canAdjustStock(role)
 
   // 검색 조건은 주소에 둠 (뒤로 가기, 새로고침, 북마크해도 유지)
   const params = useListParams({ pageSizes: PAGE_SIZES })
@@ -219,7 +232,9 @@ export function InventoryPage() {
   // 같은 행을 다시 누르면 선택 해제
   const selectRow = (stock: Stock) =>
     setSelected((prev) =>
-      prev?.id === stock.id ? undefined : { id: stock.id, sku: stock.sku },
+      prev?.id === stock.id
+        ? undefined
+        : { id: stock.id, sku: stock.sku, warehouseCode: stock.warehouseCode },
     )
 
   const refresh = () =>
@@ -248,13 +263,24 @@ export function InventoryPage() {
             : '전사 창고의 재고를 조회합니다. 부품을 고르면 창고별 재고와 최근 이동을 봅니다.'
         }
         actions={
-          <Button
-            icon="refresh"
-            busy={(isFetching && !isPending) || summary.isFetching}
-            onClick={refresh}
-          >
-            새로고침
-          </Button>
+          <>
+            <Button
+              icon="refresh"
+              busy={(isFetching && !isPending) || summary.isFetching}
+              onClick={refresh}
+            >
+              새로고침
+            </Button>
+            {canAdjust && (
+              <Button
+                variant="primary"
+                icon="plus"
+                onClick={() => setAdjusting({})}
+              >
+                재고 조정
+              </Button>
+            )}
+          </>
         }
       />
 
@@ -400,6 +426,15 @@ export function InventoryPage() {
           <ItemStockPanel
             sku={selected?.sku}
             onClose={() => setSelected(undefined)}
+            onAdjust={
+              canAdjust
+                ? (item) =>
+                    setAdjusting({
+                      item: { sku: item.sku, name: item.itemName },
+                      warehouseCode: selected?.warehouseCode,
+                    })
+                : undefined
+            }
             actions={
               selected && (
                 <Button
@@ -417,6 +452,23 @@ export function InventoryPage() {
           />
         </div>
       </div>
+
+      {adjusting && (
+        <StockAdjustModal
+          initial={
+            adjusting.item
+              ? { item: adjusting.item, warehouseCode: adjusting.warehouseCode }
+              : undefined
+          }
+          renderItemPicker={(onPick) => (
+            <ItemPicker
+              placeholder="부품명 또는 부품코드로 검색"
+              onPick={(item) => onPick({ sku: item.sku, name: item.name })}
+            />
+          )}
+          onClose={() => setAdjusting(undefined)}
+        />
+      )}
     </>
   )
 }

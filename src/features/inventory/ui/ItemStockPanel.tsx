@@ -7,13 +7,16 @@ import { Button } from '@/shared/ui/button/Button'
 import { Icon } from '@/shared/ui/icon/Icon'
 import { useItemStock } from '../api/stocks'
 import { MOVEMENT_TYPE_LABEL, STOCK_STATUS } from '../model/labels'
+import type { ItemStock } from '../model/types'
 
 type ItemStockPanelProps = {
   /** 고른 부품, 없으면 빈 안내 */
   sku?: string
   onClose: () => void
-  /** 아래 버튼 자리 (전체 이력 보기, 재고 조정 등은 화면이 정함) */
+  /** 아래 버튼 자리 (전체 이력 보기 등은 화면이 정함) */
   actions?: ReactNode
+  /** 있으면 아래에 재고 조정 버튼 (조정 권한이 있을 때만 넘김), 비활성 부품은 버튼이 꺼짐 */
+  onAdjust?: (item: ItemStock) => void
 }
 
 // 패널 안 소제목
@@ -26,7 +29,12 @@ function SectionTitle({ children }: { children: ReactNode }) {
  * - 부품 정보, 창고별 재고 (조회 범위 안 창고만), 최근 이동 5건
  * - 다른 부품을 고르면 내용이 바뀌고 스크롤은 맨 위로 (화면이 key로 새로 그림)
  */
-export function ItemStockPanel({ sku, onClose, actions }: ItemStockPanelProps) {
+export function ItemStockPanel({
+  sku,
+  onClose,
+  actions,
+  onAdjust,
+}: ItemStockPanelProps) {
   const { data, isPending, error, refetch } = useItemStock(sku)
 
   if (!sku) {
@@ -200,9 +208,26 @@ export function ItemStockPanel({ sku, onClose, actions }: ItemStockPanelProps) {
         </section>
       </div>
 
-      {actions && (
-        <div className="flex justify-end gap-2 border-t border-line px-5 py-3">
-          {actions}
+      {(actions || onAdjust) && (
+        <div className="flex flex-col gap-2 border-t border-line px-5 py-3">
+          <div className="flex justify-end gap-2">
+            {actions}
+            {onAdjust && (
+              <Button
+                variant="primary"
+                icon="plus"
+                disabled={!data.active}
+                onClick={() => onAdjust(data)}
+              >
+                재고 조정
+              </Button>
+            )}
+          </div>
+          {onAdjust && !data.active && (
+            <p className="text-right text-caption text-sub">
+              비활성 부품은 조정할 수 없습니다.
+            </p>
+          )}
         </div>
       )}
     </aside>
