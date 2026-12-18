@@ -149,6 +149,30 @@ export type SalesOrderDetail = Omit<
   'delayed' | 'lineCount'
 > & {
   note: string | null
+  /** 승인 (승인 전에는 셋 다 null) */
+  approvedBy: string | null
+  approvedByName: string | null
+  approvedAt: string | null
+  /** 거절 (거절 전에는 넷 다 null) */
+  rejectedBy: string | null
+  rejectedByName: string | null
+  rejectedAt: string | null
+  rejectReason: string | null
+  /** 지점 취소 (취소 전에는 넷 다 null) */
+  cancelledBy: string | null
+  cancelledByName: string | null
+  cancelledAt: string | null
+  cancelReason: string | null
+  /** 재고를 잡은 본사 창고 코드 (승인 처리 전에는 null) */
+  fromWarehouseCode: string | null
+  /** 출고 (출고 전에는 null) */
+  shippedBy: string | null
+  shippedByName: string | null
+  shippedAt: string | null
+  /** 지점 도착 확인 (도착 전에는 null) */
+  receivedBy: string | null
+  receivedByName: string | null
+  receivedAt: string | null
   /** 수정, 제출, 취소할 때 그대로 보내는 버전 */
   version: number
   lines: SalesOrderLine[]

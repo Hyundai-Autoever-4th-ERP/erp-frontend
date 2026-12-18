@@ -20,6 +20,7 @@ export const salesOrderKeys = {
     ['salesOrders', 'list', params] as const,
   summary: (from: string, to: string) =>
     ['salesOrders', 'summary', from, to] as const,
+  detail: (soNumber: string) => ['salesOrders', 'detail', soNumber] as const,
 }
 
 /**
@@ -87,4 +88,79 @@ export function useCreateSalesOrder() {
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: salesOrderKeys.all }),
   })
+}
+
+/**
+ * 발주 요청서 상세 (GET /api/v1/sales-orders/{soNumber})
+ * - 지점 사용자는 자기 지점만, 다른 지점이나 본사가 본 작성 중 요청서는 404
+ * - 품목의 부품명, 단위, 단가는 작성 시점 값
+ */
+export function getSalesOrder(soNumber: string) {
+  return api.get<SalesOrderDetail>(
+    `/v1/sales-orders/${encodeURIComponent(soNumber)}`,
+  )
+}
+
+export function useSalesOrder(soNumber: string) {
+  return useQuery({
+    queryKey: salesOrderKeys.detail(soNumber),
+    queryFn: () => getSalesOrder(soNumber),
+  })
+}
+
+/** 처리 뒤 상세는 응답으로 바로 바꾸고, 목록과 KPI는 다시 불러옴 */
+function useSalesOrderAction<V extends { soNumber: string }>(
+  action: (variables: V) => Promise<SalesOrderDetail>,
+) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: action,
+    onSuccess: (order) => {
+      queryClient.setQueryData(salesOrderKeys.detail(order.soNumber), order)
+      void queryClient.invalidateQueries({ queryKey: salesOrderKeys.all })
+    },
+    // 409, 503이면 서버 상태가 바뀌었을 수 있어서 상세를 다시 불러옴 (승인 처리 중 등)
+    onError: (_error, variables) =>
+      queryClient.invalidateQueries({
+        queryKey: salesOrderKeys.detail(variables.soNumber),
+      }),
+  })
+}
+
+/**
+ * 승인 (POST .../approve, HQ_MANAGER, 본문 없음)
+ * - 요청 지점의 공급 본사 창고에서 요청 수량 그대로 재고를 예약하고 출고 대기가 됨
+ * - 409 SALES_ORDER_INSUFFICIENT_STOCK, INVALID_SUPPLY_WAREHOUSE, SALES_ORDER_RESERVATION_RELEASED: 승인 대기로 남음
+ * - 409 SALES_ORDER_STILL_APPROVING, 503: 승인 처리 중으로 남음 (다시 승인하면 결과가 정해짐)
+ */
+export function approveSalesOrder({ soNumber }: { soNumber: string }) {
+  return api.post<SalesOrderDetail>(
+    `/v1/sales-orders/${encodeURIComponent(soNumber)}/approve`,
+  )
+}
+
+export function useApproveSalesOrder() {
+  return useSalesOrderAction(approveSalesOrder)
+}
+
+/**
+ * 거절 (POST .../reject, HQ_MANAGER, 승인 대기만)
+ * - 사유 필수 (공백 불가, 200자), 지점이 상세에서 확인함
+ * - 409 SALES_ORDER_APPROVING: 승인 처리 중이라 거절할 수 없음
+ */
+export function rejectSalesOrder({
+  soNumber,
+  reason,
+}: {
+  soNumber: string
+  reason: string
+}) {
+  return api.post<SalesOrderDetail>(
+    `/v1/sales-orders/${encodeURIComponent(soNumber)}/reject`,
+    { reason },
+  )
+}
+
+export function useRejectSalesOrder() {
+  return useSalesOrderAction(rejectSalesOrder)
 }
