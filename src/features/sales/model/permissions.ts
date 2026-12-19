@@ -10,6 +10,11 @@ export function canReviewSalesOrders(role: Role | undefined) {
   return role !== undefined && SO_REVIEW_ROLES.includes(role)
 }
 
+// 출고 대기 요청서를 본사가 취소할 수 있는 역할 (승인 권한과 같음, 백엔드 본사 취소 API와 같음)
+export function canHqCancelSalesOrders(role: Role | undefined) {
+  return canReviewSalesOrders(role)
+}
+
 export function canShipSalesOrders(role: Role | undefined) {
   return role !== undefined && SO_SHIP_ROLES.includes(role)
 }

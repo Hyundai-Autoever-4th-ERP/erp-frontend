@@ -1,4 +1,4 @@
-// SO-02 발주 요청 상세 (조회 전원, 지점은 자기 지점만 / 승인, 거절 HQ_MANAGER)
+// SO-02 발주 요청 상세 (조회 전원, 지점은 자기 지점만 / 승인, 거절, 본사 취소 ADMIN, HQ_MANAGER)
 
 import { useState } from 'react'
 import { useQueries } from '@tanstack/react-query'
@@ -8,6 +8,7 @@ import { useWarehouses } from '@/features/inventory/api/warehouses'
 import { useSalesOrder } from '@/features/sales/api/salesOrders'
 import { SO_PRIORITY_LABEL, SO_STATUS } from '@/features/sales/model/labels'
 import {
+  canHqCancelSalesOrders,
   canReviewSalesOrders,
   canShipSalesOrders,
 } from '@/features/sales/model/permissions'
@@ -17,6 +18,7 @@ import type {
 } from '@/features/sales/model/types'
 import { SalesOrderApproveModal } from '@/features/sales/ui/SalesOrderApproveModal'
 import { SalesOrderHistory } from '@/features/sales/ui/SalesOrderHistory'
+import { SalesOrderHqCancelModal } from '@/features/sales/ui/SalesOrderHqCancelModal'
 import { SalesOrderRejectModal } from '@/features/sales/ui/SalesOrderRejectModal'
 import { ApiError } from '@/shared/api/client'
 import { toDateTime, today } from '@/shared/lib/date'
@@ -46,14 +48,21 @@ const REVIEW_STATUSES: readonly SalesOrderStatus[] = ['REQUESTED', 'APPROVING']
 export function SalesOrderDetailPage() {
   const { id: soNumber = '' } = useParams()
   const navigate = useNavigate()
-  // 목록에서 넘겨준 검색 조건 (목록으로 돌아갈 때 그대로 보이게)
-  const listSearch = (useLocation().state as { listSearch?: string } | null)
-    ?.listSearch
+  // 목록에서 넘겨준 검색 조건 (목록으로 돌아갈 때 그대로 보이게), 목록 메뉴의 취소로 왔는지
+  const locationState = useLocation().state as {
+    listSearch?: string
+    hqCancel?: boolean
+  } | null
+  const listSearch = locationState?.listSearch
   const listPath = `/sales-orders${listSearch ?? ''}`
   const role = useSessionStore((state) => state.user?.role)
   const hq = role !== undefined && !isBranchRole(role)
   const [approving, setApproving] = useState(false)
   const [rejecting, setRejecting] = useState(false)
+  // 목록 메뉴의 취소로 들어오면 바로 취소 모달 (출고 대기일 때만 열림)
+  const [hqCancelling, setHqCancelling] = useState(
+    locationState?.hqCancel === true,
+  )
 
   const { data: order, isPending, error, refetch } = useSalesOrder(soNumber)
   const { data: warehouses = [] } = useWarehouses()
@@ -150,6 +159,11 @@ export function SalesOrderDetailPage() {
     order.requestedDeliveryDate !== null &&
     order.requestedDeliveryDate < today()
   const canReview = canReviewSalesOrders(role)
+  const canHqCancel = canHqCancelSalesOrders(role)
+  // 본사 취소를 시작했는데 결과를 모르는 요청서 (출고 대기로 남음, 출고는 막힘)
+  const hqCancelPending = order.status === 'APPROVED' && order.hqCancelStarted
+  const hqCancelled =
+    order.status === 'CANCELLED' && order.cancelledBySide === 'HQ'
 
   const quantities = order.lines.map((line) => ({
     unit: line.unit ?? '',
@@ -310,19 +324,30 @@ export function SalesOrderDetailPage() {
                 다시 승인
               </Button>
             )}
-            {order.status === 'APPROVED' && canShipSalesOrders(role) && (
+            {order.status === 'APPROVED' && canHqCancel && (
               <Button
-                variant="primary"
-                icon="truck"
-                onClick={() =>
-                  navigate(
-                    `/sales-orders/${encodeURIComponent(order.soNumber)}/ship`,
-                  )
-                }
+                variant={hqCancelPending ? 'dangerFill' : 'danger'}
+                icon={hqCancelPending ? 'refresh' : 'ban'}
+                onClick={() => setHqCancelling(true)}
               >
-                출고 처리
+                {hqCancelPending ? '다시 취소' : '취소'}
               </Button>
             )}
+            {order.status === 'APPROVED' &&
+              !hqCancelPending &&
+              canShipSalesOrders(role) && (
+                <Button
+                  variant="primary"
+                  icon="truck"
+                  onClick={() =>
+                    navigate(
+                      `/sales-orders/${encodeURIComponent(order.soNumber)}/ship`,
+                    )
+                  }
+                >
+                  출고 처리
+                </Button>
+              )}
             {order.status === 'SHIPPED' && !hq && (
               <Button
                 variant="primary"
@@ -348,8 +373,27 @@ export function SalesOrderDetailPage() {
         </Notice>
       )}
       {order.status === 'CANCELLED' && (
-        <Notice title="지점이 취소한 요청입니다">
+        <Notice
+          tone={hqCancelled ? 'danger' : undefined}
+          title={
+            hqCancelled
+              ? '본사가 취소한 요청입니다'
+              : '지점이 취소한 요청입니다'
+          }
+        >
           사유: {order.cancelReason ?? '-'}
+          {hqCancelled &&
+            !hq &&
+            ' 필요하면 발주 요청 등록에서 새로 작성하세요.'}
+        </Notice>
+      )}
+      {hqCancelPending && (
+        <Notice tone="warn" title="본사 취소 처리 중입니다">
+          재고 예약 해제 결과를 아직 확인하지 못해 출고 대기로 남아 있고, 출고는
+          막혀 있습니다.
+          {canHqCancel
+            ? ' 다시 취소를 누르면 결과가 정해집니다.'
+            : ' 본사 매니저가 다시 취소하면 결과가 정해집니다.'}
         </Notice>
       )}
       {order.status === 'APPROVING' && (
@@ -466,6 +510,12 @@ export function SalesOrderDetailPage() {
           shortItems={shortLines.map((line) => line.name)}
           retry={order.status === 'APPROVING'}
           onClose={() => setApproving(false)}
+        />
+      )}
+      {hqCancelling && order.status === 'APPROVED' && canHqCancel && (
+        <SalesOrderHqCancelModal
+          order={order}
+          onClose={() => setHqCancelling(false)}
         />
       )}
       {rejecting && (

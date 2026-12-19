@@ -165,6 +165,31 @@ export function useRejectSalesOrder() {
   return useSalesOrderAction(rejectSalesOrder)
 }
 
+/**
+ * 본사 취소 (POST .../hq-cancel, ADMIN, HQ_MANAGER, 출고 대기만, version 필요)
+ * - 승인 때 잡은 본사 창고 재고 예약을 풀고 취소가 됨, 취소한 쪽은 본사 (cancelledBySide HQ)
+ * - 사유 필수 (공백 불가, 200자), 다시 취소해도 처음 사유가 남음
+ * - 409 SALES_ORDER_INVALID_STATUS: 이미 출고를 시작함 / CONCURRENT_MODIFICATION: 다른 직원이 먼저 바꿈
+ * - 503: 출고 대기로 남고 본사 취소 진행 중 (hqCancelStarted), 다시 취소하면 예약은 한 번만 풀림
+ */
+export function hqCancelSalesOrder({
+  soNumber,
+  ...body
+}: {
+  soNumber: string
+  version: number
+  reason: string
+}) {
+  return api.post<SalesOrderDetail>(
+    `/v1/sales-orders/${encodeURIComponent(soNumber)}/hq-cancel`,
+    body,
+  )
+}
+
+export function useHqCancelSalesOrder() {
+  return useSalesOrderAction(hqCancelSalesOrder)
+}
+
 /** 출고 요청 본문 */
 export type ShipSalesOrderInput = {
   soNumber: string

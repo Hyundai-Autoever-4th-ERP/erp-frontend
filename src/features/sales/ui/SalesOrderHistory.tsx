@@ -48,7 +48,7 @@ function toSteps(order: SalesOrderDetail): Step[] {
   ]
   if (order.status === 'CANCELLED') {
     steps.push({
-      title: '지점 취소',
+      title: order.cancelledBySide === 'HQ' ? '본사 취소' : '지점 취소',
       who: person(order.cancelledByName, order.cancelledBy),
       when: time(order.cancelledAt),
       detail: order.cancelReason ? `사유: ${order.cancelReason}` : undefined,
