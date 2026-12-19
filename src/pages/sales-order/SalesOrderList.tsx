@@ -142,6 +142,8 @@ export function SalesOrderList({ scope }: { scope: SalesOrderListScope }) {
       // 본사는 작성 중을 볼 수 없음
       (branch || value !== 'DRAFT'),
   )
+  // 상태를 고르지 않으면 모든 상태를 보냄 (서버 기본값은 작성 중, 거절, 취소를 빼서 직접 보냄)
+  const allStatuses = STATUSES.filter((value) => branch || value !== 'DRAFT')
   const delayed = params.get('delayed') === '1'
   const branchCode = branch ? undefined : params.get('branch')
   const rawSort = params.get('sort')
@@ -168,7 +170,7 @@ export function SalesOrderList({ scope }: { scope: SalesOrderListScope }) {
 
   const { data, isPending, isError, refetch, isFetching } = useSalesOrders(
     {
-      status: statuses.length > 0 ? statuses.join(',') : undefined,
+      status: (statuses.length > 0 ? statuses : allStatuses).join(','),
       branchCode,
       from,
       to,
@@ -183,6 +185,11 @@ export function SalesOrderList({ scope }: { scope: SalesOrderListScope }) {
   )
   // KPI는 기간만 목록과 같이 적용 (카드를 누르면 같은 건수의 목록)
   const summary = useSalesOrderSummary(from, to, { enabled: !period.invalid })
+  // 전체 요청 카드: KPI API는 거절, 취소를 빼고 세서 기간만 건 목록의 전체 건수를 씀
+  const allInPeriod = useSalesOrders(
+    { status: allStatuses.join(','), from, to, page: 0, size: 10 },
+    { enabled: !period.invalid },
+  )
   const { data: warehouses = [] } = useWarehouses()
 
   // 주소의 쪽 번호가 마지막 쪽보다 크면 마지막 쪽으로 (주소를 고쳐 쓴 경우)
@@ -422,9 +429,7 @@ export function SalesOrderList({ scope }: { scope: SalesOrderListScope }) {
     REJECTED: counts?.rejected,
     CANCELLED: counts?.cancelled,
   }
-  const statusOptions = STATUSES.filter(
-    (value) => branch || value !== 'DRAFT',
-  ).map((value) => ({
+  const statusOptions = allStatuses.map((value) => ({
     value,
     label:
       countOf[value] === undefined
@@ -470,7 +475,11 @@ export function SalesOrderList({ scope }: { scope: SalesOrderListScope }) {
           <>
             <Button
               icon="refresh"
-              busy={(isFetching && !isPending) || summary.isFetching}
+              busy={
+                (isFetching && !isPending) ||
+                summary.isFetching ||
+                allInPeriod.isFetching
+              }
               onClick={refresh}
             >
               새로고침
@@ -492,8 +501,8 @@ export function SalesOrderList({ scope }: { scope: SalesOrderListScope }) {
       <div className="grid grid-cols-4 gap-3">
         <KpiCard
           label="전체 요청"
-          value={kpi?.activeTotal}
-          sub="작성 중, 거절, 취소 제외"
+          value={allInPeriod.data?.totalElements}
+          sub={branch ? '작성 중, 거절, 취소 포함' : '거절, 취소 포함'}
           active={noFilter}
           onClick={() => showOnly({})}
         />

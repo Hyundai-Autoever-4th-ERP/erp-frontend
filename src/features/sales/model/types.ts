@@ -69,7 +69,7 @@ export type SalesOrderSort =
 
 /** 발주 요청서 목록 조회 조건 (GET /api/v1/sales-orders, 지점 사용자는 자기 지점만) */
 export type SalesOrderListParams = {
-  /** 상태 여러 개를 쉼표로, 없으면 작성 중, 거절, 취소를 뺀 진행 상태 */
+  /** 상태 여러 개를 쉼표로, 없으면 작성 중, 거절, 취소를 뺀 진행 상태 (목록 화면은 고르지 않으면 모든 상태를 보냄) */
   status?: string
   /** 지점 코드 (본사만, 지점 사용자가 보내면 무시) */
   branchCode?: string
