@@ -11,6 +11,7 @@ import {
 } from '@/features/sales/api/salesOrders'
 import { SO_STATUS } from '@/features/sales/model/labels'
 import {
+  canHqCancelSalesOrders,
   canReviewSalesOrders,
   canShipSalesOrders,
 } from '@/features/sales/model/permissions'
@@ -229,7 +230,7 @@ export function SalesOrderList({ scope }: { scope: SalesOrderListScope }) {
       state: { listSearch: location.search },
     })
 
-  // 액션 메뉴: 상태와 역할에 따라 (취소는 사유가 필요해서 상세 화면에서)
+  // 액션 메뉴: 상태와 역할에 따라 (취소는 사유가 필요해서 상세 화면의 모달로)
   const actionItems = (order: SalesOrderSummary): DropdownItem[] => {
     const path = `/sales-orders/${encodeURIComponent(order.soNumber)}`
     const items: DropdownItem[] = [
@@ -262,6 +263,23 @@ export function SalesOrderList({ scope }: { scope: SalesOrderListScope }) {
         label: '출고 처리',
         icon: 'truck',
         onSelect: () => navigate(`${path}/ship`),
+      })
+    }
+    if (
+      !branch &&
+      order.status === 'APPROVED' &&
+      canHqCancelSalesOrders(role)
+    ) {
+      items.push({
+        key: 'hqCancel',
+        label: '취소',
+        icon: 'ban',
+        tone: 'danger',
+        // 사유와 최신 version이 필요해서 상세를 열고 바로 취소 모달을 띄움
+        onSelect: () =>
+          navigate(path, {
+            state: { listSearch: location.search, hqCancel: true },
+          }),
       })
     }
     return items
