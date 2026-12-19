@@ -1,4 +1,4 @@
-// SO-02 발주 요청 상세 (조회 전원, 지점은 자기 지점만 / 승인, 거절, 본사 취소 ADMIN, HQ_MANAGER)
+// SO-02 발주 요청 상세 (조회 전원, 지점은 자기 지점만 / 승인, 거절, 본사 취소 ADMIN, HQ_MANAGER / 이어서 작성, 지점 취소 지점 사용자)
 
 import { useState } from 'react'
 import { useQueries } from '@tanstack/react-query'
@@ -16,12 +16,14 @@ import {
   canReceiveSalesOrders,
   canReviewSalesOrders,
   canShipSalesOrders,
+  canWriteSalesOrders,
 } from '@/features/sales/model/permissions'
 import type {
   SalesOrderLine,
   SalesOrderStatus,
 } from '@/features/sales/model/types'
 import { SalesOrderApproveModal } from '@/features/sales/ui/SalesOrderApproveModal'
+import { SalesOrderCancelModal } from '@/features/sales/ui/SalesOrderCancelModal'
 import { SalesOrderHistory } from '@/features/sales/ui/SalesOrderHistory'
 import { SalesOrderHqCancelModal } from '@/features/sales/ui/SalesOrderHqCancelModal'
 import { SalesOrderRejectModal } from '@/features/sales/ui/SalesOrderRejectModal'
@@ -64,6 +66,7 @@ export function SalesOrderDetailPage() {
   const hq = role !== undefined && !isBranchRole(role)
   const [approving, setApproving] = useState(false)
   const [rejecting, setRejecting] = useState(false)
+  const [cancelling, setCancelling] = useState(false)
   // 목록 메뉴의 취소로 들어오면 바로 취소 모달 (출고 대기일 때만 열림)
   const [hqCancelling, setHqCancelling] = useState(
     locationState?.hqCancel === true,
@@ -165,6 +168,10 @@ export function SalesOrderDetailPage() {
     order.requestedDeliveryDate < today()
   const canReview = canReviewSalesOrders(role)
   const canHqCancel = canHqCancelSalesOrders(role)
+  // 지점은 승인 전 (작성 중, 승인 대기)까지 취소 가능
+  const canBranchCancel =
+    canWriteSalesOrders(role) &&
+    (order.status === 'DRAFT' || order.status === 'REQUESTED')
   // 본사 취소를 시작했는데 결과를 모르는 요청서 (출고 대기로 남음, 출고는 막힘)
   const hqCancelPending = order.status === 'APPROVED' && order.hqCancelStarted
   const hqCancelled =
@@ -315,6 +322,27 @@ export function SalesOrderDetailPage() {
         description={`${branchLabel}, 도착 희망일 ${order.requestedDeliveryDate ?? '-'}`}
         actions={
           <>
+            {canBranchCancel && (
+              <Button
+                variant="danger"
+                icon="ban"
+                onClick={() => setCancelling(true)}
+              >
+                취소
+              </Button>
+            )}
+            {order.status === 'DRAFT' && canWriteSalesOrders(role) && (
+              <Button
+                variant="primary"
+                onClick={() =>
+                  navigate(
+                    `/sales-orders/${encodeURIComponent(order.soNumber)}/edit`,
+                  )
+                }
+              >
+                이어서 작성
+              </Button>
+            )}
             {order.status === 'REQUESTED' && canReview && (
               <>
                 <Button
@@ -428,11 +456,15 @@ export function SalesOrderDetailPage() {
           {canReview
             ? ' 다시 승인을 누르면 처음 정한 창고로 같은 예약을 확인해 결과가 정해집니다.'
             : ' 본사 매니저가 다시 승인하면 결과가 정해집니다.'}
+          {canWriteSalesOrders(role) &&
+            ' 승인 처리 중에는 재고가 잡혔을 수 있어서 취소할 수 없습니다.'}
         </Notice>
       )}
       {order.status === 'DRAFT' && (
         <Notice title="작성 중인 요청서입니다">
           임시저장한 요청서라 본사에는 아직 보이지 않습니다.
+          {canWriteSalesOrders(role) &&
+            ' 이어서 작성에서 고쳐 저장하거나 제출하세요.'}
         </Notice>
       )}
       {showAvailable &&
@@ -558,6 +590,12 @@ export function SalesOrderDetailPage() {
         <SalesOrderHqCancelModal
           order={order}
           onClose={() => setHqCancelling(false)}
+        />
+      )}
+      {cancelling && canBranchCancel && (
+        <SalesOrderCancelModal
+          order={order}
+          onClose={() => setCancelling(false)}
         />
       )}
       {rejecting && (

@@ -1,8 +1,10 @@
-// 발주 요청 작성 화면의 입력 값과 계산 (임시저장한 요청서 수정 화면에서도 쓸 예정)
+// 발주 요청 작성 화면의 입력 값과 계산 (임시저장한 요청서 수정 화면에서도 씀)
 
 import type {
   CreateSalesOrderInput,
+  SalesOrderDetail,
   SalesOrderPriority,
+  UpdateSalesOrderInput,
 } from '@/features/sales/model/types'
 import { addDays, today } from '@/shared/lib/date'
 import { formatQuantityByUnit } from '@/shared/lib/format'
@@ -89,4 +91,45 @@ export function toInput(values: SalesOrderFormValues): CreateSalesOrderInput {
       priority: line.priority,
     })),
   }
+}
+
+/** 상세 응답을 입력 값으로 (이름, 단위, 단가는 처음 저장한 값) */
+export function fromDetail(order: SalesOrderDetail): SalesOrderFormValues {
+  return {
+    requestedDeliveryDate: order.requestedDeliveryDate ?? '',
+    note: order.note ?? '',
+    lines: order.lines.map((line) => ({
+      sku: line.sku,
+      name: line.name,
+      unit: line.unit ?? '',
+      unitPrice: line.unitPrice,
+      quantity: String(line.quantity),
+      priority: line.priority,
+    })),
+  }
+}
+
+// 품목 비교용 문자열 (SKU, 수량, 우선순위가 순서대로 같으면 안 바뀐 것)
+const linesKey = (values: SalesOrderFormValues) =>
+  values.lines
+    .map((line) => `${line.sku}:${quantityOf(line)}:${line.priority}`)
+    .join(',')
+
+/** 처음 값과 비교해 바뀐 항목만 모음 (PATCH는 보낸 항목만 바뀜) */
+export function toChanges(
+  initial: SalesOrderFormValues,
+  values: SalesOrderFormValues,
+): UpdateSalesOrderInput {
+  const changes: UpdateSalesOrderInput = {}
+  if (values.requestedDeliveryDate !== initial.requestedDeliveryDate) {
+    changes.requestedDeliveryDate = values.requestedDeliveryDate
+  }
+  // 메모를 다 지우면 ''을 보내서 서버에서도 지움
+  if (values.note.trim() !== initial.note.trim()) {
+    changes.note = values.note.trim()
+  }
+  if (linesKey(values) !== linesKey(initial)) {
+    changes.lines = toInput(values).lines
+  }
+  return changes
 }
