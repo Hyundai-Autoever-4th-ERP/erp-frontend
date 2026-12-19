@@ -1,4 +1,4 @@
-// SO-03 출고 처리 (HQ_STAFF, 출고 대기 요청서만)
+// SO-03 출고 처리 (ADMIN, HQ_MANAGER, HQ_STAFF, 출고 대기 요청서만)
 
 import { useState } from 'react'
 import { useQueries } from '@tanstack/react-query'
@@ -20,16 +20,22 @@ import { Badge } from '@/shared/ui/badge/Badge'
 import { Breadcrumb } from '@/shared/ui/breadcrumb/Breadcrumb'
 import { Button } from '@/shared/ui/button/Button'
 import { Card } from '@/shared/ui/card/Card'
+import { FormField } from '@/shared/ui/form-field/FormField'
+import { Input } from '@/shared/ui/input/Input'
 import { KeyValue } from '@/shared/ui/key-value/KeyValue'
 import { Modal } from '@/shared/ui/modal/Modal'
 import { Notice } from '@/shared/ui/notice/Notice'
 import { PageHeader } from '@/shared/ui/page-header/PageHeader'
 import { StateView } from '@/shared/ui/state-view/StateView'
 import { Table, type TableColumn } from '@/shared/ui/table/Table'
+import { Textarea } from '@/shared/ui/textarea/Textarea'
 import { toast } from '@/shared/ui/toast/toastStore'
 
 // 다른 직원이 먼저 바꿨거나 출고한 경우 (최신 상세를 다시 보게 함)
 const CONFLICT_CODES = ['CONCURRENT_MODIFICATION', 'SALES_ORDER_INVALID_STATUS']
+// 송장번호, 출고 메모 최대 길이 (서버도 같음)
+const MAX_TRACKING = 50
+const MAX_MEMO = 500
 
 export function SalesOrderShipPage() {
   const { id: soNumber = '' } = useParams()
@@ -41,6 +47,10 @@ export function SalesOrderShipPage() {
   const [error, setError] = useState<string>()
   // 재고 처리 결과를 받지 못해 출고 대기로 남은 경우 (다시 출고 안내)
   const [unknown, setUnknown] = useState(false)
+  // 출고 정보 (출고 일자는 기본 오늘)
+  const [shippedDate, setShippedDate] = useState(today())
+  const [trackingNumber, setTrackingNumber] = useState('')
+  const [shipMemo, setShipMemo] = useState('')
 
   const {
     data: order,
@@ -140,7 +150,7 @@ export function SalesOrderShipPage() {
           description={
             canShip
               ? `지금 상태가 "${SO_STATUS[order.status].label}"입니다. 출고 대기 요청서만 출고할 수 있습니다.`
-              : '출고는 본사 담당자가 처리합니다.'
+              : '출고는 본사 사용자(관리자, 본사 매니저, 본사 담당자)가 처리합니다.'
           }
           actions={<Button onClick={() => navigate(detailPath)}>상세로</Button>}
         />
@@ -168,6 +178,20 @@ export function SalesOrderShipPage() {
   ]
     .filter(Boolean)
     .join(', ')
+  // 출고 일자는 승인일부터 오늘까지 (서버도 같은 범위)
+  const approvedDate = order.approvedAt?.slice(0, 10)
+  const dateError =
+    shippedDate === ''
+      ? '출고 일자를 고르세요.'
+      : shippedDate > today()
+        ? '오늘 이후 날짜는 고를 수 없습니다.'
+        : approvedDate && shippedDate < approvedDate
+          ? `승인일(${approvedDate}) 전 날짜는 고를 수 없습니다.`
+          : undefined
+  // 본사 취소를 시작한 요청서는 출고할 수 없음 (재고 해제 결과를 기다리는 중)
+  const blocked = order.hqCancelStarted
+  const canSubmit = !dateError && !blocked
+
   // 출고 후 남는 수량이 음수인 품목 (예약이 있어 보통은 없음, 재고가 다른 이유로 줄었을 때)
   const shortLines = order.lines.filter((line) => {
     const current = currentBySku.get(line.sku)
@@ -178,7 +202,13 @@ export function SalesOrderShipPage() {
     if (shipSalesOrder.isPending) return
     setError(undefined)
     shipSalesOrder.mutate(
-      { soNumber: order.soNumber, version: order.version },
+      {
+        soNumber: order.soNumber,
+        version: order.version,
+        shippedDate,
+        trackingNumber: trackingNumber.trim() || undefined,
+        shipMemo: shipMemo.trim() || undefined,
+      },
       {
         onSuccess: (shipped) => {
           toast.success(
@@ -205,7 +235,7 @@ export function SalesOrderShipPage() {
             navigate(detailPath)
             return
           }
-          // 409 재고 예약 없음 등: 서버 안내
+          // 400 출고 일자 범위, 409 재고 예약 없음 등: 서버 안내
           setError(err instanceof ApiError ? err.message : undefined)
         },
       },
@@ -313,6 +343,12 @@ export function SalesOrderShipPage() {
         </Notice>
       )}
       {error && <Notice tone="danger">{error}</Notice>}
+      {blocked && (
+        <Notice tone="danger" title="본사 취소가 진행 중인 요청서입니다">
+          재고 예약 해제 결과를 기다리는 중이라 출고할 수 없습니다. 상세에서
+          취소 결과를 확인하세요.
+        </Notice>
+      )}
       {shortLines.length > 0 && (
         <Notice tone="warn">
           출고 창고의 현재고가 출고 수량보다 적은 품목이 {shortLines.length}개
@@ -360,6 +396,51 @@ export function SalesOrderShipPage() {
         />
       </Card>
 
+      <Card
+        title="출고 정보"
+        right="출고 일자는 실제 출고한 날, 출고 시각은 확정을 누른 시각으로 따로 기록"
+      >
+        <div className="grid grid-cols-2 gap-4">
+          <FormField
+            label="출고 일자"
+            required
+            help={
+              approvedDate
+                ? `승인일(${approvedDate})부터 오늘까지 고를 수 있습니다.`
+                : '오늘 이전 날짜만 고를 수 있습니다.'
+            }
+            message={dateError ? { tone: 'error', text: dateError } : undefined}
+          >
+            <Input
+              type="date"
+              value={shippedDate}
+              min={approvedDate}
+              max={today()}
+              onChange={(event) => {
+                setShippedDate(event.target.value)
+                setError(undefined)
+              }}
+            />
+          </FormField>
+          <FormField label="송장번호" help="선택 입력, 운송사 추적용">
+            <Input
+              value={trackingNumber}
+              onChange={(event) => setTrackingNumber(event.target.value)}
+              maxLength={MAX_TRACKING}
+              placeholder="예) 6123-4567-8901"
+            />
+          </FormField>
+        </div>
+        <FormField label="출고 메모" help="선택 입력, 배송 유의사항 등">
+          <Textarea
+            value={shipMemo}
+            onChange={(event) => setShipMemo(event.target.value)}
+            maxLength={MAX_MEMO}
+            rows={2}
+          />
+        </FormField>
+      </Card>
+
       <div className="flex items-center justify-end gap-2">
         <span className="mr-auto text-caption text-sub">
           본사 {fromLabel}에서 {branchLabel}으로 {lineSummary}
@@ -374,7 +455,7 @@ export function SalesOrderShipPage() {
           variant="primary"
           icon="truck"
           onClick={() => setConfirming(true)}
-          disabled={shipSalesOrder.isPending}
+          disabled={!canSubmit || shipSalesOrder.isPending}
         >
           {unknown ? '다시 출고' : '출고 확정'}
         </Button>
@@ -413,6 +494,8 @@ export function SalesOrderShipPage() {
               { label: '출고 창고', value: fromLabel },
               { label: '받는 지점', value: branchLabel },
               { label: '품목', value: lineSummary },
+              { label: '출고 일자', value: shippedDate },
+              { label: '송장번호', value: trackingNumber.trim() || '-' },
             ]}
           />
         </Modal>

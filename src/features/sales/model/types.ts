@@ -168,7 +168,16 @@ export type SalesOrderDetail = Omit<
   /** 출고 (출고 전에는 null) */
   shippedBy: string | null
   shippedByName: string | null
+  /** 출고를 누른 시각 (서버 기록) */
   shippedAt: string | null
+  /** 실제 출고한 날 yyyy-MM-dd (사람이 입력, 출고 시각과 다를 수 있음) */
+  shippedDate: string | null
+  /** 송장번호 (없으면 null) */
+  trackingNumber: string | null
+  /** 출고 메모 (없으면 null) */
+  shipMemo: string | null
+  /** 본사 취소를 시작해 재고 해제 결과를 기다리는 중 (이때는 출고가 막힘) */
+  hqCancelStarted: boolean
   /** 지점 도착 확인 (도착 전에는 null) */
   receivedBy: string | null
   receivedByName: string | null

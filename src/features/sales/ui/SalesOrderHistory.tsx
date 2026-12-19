@@ -7,7 +7,7 @@ type Step = {
   who?: string
   /** 처리 시각이나 예정 안내 */
   when: string
-  /** 거절, 취소 사유 */
+  /** 한 줄 더 (거절, 취소 사유, 출고 일자와 송장번호) */
   detail?: string
   state: 'done' | 'todo' | 'stopped'
 }
@@ -51,7 +51,7 @@ function toSteps(order: SalesOrderDetail): Step[] {
       title: '지점 취소',
       who: person(order.cancelledByName, order.cancelledBy),
       when: time(order.cancelledAt),
-      detail: order.cancelReason ?? undefined,
+      detail: order.cancelReason ? `사유: ${order.cancelReason}` : undefined,
       state: 'stopped',
     })
     return steps
@@ -61,7 +61,7 @@ function toSteps(order: SalesOrderDetail): Step[] {
       title: '본사 거절',
       who: person(order.rejectedByName, order.rejectedBy),
       when: time(order.rejectedAt),
-      detail: order.rejectReason ?? undefined,
+      detail: order.rejectReason ? `사유: ${order.rejectReason}` : undefined,
       state: 'stopped',
     })
     return steps
@@ -90,6 +90,12 @@ function toSteps(order: SalesOrderDetail): Step[] {
           title: '출고',
           who: person(order.shippedByName, order.shippedBy),
           when: time(order.shippedAt),
+          detail: [
+            order.shippedDate && `출고 일자 ${order.shippedDate}`,
+            order.trackingNumber && `송장 ${order.trackingNumber}`,
+          ]
+            .filter(Boolean)
+            .join(', '),
           state: 'done',
         }
       : { title: '출고', when: '출고 전', state: 'todo' },
@@ -150,7 +156,7 @@ export function SalesOrderHistory({ order }: { order: SalesOrderDetail }) {
             </span>
             {step.detail && (
               <span className="text-caption break-keep text-text">
-                사유: {step.detail}
+                {step.detail}
               </span>
             )}
           </div>

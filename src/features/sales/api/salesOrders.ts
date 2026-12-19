@@ -165,23 +165,31 @@ export function useRejectSalesOrder() {
   return useSalesOrderAction(rejectSalesOrder)
 }
 
+/** 출고 요청 본문 */
+export type ShipSalesOrderInput = {
+  soNumber: string
+  version: number
+  /** 실제 출고한 날 yyyy-MM-dd (필수, 승인일부터 오늘까지) */
+  shippedDate: string
+  /** 송장번호 (선택, 50자) */
+  trackingNumber?: string
+  /** 출고 메모 (선택, 500자) */
+  shipMemo?: string
+}
+
 /**
- * 출고 (POST .../ship, HQ_STAFF, 출고 대기만, version 필요)
+ * 출고 (POST .../ship, ADMIN, HQ_MANAGER, HQ_STAFF, 출고 대기만, version 필요)
  * - 승인 때 예약한 수량 전부를 정해진 본사 창고에서 실제로 빼고 배송 중이 됨
+ * - 출고 일자, 송장번호, 메모는 처음 출고를 누른 요청의 값으로 남음 (다시 출고해도 유지)
+ * - 400: 출고 일자가 미래이거나 승인일 전, 송장번호, 메모 길이 초과
  * - 409 CONCURRENT_MODIFICATION, SALES_ORDER_INVALID_STATUS: 다른 직원이 먼저 바꿨거나 출고함
  * - 409 SALES_ORDER_RESERVATION_INVALID: 재고 예약이 없거나 해제됨
  * - 503: 출고 대기로 남음, 다시 출고하면 재고는 한 번만 빠짐
  */
-export function shipSalesOrder({
-  soNumber,
-  version,
-}: {
-  soNumber: string
-  version: number
-}) {
+export function shipSalesOrder({ soNumber, ...body }: ShipSalesOrderInput) {
   return api.post<SalesOrderDetail>(
     `/v1/sales-orders/${encodeURIComponent(soNumber)}/ship`,
-    { version },
+    body,
   )
 }
 

@@ -422,6 +422,14 @@ export function SalesOrderDetailPage() {
                   value: `${formatNumber(order.totalAmount)}원`,
                 },
                 { label: '메모', value: order.note ?? '-' },
+                // 출고한 뒤에만 출고 정보
+                ...(order.shippedAt
+                  ? [
+                      { label: '출고 일자', value: order.shippedDate ?? '-' },
+                      { label: '송장번호', value: order.trackingNumber ?? '-' },
+                      { label: '출고 메모', value: order.shipMemo ?? '-' },
+                    ]
+                  : []),
               ]}
             />
           </Card>
