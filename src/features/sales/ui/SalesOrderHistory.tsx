@@ -1,4 +1,5 @@
 import { toDateTime } from '@/shared/lib/date'
+import { ARRIVAL_REASON_LABEL } from '../model/labels'
 import type { SalesOrderDetail } from '../model/types'
 
 type Step = {
@@ -7,7 +8,7 @@ type Step = {
   who?: string
   /** 처리 시각이나 예정 안내 */
   when: string
-  /** 한 줄 더 (거절, 취소 사유, 출고 일자와 송장번호) */
+  /** 한 줄 더 (거절, 취소 사유, 출고 일자와 송장번호, 도착 차이 사유) */
   detail?: string
   state: 'done' | 'todo' | 'stopped'
 }
@@ -106,6 +107,9 @@ function toSteps(order: SalesOrderDetail): Step[] {
           title: '지점 도착 확인',
           who: person(order.receivedByName, order.receivedBy),
           when: time(order.receivedAt),
+          detail: order.receiveDiscrepancyReason
+            ? `차이 사유: ${ARRIVAL_REASON_LABEL[order.receiveDiscrepancyReason]}`
+            : undefined,
           state: 'done',
         }
       : {

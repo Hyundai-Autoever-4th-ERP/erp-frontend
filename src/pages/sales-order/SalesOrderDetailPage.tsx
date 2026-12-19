@@ -6,9 +6,14 @@ import { useLocation, useNavigate, useParams } from 'react-router'
 import { getItemStock, stockKeys } from '@/features/inventory/api/stocks'
 import { useWarehouses } from '@/features/inventory/api/warehouses'
 import { useSalesOrder } from '@/features/sales/api/salesOrders'
-import { SO_PRIORITY_LABEL, SO_STATUS } from '@/features/sales/model/labels'
+import {
+  ARRIVAL_REASON_LABEL,
+  SO_PRIORITY_LABEL,
+  SO_STATUS,
+} from '@/features/sales/model/labels'
 import {
   canHqCancelSalesOrders,
+  canReceiveSalesOrders,
   canReviewSalesOrders,
   canShipSalesOrders,
 } from '@/features/sales/model/permissions'
@@ -259,10 +264,23 @@ export function SalesOrderDetailPage() {
             header: '도착 수량',
             width: 88,
             align: 'right' as const,
-            render: (line: SalesOrderLine) =>
-              line.receivedQuantity === null
-                ? '-'
-                : formatNumber(line.receivedQuantity),
+            render: (line: SalesOrderLine) => {
+              if (line.receivedQuantity === null) return '-'
+              // 출고 수량보다 적게 받은 품목은 부족 수량을 함께
+              const short = line.quantity - line.receivedQuantity
+              return short > 0 ? (
+                <div className="flex flex-col items-end">
+                  <span className="font-medium text-amber-fg">
+                    {formatNumber(line.receivedQuantity)}
+                  </span>
+                  <span className="text-caption whitespace-nowrap text-amber-fg">
+                    {formatNumber(short)} 부족
+                  </span>
+                </div>
+              ) : (
+                formatNumber(line.receivedQuantity)
+              )
+            },
           },
         ]
       : []),
@@ -348,17 +366,17 @@ export function SalesOrderDetailPage() {
                   출고 처리
                 </Button>
               )}
-            {order.status === 'SHIPPED' && !hq && (
+            {order.status === 'SHIPPED' && canReceiveSalesOrders(role) && (
               <Button
                 variant="primary"
-                icon="inbox"
+                icon={order.receivingStarted ? 'refresh' : 'inbox'}
                 onClick={() =>
                   navigate(
                     `/sales-orders/${encodeURIComponent(order.soNumber)}/receive`,
                   )
                 }
               >
-                도착 확인
+                {order.receivingStarted ? '다시 도착 확인' : '도착 확인'}
               </Button>
             )}
           </>
@@ -394,6 +412,14 @@ export function SalesOrderDetailPage() {
           {canHqCancel
             ? ' 다시 취소를 누르면 결과가 정해집니다.'
             : ' 본사 매니저가 다시 취소하면 결과가 정해집니다.'}
+        </Notice>
+      )}
+      {order.status === 'SHIPPED' && order.receivingStarted && (
+        <Notice tone="warn" title="도착 확인 처리 중입니다">
+          지점 재고 반영 결과를 아직 확인하지 못해 배송 중으로 남아 있습니다.
+          {hq
+            ? ' 지점이 다시 도착 확인하면 결과가 정해집니다.'
+            : ' 다시 도착 확인을 누르면 처음 입력한 내용으로 결과가 정해집니다.'}
         </Notice>
       )}
       {order.status === 'APPROVING' && (
@@ -472,6 +498,22 @@ export function SalesOrderDetailPage() {
                       { label: '출고 일자', value: order.shippedDate ?? '-' },
                       { label: '송장번호', value: order.trackingNumber ?? '-' },
                       { label: '출고 메모', value: order.shipMemo ?? '-' },
+                    ]
+                  : []),
+                // 도착 확인한 뒤에만 도착 정보
+                ...(order.receivedAt
+                  ? [
+                      {
+                        label: '도착 확인',
+                        value: `${order.receivedByName ?? ''} (${order.receivedBy ?? '-'}), ${toDateTime(order.receivedAt)}`,
+                      },
+                      {
+                        label: '차이 사유',
+                        value: order.receiveDiscrepancyReason
+                          ? ARRIVAL_REASON_LABEL[order.receiveDiscrepancyReason]
+                          : '없음',
+                      },
+                      { label: '도착 메모', value: order.receiveMemo ?? '-' },
                     ]
                   : []),
               ]}
