@@ -143,6 +143,9 @@ export type SalesOrderLine = {
   receivedQuantity: number | null
 }
 
+/** 취소한 쪽 (지점이 승인 전에 취소, 본사가 출고 전에 취소) */
+export type SalesOrderCancelSide = 'BRANCH' | 'HQ'
+
 /** 발주 요청서 상세 (erp-sales SalesOrderDetailResponse, 화면에서 쓰는 항목) */
 export type SalesOrderDetail = Omit<
   SalesOrderSummary,
@@ -158,7 +161,7 @@ export type SalesOrderDetail = Omit<
   rejectedByName: string | null
   rejectedAt: string | null
   rejectReason: string | null
-  /** 지점 취소 (취소 전에는 넷 다 null) */
+  /** 취소 (지점 취소 또는 본사 취소, 취소 전에는 넷 다 null) */
   cancelledBy: string | null
   cancelledByName: string | null
   cancelledAt: string | null
@@ -178,6 +181,8 @@ export type SalesOrderDetail = Omit<
   shipMemo: string | null
   /** 본사 취소를 시작해 재고 해제 결과를 기다리는 중 (이때는 출고가 막힘) */
   hqCancelStarted: boolean
+  /** 취소한 쪽 (지점 BRANCH, 본사 HQ, 취소 전이면 null) */
+  cancelledBySide: SalesOrderCancelSide | null
   /** 지점 도착 확인 (도착 전에는 null) */
   receivedBy: string | null
   receivedByName: string | null
