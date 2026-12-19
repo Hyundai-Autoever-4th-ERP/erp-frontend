@@ -12,6 +12,7 @@ import type {
   SalesOrderKpi,
   SalesOrderListParams,
   SalesOrderPage,
+  UpdateSalesOrderInput,
 } from '../model/types'
 
 /** 발주 요청서 쿼리 키 - 승인, 출고 등 처리 뒤 목록과 KPI를 함께 다시 불러올 때 all로 찾음 */
@@ -255,4 +256,74 @@ export function receiveSalesOrder({
 
 export function useReceiveSalesOrder() {
   return useSalesOrderAction(receiveSalesOrder)
+}
+
+/**
+ * 임시저장한 요청서 수정 (PATCH /{soNumber}, 지점 사용자, 자기 지점의 작성 중만, version 필요)
+ * - 보낸 항목만 바뀜, 원래 있던 품목은 처음 저장한 부품명, 단위, 단가를 유지
+ * - 409 CONCURRENT_MODIFICATION: 다른 직원이 먼저 고침 / SALES_ORDER_INVALID_STATUS: 이미 제출, 취소됨
+ */
+export function updateSalesOrderDraft({
+  soNumber,
+  version,
+  input,
+}: {
+  soNumber: string
+  version: number
+  input: UpdateSalesOrderInput
+}) {
+  return api.patch<SalesOrderDetail>(
+    `/v1/sales-orders/${encodeURIComponent(soNumber)}`,
+    { version, ...input },
+  )
+}
+
+export function useUpdateSalesOrderDraft() {
+  return useSalesOrderAction(updateSalesOrderDraft)
+}
+
+/**
+ * 제출 (POST .../submit, 지점 사용자, 작성 중만, version 필요)
+ * - 승인 대기가 되고 요청일은 제출 시각
+ * - 400: 도착 희망일이 지났거나 60일보다 뒤 (고친 뒤 다시 제출)
+ */
+export function submitSalesOrder({
+  soNumber,
+  version,
+}: {
+  soNumber: string
+  version: number
+}) {
+  return api.post<SalesOrderDetail>(
+    `/v1/sales-orders/${encodeURIComponent(soNumber)}/submit`,
+    { version },
+  )
+}
+
+export function useSubmitSalesOrder() {
+  return useSalesOrderAction(submitSalesOrder)
+}
+
+/**
+ * 지점 취소 (POST .../cancel, 지점 사용자, 작성 중과 승인 대기만, version 필요)
+ * - 사유 필수 (공백 불가, 200자), 취소한 쪽은 지점 (cancelledBySide BRANCH)
+ * - 409 SALES_ORDER_APPROVING: 본사가 승인 처리 중이라 취소할 수 없음
+ * - 409 SALES_ORDER_INVALID_STATUS, CONCURRENT_MODIFICATION: 이미 처리됐거나 다른 직원이 먼저 바꿈
+ */
+export function cancelSalesOrder({
+  soNumber,
+  ...body
+}: {
+  soNumber: string
+  version: number
+  reason: string
+}) {
+  return api.post<SalesOrderDetail>(
+    `/v1/sales-orders/${encodeURIComponent(soNumber)}/cancel`,
+    body,
+  )
+}
+
+export function useCancelSalesOrder() {
+  return useSalesOrderAction(cancelSalesOrder)
 }

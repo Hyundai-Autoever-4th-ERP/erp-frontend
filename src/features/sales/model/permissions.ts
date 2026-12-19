@@ -23,3 +23,8 @@ export function canShipSalesOrders(role: Role | undefined) {
 export function canReceiveSalesOrders(role: Role | undefined) {
   return role !== undefined && isBranchRole(role)
 }
+
+// 발주 요청을 작성, 이어서 작성, 제출, 취소할 수 있는 역할 (지점 사용자, 자기 지점 요청서인지는 서버가 확인)
+export function canWriteSalesOrders(role: Role | undefined) {
+  return role !== undefined && isBranchRole(role)
+}
