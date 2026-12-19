@@ -143,6 +143,9 @@ export type SalesOrderLine = {
   receivedQuantity: number | null
 }
 
+/** 도착 차이 사유 (출고 수량과 다르게 도착한 품목이 있을 때) */
+export type ArrivalDiscrepancyReason = 'MISSING' | 'DAMAGED' | 'OTHER'
+
 /** 취소한 쪽 (지점이 승인 전에 취소, 본사가 출고 전에 취소) */
 export type SalesOrderCancelSide = 'BRANCH' | 'HQ'
 
@@ -187,6 +190,12 @@ export type SalesOrderDetail = Omit<
   receivedBy: string | null
   receivedByName: string | null
   receivedAt: string | null
+  /** 도착 확인을 시작했는지 (배송 중인데 true면 지점 재고 반영 결과를 받지 못한 것, 같은 내용으로 다시 확인) */
+  receivingStarted: boolean
+  /** 도착 차이 사유 (차이가 없거나 도착 확인 전이면 null) */
+  receiveDiscrepancyReason: ArrivalDiscrepancyReason | null
+  /** 도착 메모 (없거나 도착 확인 전이면 null) */
+  receiveMemo: string | null
   /** 수정, 제출, 취소할 때 그대로 보내는 버전 */
   version: number
   lines: SalesOrderLine[]
