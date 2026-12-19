@@ -1,4 +1,4 @@
-import type { Role } from '@/shared/session/roles'
+import { isBranchRole, type Role } from '@/shared/session/roles'
 
 // 발주 요청을 승인, 거절할 수 있는 역할 (워크북 SO-02 권한 표, 백엔드 승인, 반려 API와 같음)
 const SO_REVIEW_ROLES: readonly Role[] = ['ADMIN', 'HQ_MANAGER']
@@ -17,4 +17,9 @@ export function canHqCancelSalesOrders(role: Role | undefined) {
 
 export function canShipSalesOrders(role: Role | undefined) {
   return role !== undefined && SO_SHIP_ROLES.includes(role)
+}
+
+// 도착 확인은 지점 사용자만 (자기 지점 요청서인지는 서버가 확인, 백엔드 도착 확인 API와 같음)
+export function canReceiveSalesOrders(role: Role | undefined) {
+  return role !== undefined && isBranchRole(role)
 }

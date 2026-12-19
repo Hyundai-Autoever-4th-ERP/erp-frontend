@@ -1,5 +1,9 @@
 import type { BadgeTone } from '@/shared/ui/badge/Badge'
-import type { SalesOrderPriority, SalesOrderStatus } from './types'
+import type {
+  ArrivalDiscrepancyReason,
+  SalesOrderPriority,
+  SalesOrderStatus,
+} from './types'
 
 /** 발주 요청서 상태 이름과 배지 색 */
 export const SO_STATUS: Record<
@@ -20,4 +24,11 @@ export const SO_STATUS: Record<
 export const SO_PRIORITY_LABEL: Record<SalesOrderPriority, string> = {
   URGENT: '긴급',
   NORMAL: '일반',
+}
+
+/** 도착 차이 사유 이름 */
+export const ARRIVAL_REASON_LABEL: Record<ArrivalDiscrepancyReason, string> = {
+  MISSING: '배송 누락',
+  DAMAGED: '파손',
+  OTHER: '기타',
 }

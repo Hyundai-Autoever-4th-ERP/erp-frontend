@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-query'
 import { api } from '@/shared/api/client'
 import type {
+  ArrivalDiscrepancyReason,
   CreateSalesOrderInput,
   SalesOrderDetail,
   SalesOrderKpi,
@@ -220,4 +221,38 @@ export function shipSalesOrder({ soNumber, ...body }: ShipSalesOrderInput) {
 
 export function useShipSalesOrder() {
   return useSalesOrderAction(shipSalesOrder)
+}
+
+/** 도착 확인 요청 본문 */
+export type ReceiveSalesOrderInput = {
+  soNumber: string
+  version: number
+  /** 요청서의 모든 품목을 한 줄씩 (도착 수량은 0 이상, 출고 수량 이하) */
+  items: { sku: string; receivedQuantity: number }[]
+  /** 출고 수량과 다른 품목이 있을 때만 (모두 같으면 보내지 않음) */
+  discrepancyReason?: ArrivalDiscrepancyReason
+  /** 메모 (500자, 사유가 기타면 필수) */
+  memo?: string
+}
+
+/**
+ * 도착 확인 (POST .../receive, 지점 사용자, 자기 지점의 배송 중만, version 필요)
+ * - 지점 창고 재고가 도착 수량만큼 늘고 도착이 됨
+ * - 503: 배송 중으로 남음, 같은 내용으로 다시 확인하면 재고는 한 번만 늘어남
+ * - 409 SALES_ORDER_ARRIVAL_MISMATCH: 다시 확인했는데 처음 내용과 다름
+ * - 409 SALES_ORDER_ARRIVAL_REJECTED: 재고 서비스가 거절 (출고 기록과 맞지 않음), 다시 입력할 수 있음
+ * - 409 SALES_ORDER_INVALID_STATUS, CONCURRENT_MODIFICATION: 상태가 바뀌었거나 다른 직원이 먼저 확인함
+ */
+export function receiveSalesOrder({
+  soNumber,
+  ...body
+}: ReceiveSalesOrderInput) {
+  return api.post<SalesOrderDetail>(
+    `/v1/sales-orders/${encodeURIComponent(soNumber)}/receive`,
+    body,
+  )
+}
+
+export function useReceiveSalesOrder() {
+  return useSalesOrderAction(receiveSalesOrder)
 }
