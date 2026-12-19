@@ -1,4 +1,4 @@
-// SO-02 발주 요청 상세 (조회 전원, 지점은 자기 지점만 / 승인, 거절 HQ_MANAGER)
+// SO-02 발주 요청 상세 (조회 전원, 지점은 자기 지점만 / 승인, 거절, 본사 취소 ADMIN, HQ_MANAGER)
 
 import { useState } from 'react'
 import { useQueries } from '@tanstack/react-query'
