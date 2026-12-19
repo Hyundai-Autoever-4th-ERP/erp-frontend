@@ -30,6 +30,7 @@ export const ACCESS: Record<string, readonly Role[]> = {
   '/sales-orders': ALL,
   '/sales-orders/new': BRANCH,
   '/sales-orders/:id': ALL,
+  '/sales-orders/:id/edit': BRANCH,
   '/sales-orders/:id/ship': HQ,
   '/sales-orders/:id/receive': BRANCH,
 }

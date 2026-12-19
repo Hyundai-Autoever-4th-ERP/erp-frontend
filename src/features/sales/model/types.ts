@@ -127,6 +127,9 @@ export type CreateSalesOrderInput = {
   lines: SalesOrderLineInput[]
 }
 
+/** 임시저장한 요청서 수정 (PATCH, 보낸 항목만 바뀜, note는 ''이면 지움, lines는 보내면 전체 교체) */
+export type UpdateSalesOrderInput = Partial<CreateSalesOrderInput>
+
 /** 발주 요청서 품목 한 줄 (erp-sales SalesOrderLineResponse) */
 export type SalesOrderLine = {
   lineNo: number

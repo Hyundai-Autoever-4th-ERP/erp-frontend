@@ -248,6 +248,13 @@ export function SalesOrderList({ scope }: { scope: SalesOrderListScope }) {
         onSelect: () => openDetail(order),
       },
     ]
+    if (branch && order.status === 'DRAFT') {
+      items.push({
+        key: 'edit',
+        label: '이어서 작성',
+        onSelect: () => navigate(`${path}/edit`),
+      })
+    }
     if (branch && order.status === 'SHIPPED') {
       items.push({
         key: 'receive',

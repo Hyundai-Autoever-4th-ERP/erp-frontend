@@ -19,6 +19,7 @@ import { PurchaseOrderListPage } from '@/pages/purchase-order/PurchaseOrderListP
 import { SalesOrderListRoute } from './routes/SalesOrderListRoute'
 import { SalesOrderCreatePage } from '@/pages/sales-order/SalesOrderCreatePage'
 import { SalesOrderDetailPage } from '@/pages/sales-order/SalesOrderDetailPage'
+import { SalesOrderEditPage } from '@/pages/sales-order/SalesOrderEditPage'
 import { SalesOrderReceivePage } from '@/pages/sales-order/SalesOrderReceivePage'
 import { SalesOrderShipPage } from '@/pages/sales-order/SalesOrderShipPage'
 import { SupplierListPage } from '@/pages/supplier/SupplierListPage'
@@ -80,6 +81,10 @@ const router = createBrowserRouter([
               { path: '/sales-orders', element: <SalesOrderListRoute /> },
               { path: '/sales-orders/new', element: <SalesOrderCreatePage /> },
               { path: '/sales-orders/:id', element: <SalesOrderDetailPage /> },
+              {
+                path: '/sales-orders/:id/edit',
+                element: <SalesOrderEditPage />,
+              },
               {
                 path: '/sales-orders/:id/ship',
                 element: <SalesOrderShipPage />,
