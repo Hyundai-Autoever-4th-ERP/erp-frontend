@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { api } from '@/shared/api/client'
 import type {
+  DashboardStockKpi,
   ItemStock,
   StockListParams,
   StockPage,
@@ -13,6 +14,7 @@ export const stockKeys = {
   list: (params: StockListParams) => ['stocks', 'list', params] as const,
   summary: () => ['stocks', 'summary'] as const,
   item: (sku: string) => ['stocks', 'item', sku] as const,
+  dashboard: () => ['stocks', 'dashboard'] as const,
 }
 
 /**
@@ -60,5 +62,18 @@ export function useItemStock(sku: string | undefined) {
     queryKey: stockKeys.item(sku ?? ''),
     queryFn: () => getItemStock(sku ?? ''),
     enabled: sku !== undefined,
+  })
+}
+
+/** 대시보드 재고 KPI (GET /api/inventory/dashboard/kpi, ADMIN, HQ_MANAGER, HQ_STAFF) */
+export function getDashboardStockKpi() {
+  return api.get<DashboardStockKpi>('/inventory/dashboard/kpi')
+}
+
+/** 대시보드 재고 KPI 쿼리 (재고 키 아래라 재고 조정 뒤 함께 다시 불러옴) */
+export function useDashboardStockKpi() {
+  return useQuery({
+    queryKey: stockKeys.dashboard(),
+    queryFn: getDashboardStockKpi,
   })
 }

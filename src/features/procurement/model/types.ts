@@ -115,6 +115,8 @@ export type PurchaseOrderListParams = {
   from?: string
   to?: string
   keyword?: string
+  /** true면 확정이면서 도착 예정일이 지난 발주만 */
+  delayed?: boolean
   page: number
   size: number
 }
