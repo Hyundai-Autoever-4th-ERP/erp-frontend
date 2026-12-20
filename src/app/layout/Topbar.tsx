@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router'
 import { useSignOut } from '@/features/auth/api/logout'
+import { NotificationBell } from '@/features/notification/ui/NotificationBell'
 import { ROLE_LABEL } from '@/shared/session/roles'
 import {
   useSessionStore,
@@ -8,7 +9,7 @@ import {
 import { DropdownMenu } from '@/shared/ui/dropdown-menu/DropdownMenu'
 import { Icon } from '@/shared/ui/icon/Icon'
 
-// 상단바: 오른쪽 프로필 버튼을 누르면 마이페이지, 로그아웃 메뉴가 열린다 (비밀번호 변경은 마이 페이지에서)
+// 상단바: 알림 종 (안 읽은 개수, 최근 알림), 오른쪽 프로필 버튼을 누르면 마이페이지, 로그아웃 메뉴가 열린다 (비밀번호 변경은 마이 페이지에서)
 export function Topbar() {
   const user = useSessionStore((state) => state.user)
   const signOut = useSignOut()
@@ -17,7 +18,8 @@ export function Topbar() {
   if (!user) return null
 
   return (
-    <header className="flex h-topbar shrink-0 items-center justify-end border-b border-line px-7">
+    <header className="flex h-topbar shrink-0 items-center justify-end gap-3 border-b border-line px-7">
+      <NotificationBell />
       <DropdownMenu
         align="end"
         width={260}
