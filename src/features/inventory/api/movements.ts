@@ -1,6 +1,10 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query'
 import { api } from '@/shared/api/client'
-import type { MovementListParams, MovementPage } from '../model/types'
+import type {
+  MovementListParams,
+  MovementPage,
+  MovementType,
+} from '../model/types'
 
 /** 재고 이력 쿼리 키 (재고 키 아래에 둬서 재고 조정 뒤 함께 다시 불러옴) */
 export const movementKeys = {
@@ -28,5 +32,47 @@ export function useMovements(
     queryFn: () => getMovements(params),
     placeholderData: keepPreviousData,
     enabled,
+  })
+}
+
+/**
+ * 날짜별, 유형별 이력 건수 (대시보드 차트)
+ * - 집계 API가 없어서 날짜 하루, 유형 하나씩 목록을 1건만 불러 전체 건수 (totalElement)를 씀
+ * - counts[날짜][유형] = 건수 (불러오는 중이면 undefined)
+ */
+export function useMovementCounts(dates: string[], types: MovementType[]) {
+  const pairs = dates.flatMap((date) => types.map((type) => ({ date, type })))
+  return useQueries({
+    queries: pairs.map(({ date, type }) => {
+      const params: MovementListParams = {
+        movementTypes: type,
+        from: date,
+        to: date,
+        page: 0,
+        size: 1,
+      }
+      return {
+        queryKey: movementKeys.list(params),
+        queryFn: () => getMovements(params),
+      }
+    }),
+    combine: (results) => {
+      const counts: Record<string, Partial<Record<MovementType, number>>> = {}
+      results.forEach((result, index) => {
+        const { date, type } = pairs[index]
+        counts[date] = { ...counts[date], [type]: result.data?.totalElements }
+      })
+      return {
+        counts,
+        isPending: results.some((result) => result.isPending),
+        isError: results.some((result) => result.isError),
+        refetch: () =>
+          Promise.all(
+            results
+              .filter((result) => result.isError)
+              .map((result) => result.refetch()),
+          ),
+      }
+    },
   })
 }

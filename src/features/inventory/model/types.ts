@@ -104,6 +104,21 @@ export type StockSummary = {
   recentAdjustmentCount: number
 }
 
+/**
+ * 대시보드 재고 KPI (GET /api/inventory/dashboard/kpi, 본사 전용, 전사)
+ * - 재고 조회 KPI와 달리 부족, 무재고는 품번(SKU) 수 (여러 창고에서 부족해도 1)
+ */
+export type DashboardStockKpi = {
+  /** 활성 부품 수, 부품 서비스 장애면 null (이 카드만 -) */
+  totalSkuCount: number | null
+  /** 안전재고 미만 (WARN) 품번 수 */
+  lowStockCount: number
+  /** 현재고 0 (GONE) 품번 수 */
+  outOfStockCount: number
+  /** 오늘 포함 최근 7일 조정 건수 (초기 재고 등록 제외) */
+  recentAdjustmentCount: number
+}
+
 /** 재고 이동 구분: 입고, 출고, 조정, 창고 간 이동 */
 export type MovementType = 'INBOUND' | 'OUTBOUND' | 'ADJUST' | 'TRANSFER'
 
