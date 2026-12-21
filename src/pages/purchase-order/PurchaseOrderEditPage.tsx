@@ -19,8 +19,11 @@ import {
 } from '@/features/procurement/model/purchaseOrder'
 import { PurchaseOrderConfirmModal } from '@/features/procurement/ui/PurchaseOrderConfirmModal'
 import { ApiError } from '@/shared/api/client'
+import { focusFirstInvalid } from '@/shared/lib/focusFirstInvalid'
+import { useLeaveGuard } from '@/shared/lib/useLeaveGuard'
 import { Breadcrumb } from '@/shared/ui/breadcrumb/Breadcrumb'
 import { Button } from '@/shared/ui/button/Button'
+import { Modal } from '@/shared/ui/modal/Modal'
 import { Notice } from '@/shared/ui/notice/Notice'
 import { PageHeader } from '@/shared/ui/page-header/PageHeader'
 import { StateView } from '@/shared/ui/state-view/StateView'
@@ -184,6 +187,8 @@ function EditForm({
   // 화면을 연 시점의 version (상세를 다시 불러와도 바꾸지 않아야 그 사이 다른 사람의 수정을 서버가 알아챔)
   const [version] = useState(order.version)
   const [error, setError] = useState<ApiError>()
+  // 저장이나 확정을 한 번 눌렀으면 빈 필수 칸에 오류 문구
+  const [submitted, setSubmitted] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const updatePurchaseOrder = useUpdatePurchaseOrder()
   const { vendorOptions, warehouseOptions } = usePurchaseOrderOptions(
@@ -192,6 +197,8 @@ function EditForm({
   const { totalAmount, lineSummary, filled } = summarize(values)
   const changes = toChanges(initial, values)
   const dirty = Object.keys(changes).length > 0
+  // 고친 내용이 있으면 떠날 때 확인 (저장에 성공해서 이동할 때는 막지 않음)
+  const { blocker, allowLeave } = useLeaveGuard(dirty)
   const vendorLabel = `${order.vendorName} (${order.vendorCode})`
 
   // 확정 모달에 보여 줄 내용 (작성 요청과 모양이 같음)
@@ -210,13 +217,23 @@ function EditForm({
   }
 
   // 저장: 바뀐 항목만 보내고 상세로
+  // 저장과 확정 모두 같은 검사: 빈 칸이 있으면 오류 문구와 첫 오류 칸으로
+  const check = () => {
+    setSubmitted(true)
+    setError(undefined)
+    if (!filled) focusFirstInvalid()
+    return filled
+  }
+
+  // 저장: 바뀐 항목만 보내고 상세로 (고친 게 없으면 버튼이 꺼져 있음)
   const save = () => {
-    if (!filled || !dirty || updatePurchaseOrder.isPending) return
+    if (!dirty || !check() || updatePurchaseOrder.isPending) return
     updatePurchaseOrder.mutate(
       { poNumber: order.poNumber, version, input: changes },
       {
         onSuccess: () => {
           toast.success(`${order.poNumber} 구매주문을 저장했습니다.`)
+          allowLeave()
           navigate(detailPath)
         },
         onError: (err) => {
@@ -224,6 +241,7 @@ function EditForm({
           // (품목은 통째로 바뀌어서 다시 보내면 다른 사람이 추가한 품목이 지워짐)
           if (isConflict(err)) {
             toast.danger(CONFLICT_MESSAGE)
+            allowLeave()
             navigate(detailPath)
             return
           }
@@ -255,9 +273,16 @@ function EditForm({
         vendorOptions={vendorOptions}
         warehouseOptions={warehouseOptions}
         lockedVendorLabel={vendorLabel}
+        submitted={submitted}
       />
 
-      <div className="flex justify-end gap-2">
+      {/* 품목이 많아도 버튼이 보이게 화면 아래에 고정 */}
+      <div className="sticky bottom-0 z-10 -mx-7 flex items-center justify-end gap-2 border-t border-line bg-page/95 px-7 py-3 backdrop-blur-sm">
+        {submitted && !filled && (
+          <span className="mr-auto text-caption text-red-fg">
+            빨간 문구가 있는 칸을 확인하세요.
+          </span>
+        )}
         <Button
           onClick={() => navigate(detailPath)}
           disabled={updatePurchaseOrder.isPending}
@@ -266,7 +291,7 @@ function EditForm({
         </Button>
         <Button
           onClick={save}
-          disabled={!filled || !dirty}
+          disabled={!dirty}
           busy={updatePurchaseOrder.isPending}
         >
           저장
@@ -274,10 +299,9 @@ function EditForm({
         <Button
           variant="primary"
           onClick={() => {
-            setError(undefined)
-            setConfirming(true)
+            if (check()) setConfirming(true)
           }}
-          disabled={!filled || updatePurchaseOrder.isPending}
+          disabled={updatePurchaseOrder.isPending}
         >
           저장하고 확정
         </Button>
@@ -296,6 +320,26 @@ function EditForm({
           lineSummary={lineSummary}
           totalAmount={totalAmount}
           onClose={() => setConfirming(false)}
+          onLeave={allowLeave}
+        />
+      )}
+
+      {/* 고친 내용이 있는 채로 다른 화면으로 가려 할 때 */}
+      {blocker.state === 'blocked' && (
+        <Modal
+          open
+          onClose={() => blocker.reset()}
+          title="고친 내용이 사라집니다"
+          description="저장하지 않고 나가면 고친 내용이 사라집니다."
+          width={440}
+          footer={
+            <>
+              <Button onClick={() => blocker.reset()}>계속 수정</Button>
+              <Button variant="danger" onClick={() => blocker.proceed()}>
+                나가기
+              </Button>
+            </>
+          }
         />
       )}
     </>

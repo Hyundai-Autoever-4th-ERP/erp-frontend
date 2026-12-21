@@ -37,7 +37,7 @@ export const quantityOf = (line: DraftLine) => Number(line.quantity) || 0
 export const toLineInputs = (lines: DraftLine[]) =>
   lines.map((line) => ({ sku: line.sku, quantity: quantityOf(line) }))
 
-/** 합계와 모달에 보여 줄 요약, 필수 값이 다 찼는지 */
+/** 합계와 모달에 보여 줄 요약, 칸별 오류 (제출을 누르면 보여 줌), 필수 값이 다 찼는지 */
 export function summarize(values: PurchaseOrderFormValues) {
   const { lines } = values
   const totalAmount = lines.reduce(
@@ -57,14 +57,22 @@ export function summarize(values: PurchaseOrderFormValues) {
     .filter(Boolean)
     .join(', ')
 
-  const filled =
-    values.vendorCode !== '' &&
-    values.warehouseCode !== '' &&
-    values.expectedArrival !== '' &&
-    lines.length > 0 &&
-    lines.every((line) => quantityOf(line) >= 1)
+  const errors = {
+    vendorCode: values.vendorCode === '' ? '공급사를 고르세요.' : undefined,
+    warehouseCode:
+      values.warehouseCode === '' ? '입고 창고를 고르세요.' : undefined,
+    expectedArrival:
+      values.expectedArrival === '' ? '납기 희망일을 고르세요.' : undefined,
+    lines:
+      lines.length === 0
+        ? '주문할 부품을 1개 이상 추가하세요.'
+        : lines.some((line) => quantityOf(line) < 1)
+          ? '수량은 1 이상 입력하세요.'
+          : undefined,
+  }
+  const filled = Object.values(errors).every((error) => error === undefined)
 
-  return { quantities, totalAmount, lineSummary, filled }
+  return { quantities, totalAmount, lineSummary, errors, filled }
 }
 
 /**
