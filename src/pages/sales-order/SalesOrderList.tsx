@@ -511,7 +511,6 @@ export function SalesOrderList({ scope }: { scope: SalesOrderListScope }) {
         }
       />
       {/* 기간 안의 현황, 카드를 누르면 그 조건으로 표를 거름 */}
-      {/* 기간 안의 현황, 카드를 누르면 그 조건으로 표를 거름 */}
       <div className="grid grid-cols-4 gap-3">
         <KpiCard
           label="전체 요청"
@@ -587,13 +586,14 @@ export function SalesOrderList({ scope }: { scope: SalesOrderListScope }) {
                   onClear: () => params.update({ branch: undefined }),
                 },
               ]),
+        ]}
+        toggles={[
           {
             key: 'delayed',
-            label: '지연',
-            value: delayed ? '지연만' : undefined,
-            options: [{ value: '1', label: '지연만' }],
-            onSelect: () => params.update({ delayed: '1' }),
-            onClear: () => params.update({ delayed: undefined }),
+            label: '지연만 보기',
+            checked: delayed,
+            onChange: (checked) =>
+              params.update({ delayed: checked ? '1' : undefined }),
           },
         ]}
         onResetAll={resetFilters}
