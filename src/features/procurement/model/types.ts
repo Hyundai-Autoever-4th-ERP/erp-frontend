@@ -157,9 +157,15 @@ export type PurchaseOrderDetail = Omit<
   expectedArrival: string
   note: string | null
   confirmedBy: string | null
+  /** 확정한 사람 이름 (확정 시점 이름, 확정 전에는 null) */
+  confirmedByName: string | null
   confirmedAt: string | null
   receivedBy: string | null
+  /** 입고한 사람 이름 (입고 전에는 null) */
+  receivedByName: string | null
   cancelledBy: string | null
+  /** 취소한 사람 이름 (취소 전에는 null) */
+  cancelledByName: string | null
   cancelReason: string | null
   lines: PurchaseOrderLine[]
   /** 저장할 때마다 1씩 늘어남, 수정, 확정, 취소 요청에 같이 보내서 그 사이 다른 사람이 바꿨는지 서버가 확인 */
