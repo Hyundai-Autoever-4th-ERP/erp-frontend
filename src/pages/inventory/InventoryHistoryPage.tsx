@@ -9,6 +9,7 @@ import {
   ADJUSTMENT_REASON_LABEL,
   MOVEMENT_TYPE_LABEL,
   MOVEMENT_TYPE_TONE,
+  performerOf,
 } from '@/features/inventory/model/labels'
 import type {
   Movement,
@@ -199,10 +200,21 @@ const COLUMNS: TableColumn<Movement>[] = [
   {
     key: 'PERFORMED_BY',
     header: '담당자',
-    width: 96,
+    width: 112,
     sortable: true,
-    render: (movement) =>
-      movement.performedBy === 'SYSTEM' ? '시스템' : movement.performedBy,
+    // 이름 위, 사번 아래 (정렬은 사번 순, 이름이 없는 예전 기록은 사번만)
+    render: (movement) => {
+      const { name, id } = performerOf(
+        movement.performedBy,
+        movement.performedByName,
+      )
+      return (
+        <div className="flex min-w-0 flex-col">
+          <span className="truncate text-text">{name}</span>
+          {id && <span className="text-caption text-sub">{id}</span>}
+        </div>
+      )
+    },
   },
 ]
 

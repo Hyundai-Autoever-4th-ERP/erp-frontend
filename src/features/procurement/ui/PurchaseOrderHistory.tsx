@@ -3,7 +3,7 @@ import type { PurchaseOrderDetail } from '../model/types'
 
 type Step = {
   title: string
-  /** 처리한 사람 (사번), 아직이면 비움 */
+  /** 처리한 사람 (이름과 사번), 아직이면 비움 */
   who?: string
   /** 처리 시각이나 예정 안내 */
   when: string
@@ -19,12 +19,16 @@ const DOT_CLASS: Record<Step['state'], string> = {
   cancelled: 'bg-red-fg',
 }
 
+// 이름 (사번), 이름이 없는 예전 기록은 사번만
+const person = (name: string | null, id: string | null) =>
+  id ? (name ? `${name} (${id})` : id) : undefined
+
 /** 상세 응답으로 처리 단계 목록 만들기 (취소되면 취소가 마지막 단계) */
 function toSteps(order: PurchaseOrderDetail): Step[] {
   const steps: Step[] = [
     {
       title: '작성',
-      who: `${order.createdByName} (${order.createdBy})`,
+      who: person(order.createdByName, order.createdBy),
       when: toDateTime(order.createdAt),
       state: 'done',
     },
@@ -33,7 +37,7 @@ function toSteps(order: PurchaseOrderDetail): Step[] {
   if (order.confirmedAt) {
     steps.push({
       title: '확정, 공급사 전달',
-      who: order.confirmedBy ?? undefined,
+      who: person(order.confirmedByName, order.confirmedBy),
       when: toDateTime(order.confirmedAt),
       state: 'done',
     })
@@ -42,7 +46,7 @@ function toSteps(order: PurchaseOrderDetail): Step[] {
   if (order.status === 'CANCELLED') {
     steps.push({
       title: '취소',
-      who: order.cancelledBy ?? undefined,
+      who: person(order.cancelledByName, order.cancelledBy),
       when: order.cancelledAt ? toDateTime(order.cancelledAt) : '-',
       detail: order.cancelReason ?? undefined,
       state: 'cancelled',
@@ -56,7 +60,7 @@ function toSteps(order: PurchaseOrderDetail): Step[] {
   if (order.receivedAt) {
     steps.push({
       title: '입고 완료',
-      who: order.receivedBy ?? undefined,
+      who: person(order.receivedByName, order.receivedBy),
       when: toDateTime(order.receivedAt),
       state: 'done',
     })

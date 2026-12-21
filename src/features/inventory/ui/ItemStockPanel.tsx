@@ -9,6 +9,7 @@ import { useItemStock } from '../api/stocks'
 import {
   MOVEMENT_TYPE_LABEL,
   MOVEMENT_TYPE_TONE,
+  performerLabel,
   STOCK_STATUS,
 } from '../model/labels'
 import type { ItemStock } from '../model/types'
@@ -196,7 +197,11 @@ export function ItemStockPanel({
                       {toDateTime(movement.createdAt)}
                     </span>
                     <span className="truncate text-caption text-ter">
-                      {movement.warehouseCode}, {movement.performedBy}
+                      {movement.warehouseCode},{' '}
+                      {performerLabel(
+                        movement.performedBy,
+                        movement.performedByName,
+                      )}
                     </span>
                   </div>
                   <span
