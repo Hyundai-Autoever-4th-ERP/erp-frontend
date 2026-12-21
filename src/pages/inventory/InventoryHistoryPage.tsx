@@ -312,17 +312,11 @@ export function InventoryHistoryPage() {
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['stocks'] })
 
-  // 비활성 창고도 고를 수 있음 (과거 이력), 본사 창고 먼저
-  const warehouseOptions = [...warehouses]
-    .sort(
-      (a, b) =>
-        Number(a.type !== 'HQ') - Number(b.type !== 'HQ') ||
-        a.code.localeCompare(b.code),
-    )
-    .map((warehouse) => ({
-      value: warehouse.code,
-      label: `${warehouse.name} (${warehouse.code})${warehouse.active ? '' : ', 비활성'}`,
-    }))
+  // 비활성 창고도 고를 수 있음 (과거 이력), 목록은 이미 본사 창고 먼저
+  const warehouseOptions = warehouses.map((warehouse) => ({
+    value: warehouse.code,
+    label: `${warehouse.name} (${warehouse.code})${warehouse.active ? '' : ', 비활성'}`,
+  }))
 
   // 부품 필터 표시 이름 (목록에 같은 부품이 있으면 그 이름)
   const skuName = sku

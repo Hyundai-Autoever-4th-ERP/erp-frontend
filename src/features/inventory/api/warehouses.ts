@@ -20,11 +20,21 @@ export function getWarehouses() {
   return api.get<Warehouse[]>('/inventory/warehouses')
 }
 
-/** 창고 목록 쿼리 - 재고 화면의 창고 필터, 상단 바의 지점 이름에서도 같이 씀 */
+// 본사 창고 먼저, 같은 유형끼리는 코드 순 (서버 순서와 관계없이 모든 화면이 같은 순서)
+function hqFirst(warehouses: Warehouse[]) {
+  return [...warehouses].sort(
+    (a, b) =>
+      Number(a.type !== 'HQ') - Number(b.type !== 'HQ') ||
+      a.code.localeCompare(b.code),
+  )
+}
+
+/** 창고 목록 쿼리 - 재고 화면의 창고 필터, 상단 바의 지점 이름에서도 같이 씀 (본사 창고 먼저) */
 export function useWarehouses() {
   return useQuery({
     queryKey: warehouseKeys.list(),
     queryFn: getWarehouses,
+    select: hqFirst,
   })
 }
 

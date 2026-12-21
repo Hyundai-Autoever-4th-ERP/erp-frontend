@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { ApiError } from '@/shared/api/client'
-import { ROLE_LABEL, ROLES, type Role } from '@/shared/session/roles'
+import type { Role } from '@/shared/session/roles'
 import { Button } from '@/shared/ui/button/Button'
 import { FormField } from '@/shared/ui/form-field/FormField'
 import { Input } from '@/shared/ui/input/Input'
@@ -9,16 +9,11 @@ import { Notice } from '@/shared/ui/notice/Notice'
 import { Select } from '@/shared/ui/select/Select'
 import { toast } from '@/shared/ui/toast/toastStore'
 import { useUpdateUser } from '../api/users'
-import { tenancyMismatch } from '../model/tenancy'
+import { roleOptionsFor, tenancyMismatch } from '../model/tenancy'
 import type { TenancyOption, UpdateUserInput, User } from '../model/types'
 
 const MAX_NAME = 30
 const MAX_POSITION = 20
-
-const ROLE_OPTIONS = ROLES.map((role) => ({
-  value: role,
-  label: ROLE_LABEL[role],
-}))
 
 type FormValues = {
   name: string
@@ -185,8 +180,9 @@ export function UserEditForm({
         help={isMe ? '본인의 역할은 바꿀 수 없습니다.' : undefined}
         message={mismatch ? { tone: 'error', text: mismatch } : undefined}
       >
+        {/* 소속에 맞는 역할만, 지금 역할은 맞지 않아도 남겨 둠 (오류 문구로 바꾸게 안내) */}
         <Select
-          options={ROLE_OPTIONS}
+          options={roleOptionsFor(tenancy?.type, values.role)}
           value={values.role}
           onChange={(value) => change({ role: value })}
           disabled={isMe}

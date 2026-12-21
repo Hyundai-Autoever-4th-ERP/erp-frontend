@@ -5,6 +5,7 @@ import { Button } from '@/shared/ui/button/Button'
 import { StateView } from '@/shared/ui/state-view/StateView'
 import { useId, useState, type FormEvent } from 'react'
 import { ApiError } from '@/shared/api/client'
+import { formatPhone } from '@/shared/lib/format'
 import { toast } from '@/shared/ui/toast/toastStore'
 import { Notice } from '@/shared/ui/notice/Notice'
 import { KeyValue } from '@/shared/ui/key-value/KeyValue'
@@ -177,11 +178,12 @@ function VendorEditForm({
           <Input
             value={phone}
             onChange={(event) => {
-              setPhone(event.target.value)
+              // 숫자만 입력해도 하이픈이 자동으로 들어감
+              setPhone(formatPhone(event.target.value))
               clearError()
             }}
             inputMode="tel"
-            maxLength={30}
+            maxLength={13}
           />
         </FormField>
         <FormField label="주소" className="col-span-2">

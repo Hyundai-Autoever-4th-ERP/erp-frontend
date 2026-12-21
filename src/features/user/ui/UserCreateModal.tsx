@@ -1,7 +1,7 @@
 import { useId, useState, type FormEvent } from 'react'
 import { ApiError } from '@/shared/api/client'
 import { focusFirstInvalid } from '@/shared/lib/focusFirstInvalid'
-import { ROLE_LABEL, ROLES, type Role } from '@/shared/session/roles'
+import type { Role } from '@/shared/session/roles'
 import { Button } from '@/shared/ui/button/Button'
 import { FormField } from '@/shared/ui/form-field/FormField'
 import { Input } from '@/shared/ui/input/Input'
@@ -9,18 +9,13 @@ import { Modal } from '@/shared/ui/modal/Modal'
 import { Notice } from '@/shared/ui/notice/Notice'
 import { Select } from '@/shared/ui/select/Select'
 import { useCreateUser } from '../api/users'
-import { tenancyMismatch } from '../model/tenancy'
+import { roleOptionsFor, tenancyMismatch } from '../model/tenancy'
 import type { TenancyOption, UserCredentialResult } from '../model/types'
 import { TemporaryPassword } from './TemporaryPassword'
 
 // 사번은 영문과 숫자만 (기존 사번 HQ002, BR001 모양)
 const EMPLOYEE_NUMBER_PATTERN = /^[A-Z0-9]+$/
 const MAX_NAME = 30
-
-const ROLE_OPTIONS = ROLES.map((role) => ({
-  value: role,
-  label: ROLE_LABEL[role],
-}))
 
 type FormValues = {
   employeeNumber: string
@@ -227,7 +222,18 @@ export function UserCreateModal({
           <Select
             options={tenancyOptions}
             value={form.tenancy}
-            onChange={(value) => change({ tenancy: value })}
+            // 소속을 바꿔 고른 역할이 맞지 않게 되면 역할을 비움 (다시 고르게)
+            onChange={(value) => {
+              const type = tenancyOptions.find(
+                (option) => option.value === value,
+              )?.type
+              change({
+                tenancy: value,
+                ...(type &&
+                  form.role !== '' &&
+                  tenancyMismatch(form.role, type) && { role: '' }),
+              })
+            }}
             placeholder="선택"
           />
         </FormField>
@@ -240,11 +246,13 @@ export function UserCreateModal({
               : emptyMessage(emptyError.role)
           }
         >
+          {/* 소속에 맞는 역할만 (본사 소속이면 지점 역할 숨김), 소속을 고르기 전에는 막아 둠 */}
           <Select
-            options={ROLE_OPTIONS}
+            options={roleOptionsFor(tenancy?.type)}
             value={form.role}
             onChange={(value) => change({ role: value })}
-            placeholder="선택"
+            placeholder={tenancy ? '선택' : '소속을 먼저 고르세요'}
+            disabled={!tenancy}
           />
         </FormField>
         <FormField label="직급" help="선택 입력">

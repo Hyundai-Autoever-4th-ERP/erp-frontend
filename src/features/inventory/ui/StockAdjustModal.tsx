@@ -76,14 +76,9 @@ export function StockAdjustModal({
 }: StockAdjustModalProps) {
   const formId = useId()
   const { data: warehouses = [] } = useWarehouses()
-  // 활성 창고만, 본사 창고 먼저 (같은 유형은 코드 순)
-  const activeWarehouses = warehouses
-    .filter((warehouse) => warehouse.active)
-    .sort(
-      (a, b) =>
-        Number(a.type !== 'HQ') - Number(b.type !== 'HQ') ||
-        a.code.localeCompare(b.code),
-    )
+  // 활성 창고만 (목록은 이미 본사 창고 먼저)
+  const activeWarehouses = warehouses.filter((warehouse) => warehouse.active)
+
   // 채워 둔 창고가 비활성이면 비워 둠 (선택지에 없음), 처음 열 때 한 번만 정함
   const [initialWarehouse] = useState(() =>
     initial?.warehouseCode &&
