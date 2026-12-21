@@ -145,6 +145,8 @@ export type RecentMovement = {
   referenceNo: string | null
   /** 처리한 직원 사번, 시스템 처리는 SYSTEM */
   performedBy: string
+  /** 처리한 직원 이름 (처리 시점 이름, 시스템 처리는 "시스템", 예전 기록은 null) */
+  performedByName: string | null
 }
 
 /** 부품 상세 (GET /api/inventory/items/stocks?sku=, 조회 범위 안 창고만) */
@@ -231,6 +233,8 @@ export type Movement = {
   referenceNo: string | null
   /** 처리한 직원 사번, 초기 재고는 SYSTEM */
   performedBy: string
+  /** 처리한 직원 이름 (처리 시점 이름, 초기 재고는 "시스템", 예전 기록은 null) */
+  performedByName: string | null
   /** 조정 사유 (재고 조정만) */
   reason: AdjustmentReason | null
   /** 조정 메모 (재고 조정만, 없을 수 있음) */
