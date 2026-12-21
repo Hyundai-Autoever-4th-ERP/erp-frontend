@@ -246,12 +246,13 @@ export function UserCreateModal({
               : emptyMessage(emptyError.role)
           }
         >
-          {/* 소속에 맞는 역할만 (본사 소속이면 지점 역할 숨김) */}
+          {/* 소속에 맞는 역할만 (본사 소속이면 지점 역할 숨김), 소속을 고르기 전에는 막아 둠 */}
           <Select
             options={roleOptionsFor(tenancy?.type)}
             value={form.role}
             onChange={(value) => change({ role: value })}
-            placeholder="선택"
+            placeholder={tenancy ? '선택' : '소속을 먼저 고르세요'}
+            disabled={!tenancy}
           />
         </FormField>
         <FormField label="직급" help="선택 입력">
