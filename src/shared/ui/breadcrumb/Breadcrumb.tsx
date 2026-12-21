@@ -26,7 +26,7 @@ export function Breadcrumb({ items }: BreadcrumbProps) {
         <Link
           to={parent}
           aria-label="이전 화면으로"
-          className="-ml-1 flex size-6 items-center justify-center rounded-badge text-sub hover:bg-fog hover:text-ink"
+          className="flex items-center text-sub hover:text-ink"
         >
           <Icon name="chevLeft" size={15} strokeWidth={2} />
         </Link>
