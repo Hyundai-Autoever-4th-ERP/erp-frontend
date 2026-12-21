@@ -83,11 +83,12 @@ export function NotificationBell() {
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={showBadge ? `알림, 안 읽은 알림 ${unread}건` : '알림'}
-        className={`flex items-center gap-1 rounded-ctl border border-line px-2.5 py-2 hover:bg-fog ${open ? 'bg-fog' : 'bg-card'}`}
+        // 프로필 버튼처럼 테두리 없이, 높이를 맞추고 마우스를 올리면 회색 바탕
+        className={`relative flex size-9.5 items-center justify-center rounded-ctl text-sub hover:bg-fog hover:text-ink ${open ? 'bg-fog text-ink' : ''}`}
       >
-        <Icon name="bell" size={18} className="text-sub" />
+        <Icon name="bell" size={19} />
         {showBadge && (
-          <span className="rounded-pill bg-red-fg px-1.5 text-caption font-medium text-white tabular-nums">
+          <span className="absolute top-0.5 right-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-pill bg-red-fg px-1 text-[11px] leading-none font-medium text-white tabular-nums ring-2 ring-card">
             {unread > BADGE_MAX ? `${BADGE_MAX}+` : unread}
           </span>
         )}

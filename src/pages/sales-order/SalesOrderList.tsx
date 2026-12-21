@@ -330,6 +330,8 @@ export function SalesOrderList({ scope }: { scope: SalesOrderListScope }) {
             key: 'requestedBy',
             header: '요청자',
             width: 108,
+            // 1280px보다 좁으면 숨김 (상태와 메뉴가 밀려나지 않게)
+            hideBelow: 'xl' as const,
             render: (order: SalesOrderSummary) => (
               <TwoLine main={order.requestedByName} sub={order.requestedBy} />
             ),
@@ -367,6 +369,8 @@ export function SalesOrderList({ scope }: { scope: SalesOrderListScope }) {
       key: 'lineCount',
       header: '품목 수',
       width: 72,
+      // 1280px보다 좁으면 숨김 (상태와 메뉴가 밀려나지 않게)
+      hideBelow: 'xl',
       align: 'right',
       render: (order) => formatNumber(order.lineCount),
     },
@@ -374,6 +378,8 @@ export function SalesOrderList({ scope }: { scope: SalesOrderListScope }) {
       key: 'totalQuantity',
       header: '총 수량',
       width: 80,
+      // 1280px보다 좁으면 숨김 (상태와 메뉴가 밀려나지 않게)
+      hideBelow: 'xl',
       align: 'right',
       sortable: true,
       // 단위가 섞이면 합칠 수 없어서 -

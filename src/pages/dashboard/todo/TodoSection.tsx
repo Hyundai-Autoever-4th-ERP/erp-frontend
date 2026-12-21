@@ -69,15 +69,16 @@ export function TodoSection({ className = '' }: { className?: string }) {
           처리할 항목이 없습니다.
         </p>
       ) : (
-        <ul className="flex flex-col divide-y divide-line border-y border-line">
+        // 카드 폭이 좁으면 (32rem 미만) 줄마다 두 줄: 번호와 시각 / 지점, 긴급, 품목
+        <ul className="@container flex flex-col divide-y divide-line border-y border-line">
           {active.rows.map((row) => (
             <li key={row.key}>
               <button
                 type="button"
                 onClick={() => navigate(row.to)}
-                className="grid w-full grid-cols-[148px_minmax(0,1fr)_minmax(0,1.4fr)_auto_16px] items-center gap-3 px-2 py-2.5 text-left hover:bg-hover"
+                className="grid w-full grid-cols-[minmax(0,1fr)_auto_14px] items-center gap-x-3 gap-y-1 px-2 py-2.5 text-left hover:bg-hover @lg:grid-cols-[148px_minmax(0,1fr)_auto_14px]"
               >
-                <span className="flex items-center gap-1.5 text-body font-medium text-ink">
+                <span className="order-1 flex min-w-0 items-center gap-1.5 text-body font-medium text-ink">
                   {active.key === 'delayed' && (
                     <Badge tone={row.kind === '구매' ? 'gray' : 'blue'}>
                       {row.kind}
@@ -85,19 +86,25 @@ export function TodoSection({ className = '' }: { className?: string }) {
                   )}
                   <span className="truncate">{row.number}</span>
                 </span>
-                <span className="truncate text-body text-text">
-                  {row.place}
-                </span>
-                <span className="flex min-w-0 items-center gap-1.5 text-caption text-sub">
+                <span className="order-4 col-span-2 flex min-w-0 items-center gap-1.5 @lg:order-2 @lg:col-span-1">
+                  <span className="max-w-[45%] shrink-0 truncate text-body text-text">
+                    {row.place}
+                  </span>
                   {row.urgent && <Badge tone="red">긴급</Badge>}
-                  <span className="truncate">{row.summary}</span>
+                  <span className="truncate text-caption text-sub">
+                    {row.summary}
+                  </span>
                 </span>
                 <span
-                  className={`text-caption whitespace-nowrap ${row.late ? 'font-medium text-red-fg' : 'text-sub'}`}
+                  className={`order-2 text-caption whitespace-nowrap @lg:order-3 ${row.late ? 'font-medium text-red-fg' : 'text-sub'}`}
                 >
                   {row.when}
                 </span>
-                <Icon name="chevRight" size={14} className="text-ter" />
+                <Icon
+                  name="chevRight"
+                  size={14}
+                  className="order-3 row-span-2 text-ter @lg:order-4 @lg:row-span-1"
+                />
               </button>
             </li>
           ))}

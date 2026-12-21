@@ -424,10 +424,13 @@ export function InventoryPage() {
           )}
         </div>
 
-        {/* 화면 높이를 넘으면 패널 안에서 스크롤, 부품이 바뀌면 새로 그려서 스크롤도 맨 위로 */}
+        {/*
+          상세 패널: 1440px 이상이면 표 옆에 붙고 (고르기 전에는 안내 자리), 그보다 좁으면 고른 뒤에만 오른쪽에 떠서 표 폭을 줄이지 않음
+          화면 높이를 넘으면 패널 안에서 스크롤, 부품이 바뀌면 새로 그려서 스크롤도 맨 위로
+        */}
         <div
           key={selected?.sku ?? 'none'}
-          className="sticky top-4 max-h-[calc(100dvh-7rem)] w-95 shrink-0 overflow-y-auto rounded-card"
+          className={`w-95 shrink-0 overflow-y-auto rounded-card min-[90rem]:sticky min-[90rem]:top-4 min-[90rem]:block min-[90rem]:max-h-[calc(100dvh-7rem)] min-[90rem]:shadow-none ${selected ? 'fixed top-20 right-4 bottom-4 z-30 shadow-xl min-[90rem]:bottom-auto' : 'hidden'}`}
         >
           <ItemStockPanel
             sku={selected?.sku}
