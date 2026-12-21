@@ -46,6 +46,7 @@ import {
   type TableColumn,
   type TableSort,
 } from '@/shared/ui/table/Table'
+import { UrgentBadge } from '@/features/sales/ui/UrgentBadge'
 
 export type SalesOrderListScope = 'branch' | 'hq'
 
@@ -309,7 +310,7 @@ export function SalesOrderList({ scope }: { scope: SalesOrderListScope }) {
           <span className="font-medium whitespace-nowrap text-blueD">
             {order.soNumber}
           </span>
-          {order.urgent && <Badge tone="red">긴급</Badge>}
+          {order.urgent && <UrgentBadge />}
         </span>
       ),
     },

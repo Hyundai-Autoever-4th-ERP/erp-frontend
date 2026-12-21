@@ -30,6 +30,7 @@ import { StateView } from '@/shared/ui/state-view/StateView'
 import { Table, type TableColumn } from '@/shared/ui/table/Table'
 import { Textarea } from '@/shared/ui/textarea/Textarea'
 import { toast } from '@/shared/ui/toast/toastStore'
+import { UrgentBadge } from '@/features/sales/ui/UrgentBadge'
 
 // 다른 직원이 먼저 바꿨거나 출고한 경우 (최신 상세를 다시 보게 함)
 const CONFLICT_CODES = ['CONCURRENT_MODIFICATION', 'SALES_ORDER_INVALID_STATUS']
@@ -313,7 +314,7 @@ export function SalesOrderShipPage() {
       width: 80,
       render: (line) =>
         line.priority === 'URGENT' ? (
-          <Badge tone="red">{SO_PRIORITY_LABEL.URGENT}</Badge>
+          <UrgentBadge />
         ) : (
           <span className="text-sub">{SO_PRIORITY_LABEL.NORMAL}</span>
         ),
@@ -330,7 +331,7 @@ export function SalesOrderShipPage() {
             <Badge tone={SO_STATUS[order.status].tone}>
               {SO_STATUS[order.status].label}
             </Badge>
-            {order.urgent && <Badge tone="red">긴급</Badge>}
+            {order.urgent && <UrgentBadge />}
           </>
         }
         description="승인 때 예약한 수량 그대로 출고 창고에서 빠지고, 요청서는 배송 중이 됩니다."

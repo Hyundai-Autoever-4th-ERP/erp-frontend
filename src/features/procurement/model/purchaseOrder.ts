@@ -2,6 +2,7 @@ import type { BadgeTone } from '@/shared/ui/badge/Badge'
 import type { PurchaseOrderStatus, PurchaseOrderSummary } from './types'
 import { ApiError } from '@/shared/api/client'
 import { daysBetween, toMonthDay } from '@/shared/lib/date'
+import { STATUS_TONE } from '@/shared/ui/badge/statusTone'
 
 /** 그 사이 다른 사람이 먼저 바꿔서 거절된 요청인지 (409 CONCURRENT_MODIFICATION, 이 요청은 저장되지 않음) */
 export const isConflict = (err: unknown) =>
@@ -16,16 +17,16 @@ type ArrivalFields = Pick<
   'status' | 'expectedArrival' | 'receivedAt' | 'cancelledAt'
 >
 
-/** 구매주문 상태 이름과 배지 색 */
+/** 구매주문 상태 이름과 배지 색 (색은 상태 뜻별 공통 기준) */
 export const PO_STATUS: Record<
   PurchaseOrderStatus,
   { label: string; tone: BadgeTone }
 > = {
-  DRAFT: { label: '작성 중', tone: 'gray' },
-  CONFIRMED: { label: '확정', tone: 'blue' },
-  RECEIVING: { label: '입고 처리 중', tone: 'amber' },
-  RECEIVED: { label: '입고 완료', tone: 'green' },
-  CANCELLED: { label: '취소됨', tone: 'red' },
+  DRAFT: { label: '작성 중', tone: STATUS_TONE.draft },
+  CONFIRMED: { label: '확정', tone: STATUS_TONE.progress },
+  RECEIVING: { label: '입고 처리 중', tone: STATUS_TONE.progress },
+  RECEIVED: { label: '입고 완료', tone: STATUS_TONE.done },
+  CANCELLED: { label: '취소', tone: STATUS_TONE.closed },
 }
 
 /** 확정 상태인데 도착 예정일이 오늘보다 앞이면 납기 지연 (서버 delayed와 같은 기준) */

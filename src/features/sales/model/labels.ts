@@ -1,23 +1,24 @@
 import type { BadgeTone } from '@/shared/ui/badge/Badge'
+import { STATUS_TONE } from '@/shared/ui/badge/statusTone'
 import type {
   ArrivalDiscrepancyReason,
   SalesOrderPriority,
   SalesOrderStatus,
 } from './types'
 
-/** 발주 요청서 상태 이름과 배지 색 */
+/** 발주 요청서 상태 이름과 배지 색 (색은 상태 뜻별 공통 기준) */
 export const SO_STATUS: Record<
   SalesOrderStatus,
   { label: string; tone: BadgeTone }
 > = {
-  DRAFT: { label: '작성 중', tone: 'gray' },
-  REQUESTED: { label: '승인 대기', tone: 'amber' },
-  APPROVING: { label: '승인 처리 중', tone: 'amber' },
-  APPROVED: { label: '출고 대기', tone: 'blue' },
-  SHIPPED: { label: '배송 중', tone: 'blue' },
-  RECEIVED: { label: '도착', tone: 'green' },
-  REJECTED: { label: '거절', tone: 'red' },
-  CANCELLED: { label: '취소', tone: 'gray' },
+  DRAFT: { label: '작성 중', tone: STATUS_TONE.draft },
+  REQUESTED: { label: '승인 대기', tone: STATUS_TONE.action },
+  APPROVING: { label: '승인 처리 중', tone: STATUS_TONE.action },
+  APPROVED: { label: '출고 대기', tone: STATUS_TONE.progress },
+  SHIPPED: { label: '배송 중', tone: STATUS_TONE.progress },
+  RECEIVED: { label: '도착', tone: STATUS_TONE.done },
+  REJECTED: { label: '거절', tone: STATUS_TONE.negative },
+  CANCELLED: { label: '취소', tone: STATUS_TONE.closed },
 }
 
 /** 품목 우선순위 이름 */

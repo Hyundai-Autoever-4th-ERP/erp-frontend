@@ -9,6 +9,7 @@ import { Icon } from '@/shared/ui/icon/Icon'
 import { Notice } from '@/shared/ui/notice/Notice'
 import { SegmentedTabs } from '@/shared/ui/segmented-tabs/SegmentedTabs'
 import { useTodoTabs, type TodoTabKey } from './todoTabs'
+import { UrgentBadge } from '@/features/sales/ui/UrgentBadge'
 
 /**
  * 할 일 카드: 승인 대기, 출고 대기, 도착 지연 탭
@@ -90,7 +91,7 @@ export function TodoSection({ className = '' }: { className?: string }) {
                   <span className="max-w-[45%] shrink-0 truncate text-body text-text">
                     {row.place}
                   </span>
-                  {row.urgent && <Badge tone="red">긴급</Badge>}
+                  {row.urgent && <UrgentBadge />}
                   <span className="truncate text-caption text-sub">
                     {row.summary}
                   </span>

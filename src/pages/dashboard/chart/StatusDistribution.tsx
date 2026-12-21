@@ -6,12 +6,29 @@ import { useSalesOrders } from '@/features/sales/api/salesOrders'
 import { SO_STATUS } from '@/features/sales/model/labels'
 import type { SalesOrderStatus } from '@/features/sales/model/types'
 import { formatNumber } from '@/shared/lib/format'
+import type { BadgeTone } from '@/shared/ui/badge/Badge'
 import { Button } from '@/shared/ui/button/Button'
 import { Card } from '@/shared/ui/card/Card'
 import { Notice } from '@/shared/ui/notice/Notice'
 import { salesListParams } from '../dashboardQueries'
 
-type Bar = { key: string; label: string; value: number; to: string }
+type Bar = {
+  key: string
+  label: string
+  value: number
+  /** 상태 배지와 같은 색 (완료 초록, 거절 빨강, 취소 회색 등) */
+  tone: BadgeTone
+  to: string
+}
+
+// 막대 색 (배지 글자색과 같은 계열, 회색은 막대 바탕과 구분되게 조금 진하게)
+const BAR_CLASS: Record<BadgeTone, string> = {
+  blue: 'bg-blue',
+  green: 'bg-green-fg',
+  amber: 'bg-amber-fg',
+  red: 'bg-red-fg',
+  gray: 'bg-ctlLine',
+}
 
 /** 가로 막대 목록 (막대를 누르면 그 상태의 목록) */
 function Bars({ bars }: { bars: Bar[] }) {
@@ -35,7 +52,7 @@ function Bars({ bars }: { bars: Bar[] }) {
             <span className="text-caption text-sub">{bar.label}</span>
             <span className="h-2 rounded-full bg-fog">
               <span
-                className="block h-full rounded-full bg-chart-in"
+                className={`block h-full rounded-full ${BAR_CLASS[bar.tone]}`}
                 style={{ width: `${max === 0 ? 0 : (bar.value / max) * 100}%` }}
               />
             </span>
@@ -99,6 +116,7 @@ export function StatusDistribution() {
     ? SALES_STATUSES.map((status) => ({
         key: status,
         label: SO_STATUS[status].label,
+        tone: SO_STATUS[status].tone,
         value: salesCounts[status.toLowerCase() as keyof typeof salesCounts],
         to: `/sales-orders?status=${status}`,
       }))
@@ -108,6 +126,7 @@ export function StatusDistribution() {
     ? PURCHASE_STATUSES.map((status) => ({
         key: status,
         label: PO_STATUS[status].label,
+        tone: PO_STATUS[status].tone,
         value:
           purchaseCounts[status.toLowerCase() as keyof typeof purchaseCounts],
         to: `/purchase-orders?status=${status}`,
