@@ -289,22 +289,27 @@ export function InventoryPage() {
         <KpiCard
           label="총 SKU"
           value={summary.data?.totalSkuCount}
-          sub={branch ? '우리 창고의 활성 부품' : '조회 범위의 활성 부품'}
+          sub={
+            branch
+              ? '우리 창고에 재고가 있는 활성 부품'
+              : '재고가 등록된 활성 부품'
+          }
           active={status === undefined}
           onClick={() => changeStatus(undefined)}
         />
         <KpiCard
           label="부족 재고"
           value={summary.data?.lowStockCount}
-          sub="안전재고 미만"
+          // 대시보드의 부족 재고는 SKU 수라 단위를 밝힘 (여기는 창고마다 한 건)
+          sub="안전재고 미만, 창고별 건수"
           tone={summary.data?.lowStockCount ? 'red' : undefined}
           active={status === 'WARN'}
           onClick={() => changeStatus('WARN')}
         />
         <KpiCard
-          label="재고 없음"
+          label="무재고"
           value={summary.data?.outOfStockCount}
-          sub="현재고 0"
+          sub="현재고 0, 창고별 건수"
           tone={summary.data?.outOfStockCount ? 'red' : undefined}
           active={status === 'GONE'}
           onClick={() => changeStatus('GONE')}
