@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { ApiError } from '@/shared/api/client'
+import { focusFirstInvalid } from '@/shared/lib/focusFirstInvalid'
 import { formatNumber } from '@/shared/lib/format'
 import { Button } from '@/shared/ui/button/Button'
 import { FormField } from '@/shared/ui/form-field/FormField'
@@ -51,6 +52,8 @@ export function ItemEditForm({ item, onDone }: ItemEditFormProps) {
     unitPrice: item.unitPrice,
   })
   const [error, setError] = useState<ApiError>()
+  // 저장을 한 번 눌렀으면 빈 칸에 오류 문구
+  const [submitted, setSubmitted] = useState(false)
   // 고친 내용이 있는데 취소하면 버릴지 한 번 묻는 모달
   const [askDiscard, setAskDiscard] = useState(false)
   const updateItem = useUpdateItem()
@@ -69,10 +72,17 @@ export function ItemEditForm({ item, onDone }: ItemEditFormProps) {
 
   const changes = toChanges(item, values)
   const dirty = Object.keys(changes).length > 0
-  const filled =
-    values.name.trim() !== '' &&
-    values.safetyStock !== undefined &&
-    values.unitPrice !== undefined
+  // 칸별 오류 (저장을 누른 뒤에 보여 줌)
+  const errors = {
+    name: values.name.trim() === '' ? '부품명을 입력하세요.' : undefined,
+    safetyStock:
+      values.safetyStock === undefined ? '안전재고를 입력하세요.' : undefined,
+    unitPrice:
+      values.unitPrice === undefined ? '현재 단가를 입력하세요.' : undefined,
+  }
+  const filled = Object.values(errors).every((error) => error === undefined)
+  const messageOf = (error: string | undefined) =>
+    submitted && error ? { tone: 'error' as const, text: error } : undefined
   const priceChanged = changes.unitPrice !== undefined
 
   const cancel = () => {
@@ -82,7 +92,12 @@ export function ItemEditForm({ item, onDone }: ItemEditFormProps) {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (!filled || !dirty || updateItem.isPending) return
+    if (!dirty || updateItem.isPending) return
+    setSubmitted(true)
+    if (!filled) {
+      focusFirstInvalid(event.currentTarget)
+      return
+    }
     updateItem.mutate(
       { sku: item.sku, input: changes },
       {
@@ -109,12 +124,11 @@ export function ItemEditForm({ item, onDone }: ItemEditFormProps) {
       <FormField label="SKU" help="SKU와 단위는 바꿀 수 없습니다.">
         <Input value={`${item.sku} (단위 ${item.unit})`} disabled />
       </FormField>
-      <FormField label="부품명" required>
+      <FormField label="부품명" required message={messageOf(errors.name)}>
         <Input
           value={values.name}
           onChange={(event) => change({ name: event.target.value })}
           maxLength={100}
-          invalid={values.name.trim() === ''}
           data-autofocus
           autoFocus
         />
@@ -126,7 +140,11 @@ export function ItemEditForm({ item, onDone }: ItemEditFormProps) {
           onChange={(category) => change({ category })}
         />
       </FormField>
-      <FormField label="안전재고 (기본)" required>
+      <FormField
+        label="안전재고 (기본)"
+        required
+        message={messageOf(errors.safetyStock)}
+      >
         <NumberInput
           value={values.safetyStock}
           onChange={(safetyStock) => change({ safetyStock })}
@@ -137,6 +155,7 @@ export function ItemEditForm({ item, onDone }: ItemEditFormProps) {
         label="현재 단가"
         required
         help={`지금 단가 ${formatNumber(item.unitPrice)}원`}
+        message={messageOf(errors.unitPrice)}
       >
         <NumberInput
           value={values.unitPrice}
@@ -157,7 +176,8 @@ export function ItemEditForm({ item, onDone }: ItemEditFormProps) {
         <Button
           type="submit"
           variant="primary"
-          disabled={!filled || !dirty}
+          // 고친 게 없으면 저장할 것이 없어서 꺼 둠 (빈 칸은 누르면 오류 문구로 안내)
+          disabled={!dirty}
           busy={updateItem.isPending}
         >
           저장
