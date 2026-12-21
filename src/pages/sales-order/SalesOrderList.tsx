@@ -451,7 +451,7 @@ export function SalesOrderList({ scope }: { scope: SalesOrderListScope }) {
         : `${SO_STATUS[value].label} (${formatNumber(countOf[value])})`,
   }))
 
-  // 지점 필터: 활성 지점 창고 (본사만)
+  // 지점 필터: 활성 지점 창고 (본사만, 목록은 이미 코드 순)
   const branchOptions = warehouses
     .filter((warehouse) => warehouse.type === 'BRANCH' && warehouse.active)
     .sort((a, b) => a.code.localeCompare(b.code))

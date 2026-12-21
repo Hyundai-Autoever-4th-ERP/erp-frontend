@@ -58,22 +58,14 @@ export function WarehouseListPage() {
 
   // 백엔드가 전체 목록을 주므로 검색, 필터, 페이지 나누기는 여기서 함
   const search = (params.query ?? '').toLowerCase()
-  const searched = warehouses
-    .filter(
-      (warehouse) =>
-        (search === '' ||
-          warehouse.code.toLowerCase().includes(search) ||
-          warehouse.name.toLowerCase().includes(search)) &&
-        (type === undefined || warehouse.type === type),
-    )
-    // 본사 창고 먼저, 같은 유형끼리는 코드 순
-    .sort((a, b) =>
-      a.type === b.type
-        ? a.code.localeCompare(b.code)
-        : a.type === 'HQ'
-          ? -1
-          : 1,
-    )
+  // 목록은 이미 본사 창고 먼저, 같은 유형끼리는 코드 순
+  const searched = warehouses.filter(
+    (warehouse) =>
+      (search === '' ||
+        warehouse.code.toLowerCase().includes(search) ||
+        warehouse.name.toLowerCase().includes(search)) &&
+      (type === undefined || warehouse.type === type),
+  )
   const filtered = searched.filter((warehouse) => matchTab(warehouse, tab))
   const rows = filtered.slice((page - 1) * pageSize, page * pageSize)
 
