@@ -41,6 +41,7 @@ import { Notice } from '@/shared/ui/notice/Notice'
 import { PageHeader } from '@/shared/ui/page-header/PageHeader'
 import { StateView } from '@/shared/ui/state-view/StateView'
 import { Table, type TableColumn } from '@/shared/ui/table/Table'
+import { UrgentBadge } from '@/features/sales/ui/UrgentBadge'
 
 // 아직 도착하지 않은 진행 상태 (도착 희망일이 지나면 지연)
 const OPEN_STATUSES: readonly SalesOrderStatus[] = [
@@ -297,7 +298,7 @@ export function SalesOrderDetailPage() {
       width: 80,
       render: (line) =>
         line.priority === 'URGENT' ? (
-          <Badge tone="red">{SO_PRIORITY_LABEL.URGENT}</Badge>
+          <UrgentBadge />
         ) : (
           <span className="text-sub">{SO_PRIORITY_LABEL.NORMAL}</span>
         ),
@@ -316,7 +317,7 @@ export function SalesOrderDetailPage() {
         badges={
           <>
             <Badge tone={status.tone}>{status.label}</Badge>
-            {order.urgent && <Badge tone="red">긴급</Badge>}
+            {order.urgent && <UrgentBadge />}
           </>
         }
         description={`${branchLabel}, 도착 희망일 ${order.requestedDeliveryDate ?? '-'}`}

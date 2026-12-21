@@ -37,7 +37,8 @@ export const KPI_CARDS: KpiCardDef[] = [
     domain: 'stock',
     label: '총 SKU',
     value: (data) => data.stock?.totalSkuCount,
-    sub: () => '활성 부품 기준',
+    // 재고 조회의 총 SKU (재고가 등록된 부품만)와 기준이 달라 출처를 밝힘
+    sub: () => '부품 마스터의 활성 부품',
     to: () => '/items?status=ACTIVE',
   },
   {
@@ -45,7 +46,8 @@ export const KPI_CARDS: KpiCardDef[] = [
     domain: 'stock',
     label: '부족 재고',
     value: (data) => data.stock?.lowStockCount,
-    sub: () => '안전재고 미만 SKU',
+    // 재고 조회의 부족 재고는 창고별 건수라 단위를 밝힘
+    sub: () => '안전재고 미만, SKU 수',
     tone: (data) => (data.stock?.lowStockCount ? 'red' : undefined),
     to: () => '/inventory?status=WARN',
   },
@@ -54,7 +56,7 @@ export const KPI_CARDS: KpiCardDef[] = [
     domain: 'stock',
     label: '무재고',
     value: (data) => data.stock?.outOfStockCount,
-    sub: () => '현재고 0 SKU',
+    sub: () => '현재고 0, SKU 수',
     tone: (data) => (data.stock?.outOfStockCount ? 'red' : undefined),
     to: () => '/inventory?status=GONE',
   },

@@ -210,10 +210,11 @@ export function PurchaseOrderListPage() {
           value={summary.data?.draft}
           sub="확정 전 임시 저장"
         />
+        {/* 아래 탭의 "전체" (취소 포함)와 헷갈리지 않게 이름을 다르게 */}
         <KpiCard
-          label="전체"
+          label="취소 제외"
           value={summary.data?.activeTotal}
-          sub="취소 제외"
+          sub="작성 중부터 입고 완료까지"
         />
       </div>
 
@@ -229,7 +230,7 @@ export function PurchaseOrderListPage() {
               count: counts?.receiving,
             },
             { value: 'RECEIVED', label: '입고 완료', count: counts?.received },
-            { value: 'CANCELLED', label: '취소됨', count: counts?.cancelled },
+            { value: 'CANCELLED', label: '취소', count: counts?.cancelled },
           ]}
           value={tab}
           onChange={changeTab}
