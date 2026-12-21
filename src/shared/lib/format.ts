@@ -27,3 +27,25 @@ export function formatQuantityByUnit(
     )
     .join(', ')
 }
+
+/**
+ * 전화번호를 입력하는 대로 하이픈 넣어 정리 (숫자가 아닌 글자는 버림)
+ * - 서울 02: 02-123-4567, 02-1234-5678
+ * - 지역번호, 휴대폰: 031-888-1234, 010-1234-5678
+ * - 대표번호 15xx 등: 1588-1234
+ */
+export function formatPhone(value: string) {
+  const digits = value.replace(/\D/g, '')
+  if (/^1[5-9]/.test(digits)) {
+    const d = digits.slice(0, 8)
+    return d.length > 4 ? `${d.slice(0, 4)}-${d.slice(4)}` : d
+  }
+  const head = digits.startsWith('02') ? 2 : 3
+  const d = digits.slice(0, head + 8)
+  if (d.length <= head) return d
+  const rest = d.slice(head)
+  // 가운데 자리: 뒤가 8자리면 4자리 (010-1234-5678), 아니면 3자리
+  const mid = rest.length === 8 ? 4 : 3
+  if (rest.length <= mid) return `${d.slice(0, head)}-${rest}`
+  return `${d.slice(0, head)}-${rest.slice(0, mid)}-${rest.slice(mid)}`
+}

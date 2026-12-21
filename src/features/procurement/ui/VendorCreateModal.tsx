@@ -1,5 +1,6 @@
 import { ApiError } from '@/shared/api/client'
 import { focusFirstInvalid } from '@/shared/lib/focusFirstInvalid'
+import { formatPhone } from '@/shared/lib/format'
 import { useId, useState, type FormEvent } from 'react'
 import { useCreateVendor } from '../api/vendors'
 import { toast } from '@/shared/ui/toast/toastStore'
@@ -191,10 +192,13 @@ export function VendorCreateModal({ onClose }: VendorCreateModalProps) {
         <FormField label="연락처">
           <Input
             value={form.phone}
-            onChange={(event) => change({ phone: event.target.value })}
+            // 숫자만 입력해도 하이픈이 자동으로 들어감
+            onChange={(event) =>
+              change({ phone: formatPhone(event.target.value) })
+            }
             placeholder="예) 031-888-1234"
             inputMode="tel"
-            maxLength={30}
+            maxLength={13}
           />
         </FormField>
         <FormField label="주소" className="col-span-2">
