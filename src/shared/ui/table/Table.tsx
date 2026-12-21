@@ -15,7 +15,15 @@ export type TableColumn<T> = {
   render: (row: T) => ReactNode
   /** 합계 줄에 보여줄 값, 한 열이라도 있으면 합계 줄을 그린다 */
   footer?: ReactNode
+  /** xl: 1280px보다 좁은 화면에서는 이 열을 숨김 (덜 중요한 열, 상태와 메뉴가 밀려나지 않게) */
+  hideBelow?: 'xl'
 }
+
+// 좁은 화면에서 숨기는 열 (칸과 열 너비 모두)
+const hideCell = (column: { hideBelow?: 'xl' }) =>
+  column.hideBelow === 'xl' ? 'hidden xl:table-cell' : ''
+const hideCol = (column: { hideBelow?: 'xl' }) =>
+  column.hideBelow === 'xl' ? 'hidden xl:table-column' : undefined
 
 /** 행 강조: 선택(상세 패널이 열린 행), 경고(주의가 필요한 행), 흐림(비활성) */
 export type RowTone = 'selected' | 'warn' | 'dim'
@@ -111,6 +119,7 @@ export function Table<T>({
           {columns.map((column) => (
             <col
               key={column.key}
+              className={hideCol(column)}
               style={column.width ? { width: column.width } : undefined}
             />
           ))}
@@ -131,7 +140,7 @@ export function Table<T>({
                         : 'descending'
                       : undefined
                   }
-                  className={`${CELL} py-2.25 text-label whitespace-nowrap ${column.align === 'right' ? 'text-right' : 'text-left'} ${active ? 'text-blueD' : 'text-sub'}`}
+                  className={`${CELL} py-2.25 text-label whitespace-nowrap ${column.align === 'right' ? 'text-right' : 'text-left'} ${active ? 'text-blueD' : 'text-sub'} ${hideCell(column)}`}
                 >
                   {column.sortable ? (
                     <button
@@ -191,7 +200,7 @@ export function Table<T>({
                   {columns.map((column) => (
                     <td
                       key={column.key}
-                      className={`${CELL} py-2.25 text-body ${tone === 'dim' ? '' : 'text-text'} ${column.align === 'right' ? 'text-right tabular-nums' : ''}`}
+                      className={`${CELL} py-2.25 text-body ${tone === 'dim' ? '' : 'text-text'} ${column.align === 'right' ? 'text-right tabular-nums' : ''} ${hideCell(column)}`}
                     >
                       {column.render(row)}
                     </td>
@@ -207,7 +216,7 @@ export function Table<T>({
               {columns.map((column) => (
                 <td
                   key={column.key}
-                  className={`${CELL} py-2 text-body-strong text-ink ${column.align === 'right' ? 'text-right tabular-nums' : ''}`}
+                  className={`${CELL} py-2 text-body-strong text-ink ${column.align === 'right' ? 'text-right tabular-nums' : ''} ${hideCell(column)}`}
                 >
                   {column.footer}
                 </td>
@@ -227,7 +236,7 @@ function SkeletonRows<T>({ columns }: { columns: TableColumn<T>[] }) {
   return Array.from({ length: SKELETON_ROW_COUNT }, (_, rowIndex) => (
     <tr key={rowIndex} className="border-b border-line last:border-b-0">
       {columns.map((column, columnIndex) => (
-        <td key={column.key} className={`${CELL} py-3.25`}>
+        <td key={column.key} className={`${CELL} py-3.25 ${hideCell(column)}`}>
           <div
             className={`h-3 animate-pulse rounded-sm bg-fog ${column.align === 'right' ? 'ml-auto' : ''}`}
             style={{
