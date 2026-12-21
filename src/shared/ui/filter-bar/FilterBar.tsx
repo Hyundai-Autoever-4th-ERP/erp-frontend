@@ -19,6 +19,14 @@ export type FilterItem = {
   onClear?: () => void
 }
 
+/** 켜고 끄는 필터 (예: 지연만 보기), 켜면 파랑(적용됨) */
+export type FilterToggle = {
+  key: string
+  label: string
+  checked: boolean
+  onChange: (checked: boolean) => void
+}
+
 type FilterBarProps = {
   search?: {
     value: string
@@ -30,6 +38,8 @@ type FilterBarProps = {
   filters?: FilterItem[]
   /** 여러 개를 고르는 필터 (예: 창고), 한 개짜리 필터 앞에 놓임 */
   multiFilters?: MultiFilterItem[]
+  /** 켜고 끄는 필터, 한 개짜리 필터 뒤에 놓임 */
+  toggles?: FilterToggle[]
   /** 검색어와 필터를 모두 비운다, 적용된 것이 있을 때만 버튼이 보인다 */
   onResetAll?: () => void
   /** 오른쪽 끝 자리 (정렬 선택, 내려받기 버튼 등) */
@@ -45,12 +55,14 @@ export function FilterBar({
   search,
   filters = [],
   multiFilters = [],
+  toggles = [],
   onResetAll,
   right,
 }: FilterBarProps) {
   const appliedCount =
     filters.filter((filter) => filter.value).length +
     multiFilters.filter((filter) => filter.values.length > 0).length +
+    toggles.filter((toggle) => toggle.checked).length +
     (search?.value ? 1 : 0)
 
   return (
@@ -88,6 +100,10 @@ export function FilterBar({
 
       {filters.map((filter) => (
         <FilterButton key={filter.key} filter={filter} />
+      ))}
+
+      {toggles.map((toggle) => (
+        <FilterToggleButton key={toggle.key} toggle={toggle} />
       ))}
 
       {appliedCount > 0 && onResetAll && (
@@ -158,5 +174,25 @@ function FilterTrigger({
         <Icon name="x" size={14} strokeWidth={2} />
       </button>
     </div>
+  )
+}
+
+// 켜고 끄는 필터: 누를 때마다 바로 적용, 켜지면 체크 표시와 파랑
+function FilterToggleButton({ toggle }: { toggle: FilterToggle }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={toggle.checked}
+      onClick={() => toggle.onChange(!toggle.checked)}
+      className={`flex items-center gap-1.5 rounded-ctl border py-2 pr-3 pl-2.5 text-body whitespace-nowrap ${toggle.checked ? 'border-tintLine bg-tint font-medium text-blueD' : 'border-line bg-card text-text hover:bg-fog'}`}
+    >
+      <span
+        aria-hidden="true"
+        className={`flex size-4 shrink-0 items-center justify-center rounded-sm ${toggle.checked ? 'bg-blue text-white' : 'border-[1.5px] border-ctlLine bg-card'}`}
+      >
+        {toggle.checked && <Icon name="check" size={11} strokeWidth={3} />}
+      </span>
+      {toggle.label}
+    </button>
   )
 }
