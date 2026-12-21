@@ -37,6 +37,8 @@ type PurchaseOrderConfirmModalProps = {
   lineSummary: string
   totalAmount: number
   onClose: () => void
+  /** 끝나고 다른 화면으로 이동하기 직전에 부름 (작성 화면의 나가기 확인을 끄는 용도) */
+  onLeave?: () => void
 }
 
 /**
@@ -54,6 +56,7 @@ export function PurchaseOrderConfirmModal({
   lineSummary,
   totalAmount,
   onClose,
+  onLeave,
 }: PurchaseOrderConfirmModalProps) {
   const navigate = useNavigate()
   const createPurchaseOrder = useCreatePurchaseOrder()
@@ -98,6 +101,7 @@ export function PurchaseOrderConfirmModal({
       // 그 사이 다른 사람이 바꿨으면 입력값을 다시 보내지 않고 상세에서 최신 내용을 확인하게 함
       if (edit && isConflict(err)) {
         toast.danger(CONFLICT_MESSAGE)
+        onLeave?.()
         navigate(`/purchase-orders/${edit.poNumber}`)
         return
       }
@@ -123,6 +127,7 @@ export function PurchaseOrderConfirmModal({
         `${poNumber} 구매주문을 작성 중으로 저장했지만 확정하지 못했습니다.${reason}`,
       )
     }
+    onLeave?.()
     navigate(edit ? `/purchase-orders/${poNumber}` : '/purchase-orders')
   }
 

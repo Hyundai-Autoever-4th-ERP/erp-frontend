@@ -30,6 +30,8 @@ type PurchaseOrderFormProps = {
   warehouseOptions: Option[]
   /** 넘기면 공급사를 고를 수 없고 이 이름만 보여줌 (수정 화면) */
   lockedVendorLabel?: string
+  /** 저장이나 확정을 한 번 눌렀으면 빈 필수 칸에 오류 문구 */
+  submitted?: boolean
 }
 
 /** 기본 정보 카드와 주문 품목 카드 (값은 화면이 들고 있음) */
@@ -39,9 +41,16 @@ export function PurchaseOrderForm({
   vendorOptions,
   warehouseOptions,
   lockedVendorLabel,
+  submitted = false,
 }: PurchaseOrderFormProps) {
   const { lines } = values
-  const { quantities, totalAmount } = summarize(values)
+  const { quantities, totalAmount, errors } = summarize(values)
+  // 칸 아래 오류 문구 (제출을 누른 뒤에만)
+  const messageOf = (error: string | undefined) =>
+    submitted && error ? { tone: 'error' as const, text: error } : undefined
+  // 품목 오류: 수량 0은 빨간 칸과 함께 바로, 품목 없음은 제출을 누른 뒤
+  const linesError =
+    errors.lines && (submitted || lines.length > 0) ? errors.lines : undefined
 
   const change = (changes: Partial<PurchaseOrderFormValues>) =>
     onChange({ ...values, ...changes })
@@ -168,7 +177,12 @@ export function PurchaseOrderForm({
               <Input value={lockedVendorLabel} disabled />
             </FormField>
           ) : (
-            <FormField label="공급사" required help="활성 공급사만 표시됩니다.">
+            <FormField
+              label="공급사"
+              required
+              help="활성 공급사만 표시됩니다."
+              message={messageOf(errors.vendorCode)}
+            >
               <Select
                 options={vendorOptions}
                 value={values.vendorCode}
@@ -177,7 +191,11 @@ export function PurchaseOrderForm({
               />
             </FormField>
           )}
-          <FormField label="입고 창고" required>
+          <FormField
+            label="입고 창고"
+            required
+            message={messageOf(errors.warehouseCode)}
+          >
             <Select
               options={warehouseOptions}
               value={values.warehouseCode}
@@ -185,7 +203,11 @@ export function PurchaseOrderForm({
               placeholder="선택"
             />
           </FormField>
-          <FormField label="납기 희망일" required>
+          <FormField
+            label="납기 희망일"
+            required
+            message={messageOf(errors.expectedArrival)}
+          >
             <Input
               type="date"
               value={values.expectedArrival}
@@ -217,6 +239,11 @@ export function PurchaseOrderForm({
           rowKey={(line) => line.sku}
           empty="아래에서 부품을 검색해 추가하세요."
         />
+        {linesError && (
+          <p className="text-caption text-red-fg" role="alert">
+            {linesError}
+          </p>
+        )}
         <div className="w-105 max-w-full">
           <ItemPicker onPick={addItem} />
         </div>

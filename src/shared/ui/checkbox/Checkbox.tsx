@@ -22,7 +22,8 @@ export function Checkbox({
 }: CheckboxProps) {
   return (
     <label
-      className={`inline-flex w-fit items-center gap-2 text-body text-text ${disabled ? `cursor-not-allowed opacity-50` : `cursor-pointer`}`}
+      // relative: 숨긴 input을 이 줄 안에 둠 (없으면 스크롤 목록 밖에 놓여, 누를 때 페이지가 그쪽으로 내려감)
+      className={`relative inline-flex w-fit items-center gap-2 text-body text-text ${disabled ? `cursor-not-allowed opacity-50` : `cursor-pointer`}`}
     >
       <input
         type="checkbox"

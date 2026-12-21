@@ -62,7 +62,7 @@ export function RadioGroup<V extends string>({
           return (
             <label
               key={option.value}
-              className={`flex flex-1 items-center gap-2.5 rounded-ctl border px-3 py-2.5 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue ${checked ? 'border-blue bg-tint' : 'border-line bg-card'} ${option.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
+              className={`relative flex flex-1 items-center gap-2.5 rounded-ctl border px-3 py-2.5 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue ${checked ? 'border-blue bg-tint' : 'border-line bg-card'} ${option.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
             >
               <input
                 type="radio"

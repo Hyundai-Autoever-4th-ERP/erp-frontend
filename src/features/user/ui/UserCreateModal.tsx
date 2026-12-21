@@ -1,5 +1,6 @@
 import { useId, useState, type FormEvent } from 'react'
 import { ApiError } from '@/shared/api/client'
+import { focusFirstInvalid } from '@/shared/lib/focusFirstInvalid'
 import { ROLE_LABEL, ROLES, type Role } from '@/shared/session/roles'
 import { Button } from '@/shared/ui/button/Button'
 import { FormField } from '@/shared/ui/form-field/FormField'
@@ -59,6 +60,8 @@ export function UserCreateModal({
   const [askDiscard, setAskDiscard] = useState(false)
   // 등록 결과 (임시 비밀번호 표시)
   const [created, setCreated] = useState<UserCredentialResult>()
+  // 등록을 한 번 눌렀으면 빈 필수 칸에 오류 문구
+  const [submitted, setSubmitted] = useState(false)
   const createUser = useCreateUser()
 
   const change = (patch: Partial<FormValues>) => {
@@ -76,11 +79,17 @@ export function UserCreateModal({
     tenancy && form.role !== ''
       ? tenancyMismatch(form.role, tenancy.type)
       : undefined
-  const filled =
-    form.employeeNumber !== '' &&
-    form.name.trim() !== '' &&
-    tenancy !== undefined &&
-    form.role !== ''
+  // 빈 필수 칸 (등록을 누른 뒤에 보여 줌)
+  const emptyError = {
+    employeeNumber:
+      form.employeeNumber === '' ? '사번을 입력하세요.' : undefined,
+    name: form.name.trim() === '' ? '이름을 입력하세요.' : undefined,
+    tenancy: tenancy === undefined ? '소속을 고르세요.' : undefined,
+    role: form.role === '' ? '역할을 고르세요.' : undefined,
+  }
+  const filled = Object.values(emptyError).every((error) => error === undefined)
+  const emptyMessage = (error: string | undefined) =>
+    submitted && error ? { tone: 'error' as const, text: error } : undefined
   const dirty = Object.entries(form).some(([, value]) => value !== '')
 
   // 처리 중에는 닫지 않고, 입력이 있으면 버릴지 확인한다
@@ -92,8 +101,12 @@ export function UserCreateModal({
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (!filled || employeeNumberInvalid || mismatch || createUser.isPending)
+    setSubmitted(true)
+    if (!filled || employeeNumberInvalid || mismatch) {
+      focusFirstInvalid(event.currentTarget)
       return
+    }
+    if (createUser.isPending) return
     if (!tenancy || form.role === '') return
     createUser.mutate(
       {
@@ -156,9 +169,6 @@ export function UserCreateModal({
             type="submit"
             form={formId}
             variant="primary"
-            disabled={
-              !filled || employeeNumberInvalid || mismatch !== undefined
-            }
             busy={createUser.isPending}
           >
             등록
@@ -177,13 +187,14 @@ export function UserCreateModal({
         <FormField
           label="사번"
           required
-          help="등록 후에는 바꿀 수 없습니다."
+          // 예시를 칸 안에 두면 입력한 값처럼 보여서 도움말로 (UI 리뷰)
+          help="영문과 숫자, 예) HQ010. 등록 후에는 바꿀 수 없습니다."
           message={
             employeeNumberInvalid
               ? { tone: 'error', text: '영문과 숫자만 입력할 수 있습니다.' }
               : duplicate
                 ? { tone: 'error', text: '이미 사용 중인 사번입니다.' }
-                : undefined
+                : emptyMessage(emptyError.employeeNumber)
           }
         >
           <Input
@@ -192,19 +203,27 @@ export function UserCreateModal({
             onChange={(event) =>
               change({ employeeNumber: event.target.value.toUpperCase() })
             }
-            placeholder="예) HQ010"
             maxLength={20}
             data-autofocus
           />
         </FormField>
-        <FormField label="이름" required>
+        <FormField
+          label="이름"
+          required
+          message={emptyMessage(emptyError.name)}
+        >
           <Input
             value={form.name}
             onChange={(event) => change({ name: event.target.value })}
             maxLength={MAX_NAME}
           />
         </FormField>
-        <FormField label="소속" required help="본사 또는 활성 지점">
+        <FormField
+          label="소속"
+          required
+          help="본사 또는 활성 지점"
+          message={emptyMessage(emptyError.tenancy)}
+        >
           <Select
             options={tenancyOptions}
             value={form.tenancy}
@@ -215,7 +234,11 @@ export function UserCreateModal({
         <FormField
           label="역할"
           required
-          message={mismatch ? { tone: 'error', text: mismatch } : undefined}
+          message={
+            mismatch
+              ? { tone: 'error', text: mismatch }
+              : emptyMessage(emptyError.role)
+          }
         >
           <Select
             options={ROLE_OPTIONS}
