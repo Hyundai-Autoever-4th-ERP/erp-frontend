@@ -477,8 +477,9 @@ export function SalesOrderDetailPage() {
           </Notice>
         )}
 
-      <div className="flex items-start gap-4">
-        <div className="flex w-90 shrink-0 flex-col gap-4">
+      {/* 넓으면 정보와 품목을 옆으로, 1280px보다 좁으면 정보 두 칸을 위에 두고 품목은 아래 전체 폭 */}
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-start">
+        <div className="grid items-start gap-4 md:grid-cols-2 xl:flex xl:w-90 xl:shrink-0 xl:flex-col">
           <Card title="요청 정보">
             <KeyValue
               labelWidth={80}

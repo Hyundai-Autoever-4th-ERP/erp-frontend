@@ -57,9 +57,10 @@ export function DashboardPage() {
 
       <KpiSection />
 
-      <div className="flex items-start gap-4">
-        <TodoSection className="min-w-0 flex-1" />
-        <ActivityChart className="w-105 shrink-0" />
+      {/* 넓으면 할 일과 차트를 옆으로, 1280px보다 좁으면 위아래로 */}
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
+        <TodoSection className="min-w-0" />
+        <ActivityChart />
       </div>
 
       <StatusDistribution />
