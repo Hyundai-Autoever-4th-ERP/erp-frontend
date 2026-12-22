@@ -68,10 +68,12 @@ export function LoginPage() {
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-soft px-4">
       <div className="flex w-110 max-w-full flex-col gap-4.5 rounded-modal border border-line bg-card p-9 shadow-sm">
         <div className="flex items-center gap-2.5">
-          <span className="flex size-8 items-center justify-center rounded-ctl bg-ink font-kpi text-[16px] text-white">
+          <span className="flex size-8 items-center justify-center rounded-ctl bg-brand font-kpi text-[16px] text-white">
             P
           </span>
-          <span className="font-kpi text-[20px] text-ink">PARTS ERP</span>
+          <span className="text-[18px] font-bold tracking-[0.12em] whitespace-nowrap text-brand">
+            HYUNDAI PARTS
+          </span>
         </div>
         <div className="flex flex-col gap-1.5">
           <h1 className="text-title-focus text-ink">로그인</h1>

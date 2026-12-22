@@ -21,7 +21,10 @@ html {
   --color-ctlLine: #a9aeb6;
 
   /* 글자 */
+  /* 글자 */
   --color-ink: #1f2329;
+  /* 로고 글자 (남색) */
+  --color-brand: #1d3157;
   --color-text: #2f3237;
   --color-sub: #5f6368;
   --color-ter: #8a8f98;
