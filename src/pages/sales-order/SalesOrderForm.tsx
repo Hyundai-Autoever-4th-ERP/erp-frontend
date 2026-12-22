@@ -324,9 +324,12 @@ export function SalesOrderForm({
             </p>
           ) : (
             <div className="w-105 max-w-full">
+              {/* 고른 뒤에도 목록이 열려 있어 여러 부품을 이어서 추가 */}
               <ItemPicker
                 onPick={addItem}
                 placeholder="부품명 또는 부품코드로 검색해 추가"
+                keepOpen
+                addedSkus={lines.map((line) => line.sku)}
               />
             </div>
           )}
@@ -335,7 +338,8 @@ export function SalesOrderForm({
           )}
         </div>
         <p className="text-caption text-sub">
-          같은 부품은 한 줄만 넣을 수 있습니다. 긴급 품목이 있으면 본사 목록에
+          부품을 고른 뒤에도 목록이 열려 있어 이어서 고를 수 있습니다. 같은
+          부품은 한 줄만 넣을 수 있습니다. 긴급 품목이 있으면 본사 목록에
           긴급으로 표시됩니다.
         </p>
       </Card>

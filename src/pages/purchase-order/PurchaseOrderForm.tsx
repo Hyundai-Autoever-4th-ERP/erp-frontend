@@ -55,19 +55,9 @@ export function PurchaseOrderForm({
   const change = (changes: Partial<PurchaseOrderFormValues>) =>
     onChange({ ...values, ...changes })
 
-  // 같은 부품을 다시 고르면 새 줄 대신 수량을 1 더함
+  // 같은 부품은 한 줄만 (검색 목록에 "추가됨"으로 막혀 있음, 수량은 표에서 고침)
   const addItem = (item: Item) => {
-    const found = lines.find((line) => line.sku === item.sku)
-    if (found) {
-      change({
-        lines: lines.map((line) =>
-          line === found
-            ? { ...line, quantity: String(quantityOf(line) + 1) }
-            : line,
-        ),
-      })
-      return
-    }
+    if (lines.some((line) => line.sku === item.sku)) return
     if (lines.length >= MAX_LINES) return
     change({
       lines: [
@@ -245,11 +235,17 @@ export function PurchaseOrderForm({
           </p>
         )}
         <div className="w-105 max-w-full">
-          <ItemPicker onPick={addItem} />
+          {/* 고른 뒤에도 목록이 열려 있어 여러 부품을 이어서 추가 */}
+          <ItemPicker
+            onPick={addItem}
+            keepOpen
+            addedSkus={lines.map((line) => line.sku)}
+          />
         </div>
         <p className="text-caption text-sub">
-          같은 부품을 다시 추가하면 수량이 합산됩니다. 단위와 단가는 부품을
-          고르면 자동으로 채워집니다.
+          부품을 고른 뒤에도 목록이 열려 있어 이어서 고를 수 있습니다. 이미 넣은
+          부품은 추가됨으로 표시되고, 수량은 표에서 고칩니다. 단위와 단가는
+          부품을 고르면 자동으로 채워집니다.
         </p>
       </Card>
     </>
