@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router'
+import { Link, NavLink } from 'react-router'
 import { Icon } from '@/shared/ui/icon/Icon'
 import { MENU } from './menu'
 
@@ -18,12 +18,17 @@ export function Sidebar() {
 
   return (
     <aside className="sticky top-0 flex h-screen w-sidebar shrink-0 flex-col overflow-y-auto border-r border-line bg-side px-3 py-4.5">
-      <div className="flex items-center gap-2.5 px-2 pt-0.5 pb-3.5">
+      {/* 로고를 누르면 홈(대시보드)으로 */}
+      <Link
+        to="/"
+        aria-label="PARTS ERP 홈으로"
+        className="flex items-center gap-2.5 rounded-ctl px-2 pt-0.5 pb-3.5"
+      >
         <span className="flex size-7.5 items-center justify-center rounded-ctl bg-ink font-kpi text-[15px] text-white">
           P
         </span>
         <span className="font-kpi text-[17px] text-ink">PARTS ERP</span>
-      </div>
+      </Link>
       <nav className="flex flex-col gap-0.5">
         {groups.map((group) => (
           <div key={group.label} className="flex flex-col gap-0.5">
