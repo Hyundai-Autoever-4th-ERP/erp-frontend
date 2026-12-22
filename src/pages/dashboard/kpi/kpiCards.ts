@@ -105,7 +105,7 @@ export const KPI_CARDS: KpiCardDef[] = [
   {
     key: 'approvedSales',
     domain: 'sales',
-    label: '출고 대기 발주',
+    label: '출고 대기 중인 발주',
     value: (data) => data.sales?.approved,
     sub: () => '승인 완료, 출고 전',
     tone: (data) => (data.sales?.approved ? 'blue' : undefined),
