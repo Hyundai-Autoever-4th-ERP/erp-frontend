@@ -4,8 +4,9 @@ import { Icon } from '../icon/Icon'
 type ModalProps = {
   open: boolean
   /**
-   * 닫기 버튼, Esc 키, 바깥 어두운 곳을 눌렀을 때 닫을지 말지는 화면이 정함
-   * 넘기지 않으면 닫을 수 없는 모달 (닫기 버튼이 없고 Esc, 바깥 클릭도 무시)
+   * 닫기 버튼, Esc 키를 눌렀을 때 닫을지 말지는 화면이 정함
+   * 넘기지 않으면 닫을 수 없는 모달 (닫기 버튼이 없고 Esc도 무시)
+   * 바깥 어두운 곳을 눌러서는 닫히지 않음 (입력하다 실수로 눌러 내용이 사라지지 않게)
    */
   onClose?: () => void
   title: string
@@ -60,10 +61,6 @@ export function Modal({
       // 아직 열려 있어야 하면 다시 엶
       onClose={() => {
         if (open) dialogRef.current?.showModal()
-      }}
-      // 모달 바깥을 누르면 dialog 자신이 늘림, 안쪽 누르면 안쪽 요소가 눌림
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose?.()
       }}
       style={{ width }}
       className="m-auto max-h-[calc(100vh-32px)] max-w-[calc(100vw-32px)] overflow-hidden rounded-modal bg-card p-0 shadow-lg backdrop:bg-ink/45"
