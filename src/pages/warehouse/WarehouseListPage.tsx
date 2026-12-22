@@ -232,6 +232,7 @@ export function WarehouseListPage() {
             page={page}
             pageSize={pageSize}
             total={filtered.length}
+            loading={isPending}
             onPageChange={params.setPage}
             onPageSizeChange={params.setPageSize}
           />

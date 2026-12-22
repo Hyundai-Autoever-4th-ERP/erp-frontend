@@ -11,6 +11,8 @@ type PaginationProps = {
   /** 없으면 쪽당 개수 선택을 숨긴다 */
   onPageSizeChange?: (pageSize: number) => void
   pageSizeOptions?: number[]
+  /** 처음 불러오는 중: 건수를 아직 모르니 "총 0건"을 잠깐 보이지 않게 아예 그리지 않음 */
+  loading?: boolean
 }
 
 const NAV_BUTTON =
@@ -27,7 +29,9 @@ export function Pagination({
   onPageChange,
   onPageSizeChange,
   pageSizeOptions = [20, 50, 100],
+  loading = false,
 }: PaginationProps) {
+  if (loading) return null
   const pageCount = Math.max(1, Math.ceil(total / pageSize))
 
   return (

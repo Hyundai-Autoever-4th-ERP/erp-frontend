@@ -305,6 +305,7 @@ export function PurchaseOrderListPage() {
             page={params.page}
             pageSize={params.pageSize}
             total={data?.totalElements ?? 0}
+            loading={isPending}
             onPageChange={params.setPage}
             onPageSizeChange={params.setPageSize}
           />
