@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
 import { Button } from '../button/Button'
-import { DropdownMenu, type TriggerProps } from '../dropdown-menu/DropdownMenu'
+import type { TriggerProps } from '../dropdown-menu/DropdownMenu'
 import { Icon } from '../icon/Icon'
 import { MultiFilter, type MultiFilterItem } from './MultiFilter'
+import { OptionMenu, type FilterOption } from './OptionMenu'
 
-export type FilterOption = { value: string; label: string }
+export type { FilterOption }
 
 export type FilterItem = {
   key: string
@@ -122,18 +123,15 @@ export function FilterBar({
   )
 }
 
-// 필터 하나: 누르면 값 목록이 펼쳐진다
+// 필터 하나: 누르면 값 목록이 펼쳐지고, 고르면 바로 적용하고 닫힘 (모양은 OptionMenu 공통)
 function FilterButton({ filter }: { filter: FilterItem }) {
   return (
-    <DropdownMenu
+    <OptionMenu
+      label={filter.label}
+      options={filter.options}
+      isSelected={(option) => option.label === filter.value}
+      onSelect={filter.onSelect}
       trigger={(props) => <FilterTrigger filter={filter} {...props} />}
-      items={filter.options.map((option) => ({
-        key: option.value,
-        label: option.label,
-        icon: option.label === filter.value ? 'check' : undefined,
-        onSelect: () => filter.onSelect(option.value),
-      }))}
-      width={180}
     />
   )
 }

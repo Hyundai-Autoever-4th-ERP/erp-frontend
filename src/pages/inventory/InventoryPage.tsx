@@ -30,10 +30,10 @@ import { useSessionStore } from '@/shared/session/sessionStore'
 import { Badge } from '@/shared/ui/badge/Badge'
 import { Button } from '@/shared/ui/button/Button'
 import { FilterBar } from '@/shared/ui/filter-bar/FilterBar'
+import { SortMenu } from '@/shared/ui/filter-bar/SortMenu'
 import { KpiCard } from '@/shared/ui/kpi-card/KpiCard'
 import { PageHeader } from '@/shared/ui/page-header/PageHeader'
 import { Pagination } from '@/shared/ui/pagination/Pagination'
-import { Select } from '@/shared/ui/select/Select'
 import { StateView } from '@/shared/ui/state-view/StateView'
 import {
   Table,
@@ -362,14 +362,11 @@ export function InventoryPage() {
         ]}
         onResetAll={resetFilters}
         right={
-          <div className="w-48">
-            <Select
-              aria-label="정렬"
-              options={sortOptions}
-              value={sortValue}
-              onChange={(value) => changeSort(value || undefined)}
-            />
-          </div>
+          <SortMenu
+            options={sortOptions}
+            value={sortValue}
+            onChange={(value) => changeSort(value || undefined)}
+          />
         }
       />
 

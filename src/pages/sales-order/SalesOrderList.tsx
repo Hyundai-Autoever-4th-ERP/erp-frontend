@@ -35,11 +35,11 @@ import {
   type DropdownItem,
 } from '@/shared/ui/dropdown-menu/DropdownMenu'
 import { FilterBar } from '@/shared/ui/filter-bar/FilterBar'
+import { SortMenu } from '@/shared/ui/filter-bar/SortMenu'
 import { Icon } from '@/shared/ui/icon/Icon'
 import { KpiCard } from '@/shared/ui/kpi-card/KpiCard'
 import { PageHeader } from '@/shared/ui/page-header/PageHeader'
 import { Pagination } from '@/shared/ui/pagination/Pagination'
-import { Select } from '@/shared/ui/select/Select'
 import { StateView } from '@/shared/ui/state-view/StateView'
 import {
   Table,
@@ -606,14 +606,11 @@ export function SalesOrderList({ scope }: { scope: SalesOrderListScope }) {
               onFromChange={period.changeFrom}
               onToChange={period.changeTo}
             />
-            <div className="w-44">
-              <Select
-                aria-label="정렬"
-                options={sortOptions}
-                value={sortValue}
-                onChange={(value) => changeSort(value || undefined)}
-              />
-            </div>
+            <SortMenu
+              options={sortOptions}
+              value={sortValue}
+              onChange={(value) => changeSort(value || undefined)}
+            />
           </div>
         }
       />
