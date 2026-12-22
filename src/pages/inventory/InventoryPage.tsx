@@ -94,6 +94,7 @@ const COLUMNS: TableColumn<Stock>[] = [
   {
     key: 'ITEM_NAME',
     header: '부품명',
+    width: 180,
     sortable: true,
     render: (stock) => (
       <span className="block truncate" title={stock.itemName ?? undefined}>
@@ -109,7 +110,10 @@ const COLUMNS: TableColumn<Stock>[] = [
     render: (stock) => (
       <div className="flex flex-col">
         <span className="truncate">{stock.warehouseName}</span>
-        <span className="text-caption text-ter">{stock.warehouseCode}</span>
+        {/* 표가 좁아져도 코드는 한 줄로 (부품명 칸이 대신 줄어듦) */}
+        <span className="text-caption whitespace-nowrap text-ter">
+          {stock.warehouseCode}
+        </span>
       </div>
     ),
   },

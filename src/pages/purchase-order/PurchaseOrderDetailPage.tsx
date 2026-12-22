@@ -137,6 +137,7 @@ export function PurchaseOrderDetailPage() {
     {
       key: 'name',
       header: '부품명',
+      width: 220,
       render: (line) => line.name,
       footer: '합계 (부가세 별도)',
     },

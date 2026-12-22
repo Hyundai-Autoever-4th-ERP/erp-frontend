@@ -7,7 +7,10 @@ export type TableSort = { key: string; direction: SortDirection }
 export type TableColumn<T> = {
   key: string
   header: ReactNode
-  /** px 비우면 남는 너비를 나눠 가짐 (부품명처럼 긴 열) */
+  /**
+   * px, 열의 기본 너비. 표가 이보다 넓으면 남는 폭을 너비 비율대로 모든 열이 나눠 가짐
+   * - 비우면 남는 폭을 그 열이 혼자 다 받아 넓은 화면에서 한 열만 크게 벌어지므로 되도록 채움
+   */
   width?: number
   /** 숫자 열은 right: 오른쪽 정렬과 같은 너비 숫자 (tabular-nums) */
   align?: 'left' | 'right'
@@ -52,8 +55,11 @@ const ROW_TONE_CLASS: Record<RowTone, string> = {
   dim: 'text-ter',
 }
 
-// 셀 여백: 열 사이 12px(양쪽 6px씩), 표 양 끝 16px
-const CELL = 'px-1.5 first:pl-4 last:pr-4'
+// 셀 여백: 열 사이 20px(양쪽 10px씩), 표 양 끝 16px
+// (QA: 12px일 때 오른쪽 정렬 숫자와 다음 열 글자, 배지가 붙어 보여 넓힘)
+const CELL = 'px-2.5 first:pl-4 last:pr-4'
+// 열 너비(width)는 예전 여백(양쪽 6px) 기준으로 정해 둔 값이라, 넓어진 여백만큼 더해 글자 자리를 그대로 둠
+const WIDTH_EXTRA = 8
 
 /**
  * 목록 표
@@ -120,7 +126,9 @@ export function Table<T>({
             <col
               key={column.key}
               className={hideCol(column)}
-              style={column.width ? { width: column.width } : undefined}
+              style={
+                column.width ? { width: column.width + WIDTH_EXTRA } : undefined
+              }
             />
           ))}
         </colgroup>

@@ -18,7 +18,9 @@ export function AppLayout() {
       {/* min-w-0 : flex 자식의 기본값을 풀어 넓은 표가 들어와도 본문 밀리지 않고 표 */}
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar />
-        <main className="flex flex-col gap-4 px-7 pt-4.5 pb-10">
+        {/* 본문 최대 폭: 1440px 화면의 본문 폭(1208 = 1440 - 사이드바 232)에서 멈추고 가운데 정렬
+            (넓은 모니터나 축소한 브라우저에서 표의 한 열이 남는 폭을 다 받아 퍼져 보이던 문제) */}
+        <main className="mx-auto flex w-full max-w-[1208px] flex-col gap-4 px-7 pt-4.5 pb-10">
           <Outlet />
         </main>
       </div>

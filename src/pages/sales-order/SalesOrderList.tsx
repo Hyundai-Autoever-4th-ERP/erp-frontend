@@ -320,6 +320,7 @@ export function SalesOrderList({ scope }: { scope: SalesOrderListScope }) {
           {
             key: 'branch',
             header: '지점',
+            width: 140,
             render: (order: SalesOrderSummary) => (
               <TwoLine
                 main={branchName(order.branchCode)}

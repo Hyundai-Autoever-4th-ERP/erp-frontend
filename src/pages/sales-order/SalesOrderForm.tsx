@@ -171,6 +171,7 @@ export function SalesOrderForm({
     {
       key: 'item',
       header: '부품',
+      width: 240,
       render: (line) => (
         <div className="flex flex-col">
           <span>{line.name}</span>
