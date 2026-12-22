@@ -125,7 +125,12 @@ export function PurchaseOrderListPage() {
         <span className="font-medium text-blueD">{order.poNumber}</span>
       ),
     },
-    { key: 'vendor', header: '공급사', render: (order) => order.vendorName },
+    {
+      key: 'vendor',
+      header: '공급사',
+      width: 200,
+      render: (order) => order.vendorName,
+    },
     {
       key: 'lineCount',
       header: '품목 수',

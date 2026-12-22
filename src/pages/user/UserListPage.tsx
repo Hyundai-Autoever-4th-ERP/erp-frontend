@@ -121,6 +121,7 @@ export function UserListPage() {
     {
       key: 'name',
       header: '이름',
+      width: 120,
       sortable: true,
       render: (user) => <span className="truncate">{user.name}</span>,
     },

@@ -7,7 +7,10 @@ export type TableSort = { key: string; direction: SortDirection }
 export type TableColumn<T> = {
   key: string
   header: ReactNode
-  /** px 비우면 남는 너비를 나눠 가짐 (부품명처럼 긴 열) */
+  /**
+   * px, 열의 기본 너비. 표가 이보다 넓으면 남는 폭을 너비 비율대로 모든 열이 나눠 가짐
+   * - 비우면 남는 폭을 그 열이 혼자 다 받아 넓은 화면에서 한 열만 크게 벌어지므로 되도록 채움
+   */
   width?: number
   /** 숫자 열은 right: 오른쪽 정렬과 같은 너비 숫자 (tabular-nums) */
   align?: 'left' | 'right'

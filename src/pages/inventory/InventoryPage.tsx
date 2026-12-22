@@ -94,6 +94,7 @@ const COLUMNS: TableColumn<Stock>[] = [
   {
     key: 'ITEM_NAME',
     header: '부품명',
+    width: 180,
     sortable: true,
     render: (stock) => (
       <span className="block truncate" title={stock.itemName ?? undefined}>

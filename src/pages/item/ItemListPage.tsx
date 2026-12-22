@@ -42,7 +42,7 @@ const CATEGORY_OPTIONS = ITEM_CATEGORIES.map((category) => ({
 
 const COLUMNS: TableColumn<Item>[] = [
   { key: 'sku', header: 'SKU', width: 160, render: (item) => item.sku },
-  { key: 'name', header: '부품명', render: (item) => item.name },
+  { key: 'name', header: '부품명', width: 240, render: (item) => item.name },
   {
     key: 'category',
     header: '분류',

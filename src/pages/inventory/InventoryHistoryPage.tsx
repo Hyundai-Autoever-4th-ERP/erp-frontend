@@ -139,6 +139,7 @@ const COLUMNS: TableColumn<Movement>[] = [
   {
     key: 'SKU',
     header: '부품',
+    width: 200,
     sortable: true,
     // 이름 위, 코드 아래 (정렬은 코드 순)
     render: (movement) => (
