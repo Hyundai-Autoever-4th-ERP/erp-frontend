@@ -22,19 +22,18 @@ import { FilterBar } from '@/shared/ui/filter-bar/FilterBar'
 import { KpiCard } from '@/shared/ui/kpi-card/KpiCard'
 import { PageHeader } from '@/shared/ui/page-header/PageHeader'
 import { Pagination } from '@/shared/ui/pagination/Pagination'
-import { SegmentedTabs } from '@/shared/ui/segmented-tabs/SegmentedTabs'
 import { StateView } from '@/shared/ui/state-view/StateView'
 import { Table, type TableColumn } from '@/shared/ui/table/Table'
 import { useLocation, useNavigate } from 'react-router'
-const STATUS_TABS = [
-  'ALL',
+// 상태 선택지 순서 (흐름 순), 고르지 않으면 전체
+// 서버가 상태를 하나만 받아서 하나만 고름 (여러 개를 받게 되면 MultiFilter로 바꿈)
+const STATUSES = [
   'DRAFT',
   'CONFIRMED',
   'RECEIVING',
   'RECEIVED',
   'CANCELLED',
-] as const satisfies readonly ('ALL' | PurchaseOrderStatus)[]
-type StatusTab = (typeof STATUS_TABS)[number]
+] as const satisfies readonly PurchaseOrderStatus[]
 
 // 작성일 기간 필터 (값은 개월 수)
 const PERIOD_OPTIONS = [
@@ -73,7 +72,7 @@ export function PurchaseOrderListPage() {
   const location = useLocation()
   // 검색 조건은 주소에 둠 (뒤로 가기, 새로고침해도 유지)
   const params = useListParams()
-  const tab = oneOf(params.get('status'), STATUS_TABS) ?? 'ALL'
+  const status = oneOf(params.get('status'), STATUSES)
   const vendorCode = params.get('vendor')
   // 기간 필터 (개월 수 문자열, 없으면 전체 기간)
   const period = oneOf(
@@ -84,7 +83,7 @@ export function PurchaseOrderListPage() {
   const todayString = today()
 
   const { data, isPending, isError, refetch, isFetching } = usePurchaseOrders({
-    status: tab === 'ALL' ? undefined : tab,
+    status,
     vendorCode,
     from: range?.from,
     to: range?.to,
@@ -100,7 +99,22 @@ export function PurchaseOrderListPage() {
     value: vendor.code,
     label: `${vendor.name} (${vendor.code})`,
   }))
+  // 상태 선택지에 건수를 붙임 (상태 조건만 뺀 나머지 조건의 건수)
   const counts = data?.statusCounts
+  const countOf: Record<PurchaseOrderStatus, number | undefined> = {
+    DRAFT: counts?.draft,
+    CONFIRMED: counts?.confirmed,
+    RECEIVING: counts?.receiving,
+    RECEIVED: counts?.received,
+    CANCELLED: counts?.cancelled,
+  }
+  const statusOptions = STATUSES.map((value) => ({
+    value,
+    label:
+      countOf[value] === undefined
+        ? PO_STATUS[value].label
+        : `${PO_STATUS[value].label} (${formatNumber(countOf[value])})`,
+  }))
 
   const columns: TableColumn<PurchaseOrderSummary>[] = [
     {
@@ -158,9 +172,9 @@ export function PurchaseOrderListPage() {
     },
   ]
 
-  // 조건이 바뀌면 첫 쪽부터 다시 봄 (기본값인 전체 탭은 주소에서 뺌)
-  const changeTab = (value: StatusTab) =>
-    params.update({ status: value === 'ALL' ? undefined : value })
+  // 조건이 바뀌면 첫 쪽부터 다시 봄 (고르지 않은 전체는 주소에서 뺌)
+  const changeStatus = (value?: string) =>
+    params.update({ status: oneOf(value, STATUSES) })
   const changeVendor = (value?: string) => params.update({ vendor: value })
   const changePeriod = (value?: string) => params.update({ period: value })
 
@@ -210,7 +224,7 @@ export function PurchaseOrderListPage() {
           value={summary.data?.draft}
           sub="확정 전 임시 저장"
         />
-        {/* 아래 탭의 "전체" (취소 포함)와 헷갈리지 않게 이름을 다르게 */}
+        {/* 상태를 고르지 않은 전체 (취소 포함)와 헷갈리지 않게 이름을 다르게 */}
         <KpiCard
           label="취소 제외"
           value={summary.data?.activeTotal}
@@ -218,52 +232,43 @@ export function PurchaseOrderListPage() {
         />
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <SegmentedTabs
-          items={[
-            { value: 'ALL', label: '전체', count: counts?.all },
-            { value: 'DRAFT', label: '작성 중', count: counts?.draft },
-            { value: 'CONFIRMED', label: '확정', count: counts?.confirmed },
-            {
-              value: 'RECEIVING',
-              label: '입고 처리 중',
-              count: counts?.receiving,
-            },
-            { value: 'RECEIVED', label: '입고 완료', count: counts?.received },
-            { value: 'CANCELLED', label: '취소', count: counts?.cancelled },
-          ]}
-          value={tab}
-          onChange={changeTab}
-        />
-        <FilterBar
-          search={{
-            value: params.keyword,
-            onChange: params.setKeyword,
-            placeholder: '번호 또는 공급사 검색',
-          }}
-          filters={[
-            {
-              key: 'vendor',
-              label: '공급사',
-              value: vendorOptions.find((option) => option.value === vendorCode)
-                ?.label,
-              options: vendorOptions,
-              onSelect: changeVendor,
-              onClear: () => changeVendor(undefined),
-            },
-            {
-              key: 'period',
-              label: '기간',
-              value: PERIOD_OPTIONS.find((option) => option.value === period)
-                ?.label,
-              options: PERIOD_OPTIONS,
-              onSelect: changePeriod,
-              onClear: () => changePeriod(undefined),
-            },
-          ]}
-          onResetAll={() => params.reset(['vendor', 'period'])}
-        />
-      </div>
+      <FilterBar
+        search={{
+          value: params.keyword,
+          onChange: params.setKeyword,
+          placeholder: '번호 또는 공급사 검색',
+        }}
+        filters={[
+          {
+            key: 'status',
+            label: '상태',
+            value: statusOptions.find((option) => option.value === status)
+              ?.label,
+            options: statusOptions,
+            onSelect: changeStatus,
+            onClear: () => changeStatus(undefined),
+          },
+          {
+            key: 'vendor',
+            label: '공급사',
+            value: vendorOptions.find((option) => option.value === vendorCode)
+              ?.label,
+            options: vendorOptions,
+            onSelect: changeVendor,
+            onClear: () => changeVendor(undefined),
+          },
+          {
+            key: 'period',
+            label: '기간',
+            value: PERIOD_OPTIONS.find((option) => option.value === period)
+              ?.label,
+            options: PERIOD_OPTIONS,
+            onSelect: changePeriod,
+            onClear: () => changePeriod(undefined),
+          },
+        ]}
+        onResetAll={() => params.reset(['status', 'vendor', 'period'])}
+      />
 
       {isError ? (
         <StateView
