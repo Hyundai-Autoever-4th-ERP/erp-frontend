@@ -48,8 +48,8 @@ export function SalesOrderShipPage() {
   const [error, setError] = useState<string>()
   // 재고 처리 결과를 받지 못해 출고 대기로 남은 경우 (다시 출고 안내)
   const [unknown, setUnknown] = useState(false)
-  // 출고 정보 (출고 일자는 기본 오늘)
-  const [shippedDate, setShippedDate] = useState(today())
+  // 출고 정보 (출고 일자는 출고 처리하는 날로 고정, 서버 허용 범위인 승인일부터 오늘까지 안에 늘 들어감)
+  const shippedDate = today()
   const [trackingNumber, setTrackingNumber] = useState('')
   const [shipMemo, setShipMemo] = useState('')
 
@@ -179,19 +179,10 @@ export function SalesOrderShipPage() {
   ]
     .filter(Boolean)
     .join(', ')
-  // 출고 일자는 승인일부터 오늘까지 (서버도 같은 범위)
-  const approvedDate = order.approvedAt?.slice(0, 10)
-  const dateError =
-    shippedDate === ''
-      ? '출고 일자를 고르세요.'
-      : shippedDate > today()
-        ? '오늘 이후 날짜는 고를 수 없습니다.'
-        : approvedDate && shippedDate < approvedDate
-          ? `승인일(${approvedDate}) 전 날짜는 고를 수 없습니다.`
-          : undefined
+
   // 본사 취소를 시작한 요청서는 출고할 수 없음 (재고 해제 결과를 기다리는 중)
   const blocked = order.hqCancelStarted
-  const canSubmit = !dateError && !blocked
+  const canSubmit = !blocked
 
   // 출고 후 남는 수량이 음수인 품목 (예약이 있어 보통은 없음, 재고가 다른 이유로 줄었을 때)
   const shortLines = order.lines.filter((line) => {
@@ -399,29 +390,15 @@ export function SalesOrderShipPage() {
 
       <Card
         title="출고 정보"
-        right="출고 일자는 실제 출고한 날, 출고 시각은 확정을 누른 시각으로 따로 기록"
+        right="출고 일자는 출고 처리한 날, 출고 시각은 확정을 누른 시각으로 기록"
       >
         <div className="grid grid-cols-2 gap-4">
+          {/* 출고 처리한 날로 고정 (QA: 고를 수 있는 날이 오늘뿐인 경우가 많아 헷갈림) */}
           <FormField
             label="출고 일자"
-            required
-            help={
-              approvedDate
-                ? `승인일(${approvedDate})부터 오늘까지 고를 수 있습니다.`
-                : '오늘 이전 날짜만 고를 수 있습니다.'
-            }
-            message={dateError ? { tone: 'error', text: dateError } : undefined}
+            help="출고 처리한 날(오늘)로 기록됩니다."
           >
-            <Input
-              type="date"
-              value={shippedDate}
-              min={approvedDate}
-              max={today()}
-              onChange={(event) => {
-                setShippedDate(event.target.value)
-                setError(undefined)
-              }}
-            />
+            <Input icon="calendar" value={shippedDate} disabled />
           </FormField>
           <FormField label="송장번호" help="선택 입력, 운송사 추적용">
             <Input
