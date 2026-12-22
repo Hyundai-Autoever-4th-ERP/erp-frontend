@@ -96,7 +96,7 @@ export const KPI_CARDS: KpiCardDef[] = [
   {
     key: 'requestedSales',
     domain: 'sales',
-    label: '승인 대기 발주',
+    label: '승인 대기 중인 발주',
     value: (data) => data.sales?.requested,
     sub: () => '본사 검토가 필요한 요청',
     tone: (data) => (data.sales?.requested ? 'blue' : undefined),
