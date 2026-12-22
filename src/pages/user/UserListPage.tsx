@@ -346,6 +346,7 @@ export function UserListPage() {
             pageSize={params.pageSize}
             pageSizeOptions={params.pageSizes}
             total={data?.totalElements ?? 0}
+            loading={isPending}
             onPageChange={params.setPage}
             onPageSizeChange={params.setPageSize}
           />
