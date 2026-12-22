@@ -36,7 +36,39 @@ const COLUMNS: TableColumn<VendorSummary>[] = [
     width: 120,
     render: (vendor) => vendor.code,
   },
-  { key: 'name', header: '공급사명', render: (vendor) => vendor.name },
+  {
+    key: 'name',
+    header: '공급사명',
+    width: 200,
+    render: (vendor) => vendor.name,
+  },
+  {
+    key: 'contactPerson',
+    header: '담당자',
+    width: 100,
+    render: (vendor) => vendor.contactPerson || '-',
+  },
+  {
+    key: 'phone',
+    header: '연락처',
+    width: 130,
+    render: (vendor) => vendor.phone || '-',
+  },
+  {
+    key: 'address',
+    header: '주소',
+    width: 260,
+    // 긴 주소는 한 줄로 자르고 마우스를 올리면 전체
+    // (w-0 min-w-full: 주소 길이가 열을 넓히지 않고 정해진 칸 폭에서 잘리게)
+    render: (vendor) =>
+      vendor.address ? (
+        <span className="block w-0 min-w-full truncate" title={vendor.address}>
+          {vendor.address}
+        </span>
+      ) : (
+        '-'
+      ),
+  },
   {
     key: 'active',
     header: '상태',
