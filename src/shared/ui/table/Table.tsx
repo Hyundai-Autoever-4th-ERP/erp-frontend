@@ -52,8 +52,11 @@ const ROW_TONE_CLASS: Record<RowTone, string> = {
   dim: 'text-ter',
 }
 
-// 셀 여백: 열 사이 12px(양쪽 6px씩), 표 양 끝 16px
-const CELL = 'px-1.5 first:pl-4 last:pr-4'
+// 셀 여백: 열 사이 20px(양쪽 10px씩), 표 양 끝 16px
+// (QA: 12px일 때 오른쪽 정렬 숫자와 다음 열 글자, 배지가 붙어 보여 넓힘)
+const CELL = 'px-2.5 first:pl-4 last:pr-4'
+// 열 너비(width)는 예전 여백(양쪽 6px) 기준으로 정해 둔 값이라, 넓어진 여백만큼 더해 글자 자리를 그대로 둠
+const WIDTH_EXTRA = 8
 
 /**
  * 목록 표
@@ -120,7 +123,9 @@ export function Table<T>({
             <col
               key={column.key}
               className={hideCol(column)}
-              style={column.width ? { width: column.width } : undefined}
+              style={
+                column.width ? { width: column.width + WIDTH_EXTRA } : undefined
+              }
             />
           ))}
         </colgroup>
