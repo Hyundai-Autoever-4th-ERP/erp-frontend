@@ -3,6 +3,10 @@ export type VendorSummary = {
   /** VD- + 숫자 3자리 (예: VD-001), 등록 후 변경 불가 */
   code: string
   name: string
+  /** 담당자, 연락처, 주소는 비어 있을 수 있음 (null) */
+  contactPerson: string | null
+  phone: string | null
+  address: string | null
   /** false면 거래 중단 (비활성) */
   active: boolean
 }
@@ -27,12 +31,8 @@ export type VendorListParams = {
   size: number
 }
 
-/** 공급사 상세 (erp-procurement VendorDetailResponse) */
-export type Vendor = VendorSummary & {
-  contactPerson: string | null
-  phone: string | null
-  address: string | null
-}
+/** 공급사 상세 (erp-procurement VendorDetailResponse, 지금은 목록 한 줄과 항목이 같음) */
+export type Vendor = VendorSummary
 
 /** 공급사 등록 요청 (POST /api/v1/vendors, 새 공급사는 항상 활성) */
 export type CreateVendorInput = {
