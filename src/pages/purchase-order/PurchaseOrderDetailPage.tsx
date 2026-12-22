@@ -124,6 +124,8 @@ export function PurchaseOrderDetailPage() {
   const canReceive =
     (order.status === 'CONFIRMED' || order.status === 'RECEIVING') &&
     canReceivePurchaseOrders(role)
+  // 취소 옆에 다른 버튼(수정, 확정, 입고 처리)이 있으면 구분선으로 떼어 잘못 누르지 않게
+  const hasMainActions = isDraft || canReceive
   // 단위가 다른 수량은 더하지 않고 단위마다 따로 셈 (단위를 아직 못 불러왔으면 숫자만)
   const quantityTotals = formatQuantityByUnit(
     order.lines.map((line) => ({
@@ -199,9 +201,14 @@ export function PurchaseOrderDetailPage() {
         actions={
           <>
             {canCancel && (
-              <Button variant="danger" onClick={() => setCancelling(true)}>
-                구매주문 취소
-              </Button>
+              <>
+                <Button variant="danger" onClick={() => setCancelling(true)}>
+                  구매주문 취소
+                </Button>
+                {hasMainActions && (
+                  <span aria-hidden="true" className="mx-2 h-6 w-px bg-line" />
+                )}
+              </>
             )}
             {isDraft && (
               <>
