@@ -213,11 +213,17 @@ export function PurchaseOrderListPage() {
 
       {/* 검색 조건과 관계없는 전체 현황 */}
       <div className="grid grid-cols-4 gap-3">
+        {/* 순서: 전체 → 작성 중 → 확정 → 납기 지연 (일이 진행되는 순서, 주의할 지연은 끝에) */}
+        {/* 상태를 고르지 않은 전체 (취소 포함)와 헷갈리지 않게 이름을 다르게 */}
         <KpiCard
-          label="납기 지연"
-          value={summary.data?.delayed}
-          sub="확정 후 납기 희망일 경과"
-          tone={summary.data?.delayed ? 'red' : undefined}
+          label="취소 제외"
+          value={summary.data?.activeTotal}
+          sub="작성 중부터 입고 완료까지"
+        />
+        <KpiCard
+          label="작성 중"
+          value={summary.data?.draft}
+          sub="확정 전 임시 저장"
         />
         <KpiCard
           label="확정 (입고 대기)"
@@ -225,15 +231,10 @@ export function PurchaseOrderListPage() {
           sub="공급사에 보낸 주문"
         />
         <KpiCard
-          label="작성 중"
-          value={summary.data?.draft}
-          sub="확정 전 임시 저장"
-        />
-        {/* 상태를 고르지 않은 전체 (취소 포함)와 헷갈리지 않게 이름을 다르게 */}
-        <KpiCard
-          label="취소 제외"
-          value={summary.data?.activeTotal}
-          sub="작성 중부터 입고 완료까지"
+          label="납기 지연"
+          value={summary.data?.delayed}
+          sub="확정 후 납기 희망일 경과"
+          tone={summary.data?.delayed ? 'red' : undefined}
         />
       </div>
 
