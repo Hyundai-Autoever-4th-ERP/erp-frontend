@@ -20,6 +20,8 @@ import {
 
 // 품목은 1~100개 (서버 규칙)
 const MAX_LINES = 100
+// 수량 칸 최대 (6자리)
+const MAX_QUANTITY = 999999
 
 type Option = { value: string; label: string }
 
@@ -55,9 +57,21 @@ export function PurchaseOrderForm({
   const change = (changes: Partial<PurchaseOrderFormValues>) =>
     onChange({ ...values, ...changes })
 
-  // 같은 부품은 한 줄만 (검색 목록에 "추가됨"으로 막혀 있음, 수량은 표에서 고침)
+  // 같은 부품을 다시 고르면 새 줄 대신 수량을 1 더함 (수량 칸 6자리까지)
   const addItem = (item: Item) => {
-    if (lines.some((line) => line.sku === item.sku)) return
+    if (lines.some((line) => line.sku === item.sku)) {
+      change({
+        lines: lines.map((line) =>
+          line.sku === item.sku
+            ? {
+                ...line,
+                quantity: String(Math.min(quantityOf(line) + 1, MAX_QUANTITY)),
+              }
+            : line,
+        ),
+      })
+      return
+    }
     if (lines.length >= MAX_LINES) return
     change({
       lines: [
@@ -222,30 +236,36 @@ export function PurchaseOrderForm({
         </FormField>
       </Card>
 
-      <Card title="주문 품목" right="단가는 작성 시점의 단가로 고정됩니다.">
+      {/* 검색 칸은 제목 옆에 고정 (품목이 늘어도 자리가 그대로) */}
+      <Card
+        title="주문 품목"
+        right={
+          <div className="w-96 max-w-full">
+            <ItemPicker
+              onPick={addItem}
+              keepOpen
+              addedQuantities={Object.fromEntries(
+                lines.map((line) => [line.sku, quantityOf(line)]),
+              )}
+            />
+          </div>
+        }
+      >
         <Table
           columns={columns}
           rows={lines}
           rowKey={(line) => line.sku}
-          empty="아래에서 부품을 검색해 추가하세요."
+          empty="위 검색 칸에서 부품을 찾아 추가하세요."
         />
         {linesError && (
           <p className="text-caption text-red-fg" role="alert">
             {linesError}
           </p>
         )}
-        <div className="w-105 max-w-full">
-          {/* 고른 뒤에도 목록이 열려 있어 여러 부품을 이어서 추가 */}
-          <ItemPicker
-            onPick={addItem}
-            keepOpen
-            addedSkus={lines.map((line) => line.sku)}
-          />
-        </div>
         <p className="text-caption text-sub">
-          부품을 고른 뒤에도 목록이 열려 있어 이어서 고를 수 있습니다. 이미 넣은
-          부품은 추가됨으로 표시되고, 수량은 표에서 고칩니다. 단위와 단가는
-          부품을 고르면 자동으로 채워집니다.
+          부품을 고른 뒤에도 목록이 열려 있어 이어서 고를 수 있고, 같은 부품을
+          다시 누르면 수량이 1씩 늘어납니다. 단위와 단가는 부품을 고르면
+          자동으로 채워지고, 단가는 작성 시점의 단가로 고정됩니다.
         </p>
       </Card>
     </>

@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useItemStock } from '@/features/inventory/api/stocks'
 import type { Item } from '@/features/item/model/types'
 import { ItemPicker } from '@/features/item/ui/ItemPicker'
@@ -28,6 +27,8 @@ const PRIORITY_OPTIONS = (['NORMAL', 'URGENT'] as const).map((value) => ({
   value,
   label: SO_PRIORITY_LABEL[value],
 }))
+// 수량 칸 최대 (6자리)
+const MAX_QUANTITY = 999999
 
 /**
  * 줄마다 내 지점 창고의 현재고, 안전재고 (재고 조회 API, 지점은 자기 창고만 받음)
@@ -119,24 +120,28 @@ export function SalesOrderForm({
   submitted,
 }: SalesOrderFormProps) {
   const { lines } = values
-  // 같은 부품을 다시 골랐거나 줄이 가득 찼을 때 검색 상자 아래 안내
-  const [pickNotice, setPickNotice] = useState<string>()
   const { quantities, totalAmount, urgentCount, dateError } = summarize(values)
   const full = lines.length >= MAX_LINES
 
   const change = (changes: Partial<SalesOrderFormValues>) =>
     onChange({ ...values, ...changes })
 
-  // 같은 발주에 같은 부품은 한 줄만 (워크북: 중복이면 경고하고 막음)
+  // 같은 발주에 같은 부품은 한 줄만, 다시 고르면 새 줄 대신 수량을 1 더함 (수량 칸 6자리까지)
   const addItem = (item: Item) => {
     if (lines.some((line) => line.sku === item.sku)) {
-      setPickNotice(
-        `${item.name} (${item.sku})는 이미 추가했습니다. 위 표에서 수량을 고치세요.`,
-      )
+      change({
+        lines: lines.map((line) =>
+          line.sku === item.sku
+            ? {
+                ...line,
+                quantity: String(Math.min(quantityOf(line) + 1, MAX_QUANTITY)),
+              }
+            : line,
+        ),
+      })
       return
     }
     if (full) return
-    setPickNotice(undefined)
     change({
       lines: [
         ...lines,
@@ -159,10 +164,8 @@ export function SalesOrderForm({
       ),
     })
 
-  const removeLine = (sku: string) => {
-    setPickNotice(undefined)
+  const removeLine = (sku: string) =>
     change({ lines: lines.filter((line) => line.sku !== sku) })
-  }
 
   const columns: TableColumn<SalesOrderDraftLine>[] = [
     {
@@ -303,9 +306,30 @@ export function SalesOrderForm({
         </FormField>
       </Card>
 
+      {/* 검색 칸은 제목 옆에 고정 (품목이 늘어도 자리가 그대로), 줄이 꽉 차면 안내로 바꿈 */}
       <Card
         title="요청 품목"
-        right={`${lines.length} / ${MAX_LINES}줄, 현재고와 안전재고는 우리 지점 창고 기준`}
+        badges={
+          <span className="text-caption text-sub tabular-nums">
+            {lines.length} / {MAX_LINES}줄
+          </span>
+        }
+        right={
+          full ? (
+            `${MAX_LINES}개 품목까지 요청할 수 있습니다.`
+          ) : (
+            <div className="w-96 max-w-full">
+              <ItemPicker
+                onPick={addItem}
+                placeholder="부품명 또는 부품코드로 검색해 추가"
+                keepOpen
+                addedQuantities={Object.fromEntries(
+                  lines.map((line) => [line.sku, quantityOf(line)]),
+                )}
+              />
+            </div>
+          )
+        }
       >
         {submitted && lines.length === 0 && (
           <Notice tone="danger">요청할 부품을 1개 이상 추가하세요.</Notice>
@@ -314,33 +338,18 @@ export function SalesOrderForm({
           columns={columns}
           rows={lines}
           rowKey={(line) => line.sku}
-          empty="아래에서 부품을 검색해 추가하세요."
+          empty="위 검색 칸에서 부품을 찾아 추가하세요."
         />
-        <div className="flex flex-col gap-1.5">
-          {full ? (
-            <p className="text-caption text-sub">
-              한 번에 {MAX_LINES}개 품목까지 요청할 수 있습니다. 나머지는 새
-              요청으로 작성하세요.
-            </p>
-          ) : (
-            <div className="w-105 max-w-full">
-              {/* 고른 뒤에도 목록이 열려 있어 여러 부품을 이어서 추가 */}
-              <ItemPicker
-                onPick={addItem}
-                placeholder="부품명 또는 부품코드로 검색해 추가"
-                keepOpen
-                addedSkus={lines.map((line) => line.sku)}
-              />
-            </div>
-          )}
-          {pickNotice && (
-            <p className="text-caption text-amber-fg">{pickNotice}</p>
-          )}
-        </div>
+        {full && (
+          <p className="text-caption text-sub">
+            한 번에 {MAX_LINES}개 품목까지 요청할 수 있습니다. 나머지는 새
+            요청으로 작성하세요.
+          </p>
+        )}
         <p className="text-caption text-sub">
-          부품을 고른 뒤에도 목록이 열려 있어 이어서 고를 수 있습니다. 같은
-          부품은 한 줄만 넣을 수 있습니다. 긴급 품목이 있으면 본사 목록에
-          긴급으로 표시됩니다.
+          부품을 고른 뒤에도 목록이 열려 있어 이어서 고를 수 있고, 같은 부품을
+          다시 누르면 수량이 1씩 늘어납니다. 현재고와 안전재고는 우리 지점 창고
+          기준이고, 긴급 품목이 있으면 본사 목록에 긴급으로 표시됩니다.
         </p>
       </Card>
 
