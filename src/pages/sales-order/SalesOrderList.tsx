@@ -239,9 +239,11 @@ export function SalesOrderList({ scope }: { scope: SalesOrderListScope }) {
     })
 
   // 액션 메뉴: 상태와 역할에 따라 (취소는 사유가 필요해서 상세 화면의 모달로)
-  const actionItems = (order: SalesOrderSummary): DropdownItem[] => {
+  const actionItems = (
+    order: SalesOrderSummary,
+  ): (DropdownItem | 'divider')[] => {
     const path = `/sales-orders/${encodeURIComponent(order.soNumber)}`
-    const items: DropdownItem[] = [
+    const items: (DropdownItem | 'divider')[] = [
       {
         key: 'detail',
         label: '상세 보기',
@@ -285,7 +287,8 @@ export function SalesOrderList({ scope }: { scope: SalesOrderListScope }) {
       order.status === 'APPROVED' &&
       canHqCancelSalesOrders(role)
     ) {
-      items.push({
+      // 취소는 위험 항목이라 구분선 아래 마지막에 둠
+      items.push('divider', {
         key: 'hqCancel',
         label: '취소',
         icon: 'ban',
@@ -410,25 +413,30 @@ export function SalesOrderList({ scope }: { scope: SalesOrderListScope }) {
       key: 'actions',
       header: '',
       width: 56,
-      render: (order) => (
-        <div onClick={stop} onKeyDown={stop}>
-          <DropdownMenu
-            align="end"
-            width={180}
-            trigger={(props) => (
-              <button
-                type="button"
-                {...props}
-                aria-label={`${order.soNumber} 작업`}
-                className="flex size-7 items-center justify-center rounded-badge text-sub hover:bg-fog hover:text-ink"
-              >
-                <Icon name="more" size={16} />
-              </button>
-            )}
-            items={actionItems(order)}
-          />
-        </div>
-      ),
+      render: (order) => {
+        const items = actionItems(order)
+        // 할 수 있는 일이 상세 보기뿐이면 메뉴를 그리지 않음 (행을 누르면 상세로 감)
+        if (items.length === 1) return null
+        return (
+          <div onClick={stop} onKeyDown={stop}>
+            <DropdownMenu
+              align="end"
+              width={180}
+              trigger={(props) => (
+                <button
+                  type="button"
+                  {...props}
+                  aria-label={`${order.soNumber} 작업`}
+                  className="flex size-7 items-center justify-center rounded-badge text-sub hover:bg-fog hover:text-ink"
+                >
+                  <Icon name="more" size={16} />
+                </button>
+              )}
+              items={items}
+            />
+          </div>
+        )
+      },
     },
   ]
 
