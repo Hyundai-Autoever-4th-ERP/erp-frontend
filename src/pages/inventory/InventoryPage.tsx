@@ -430,13 +430,21 @@ export function InventoryPage() {
           )}
         </div>
 
+        {/* 1440px보다 좁아 패널이 표 위에 뜰 때는 뒤를 옅게 흐려 구분, 흐린 곳을 누르면 닫힘 */}
+        {selected && (
+          <div
+            aria-hidden="true"
+            onClick={() => setSelected(undefined)}
+            className="fixed inset-0 z-20 bg-ink/20 min-[90rem]:hidden"
+          />
+        )}
         {/*
           상세 패널: 1440px 이상이면 표 옆에 붙고 (고르기 전에는 안내 자리), 그보다 좁으면 고른 뒤에만 오른쪽에 떠서 표 폭을 줄이지 않음
-          화면 높이를 넘으면 패널 안에서 스크롤, 부품이 바뀌면 새로 그려서 스크롤도 맨 위로
+           화면 높이를 넘으면 패널 본문만 스크롤 (제목과 아래 버튼은 고정), 부품이 바뀌면 새로 그려서 스크롤도 맨 위로
         */}
         <div
           key={selected?.sku ?? 'none'}
-          className={`w-95 shrink-0 overflow-y-auto rounded-card min-[90rem]:sticky min-[90rem]:top-4 min-[90rem]:block min-[90rem]:max-h-[calc(100dvh-7rem)] min-[90rem]:shadow-none ${selected ? 'fixed top-20 right-4 bottom-4 z-30 shadow-xl min-[90rem]:bottom-auto' : 'hidden'}`}
+          className={`w-95 shrink-0 flex-col rounded-card min-[90rem]:sticky min-[90rem]:top-4 min-[90rem]:flex min-[90rem]:max-h-[calc(100dvh-7rem)] min-[90rem]:shadow-none ${selected ? 'fixed top-20 right-4 z-30 flex max-h-[calc(100dvh-6rem)] shadow-xl' : 'hidden'}`}
         >
           <ItemStockPanel
             sku={selected?.sku}

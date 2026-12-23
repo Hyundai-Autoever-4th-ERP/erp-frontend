@@ -33,6 +33,7 @@ function SectionTitle({ children }: { children: ReactNode }) {
  * IV-01 재고 조회의 우측 부품 상세 패널
  * - 부품 정보, 창고별 재고 (조회 범위 안 창고만), 최근 이동 5건
  * - 다른 부품을 고르면 내용이 바뀌고 스크롤은 맨 위로 (화면이 key로 새로 그림)
+ * - 화면이 높이를 제한하면 본문만 스크롤 (제목과 아래 버튼은 고정, 스크롤바가 카드 모서리에 걸리지 않게)
  */
 export function ItemStockPanel({
   sku,
@@ -52,7 +53,7 @@ export function ItemStockPanel({
   }
 
   const header = (title: ReactNode, badges?: ReactNode) => (
-    <div className="flex items-start gap-2 border-b border-line px-5 py-4">
+    <div className="flex shrink-0 items-start gap-2 border-b border-line px-5 py-4">
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex items-center gap-1.5">
           <h2 className="truncate text-title-focus text-ink">{title}</h2>
@@ -110,13 +111,13 @@ export function ItemStockPanel({
   }
 
   return (
-    <aside className="flex flex-col rounded-card border border-line bg-card">
+    <aside className="flex min-h-0 flex-col rounded-card border border-line bg-card">
       {header(
         data.itemName ?? '이름 없는 부품',
         !data.active && <Badge tone="gray">비활성</Badge>,
       )}
 
-      <div className="flex flex-col gap-5 px-5 py-4">
+      <div className="flex min-h-0 flex-col gap-5 overflow-y-auto px-5 py-4">
         <div className="grid grid-cols-2 gap-3">
           <div className="flex flex-col gap-0.5 rounded-ctl bg-fog px-3 py-2.5">
             <span className="text-caption text-sub">현재고 합계</span>
@@ -218,7 +219,7 @@ export function ItemStockPanel({
       </div>
 
       {(actions || onAdjust) && (
-        <div className="flex flex-col gap-2 border-t border-line px-5 py-3">
+        <div className="flex shrink-0 flex-col gap-2 border-t border-line px-5 py-3">
           <div className="flex justify-end gap-2">
             {actions}
             {onAdjust && (
