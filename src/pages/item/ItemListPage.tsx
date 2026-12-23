@@ -8,7 +8,7 @@ import { Badge } from '@/shared/ui/badge/Badge'
 import { useState, type SyntheticEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { oneOf, useListParams } from '@/shared/lib/useListParams'
-import { useItems } from '@/features/item/api/items'
+import { useItemCounts, useItems } from '@/features/item/api/items'
 import { PageHeader } from '@/shared/ui/page-header/PageHeader'
 import { SegmentedTabs } from '@/shared/ui/segmented-tabs/SegmentedTabs'
 import { Button } from '@/shared/ui/button/Button'
@@ -97,6 +97,8 @@ export function ItemListPage() {
     page: params.page - 1,
     size: params.pageSize,
   })
+  // 탭 건수는 같은 검색어와 분류 기준 (공급사, 창고 탭과 같은 방식)
+  const counts = useItemCounts(params.query, category)
 
   // 상세로 이동 (수정 메뉴로 가면 상세가 수정 모드로 열림)
   const openDetail = (item: Item, edit = false) =>
@@ -199,9 +201,9 @@ export function ItemListPage() {
       <div className="flex flex-wrap items-center gap-3">
         <SegmentedTabs
           items={[
-            { value: 'ALL', label: '전체' },
-            { value: 'ACTIVE', label: '활성' },
-            { value: 'INACTIVE', label: '비활성' },
+            { value: 'ALL', label: '전체', count: counts.all },
+            { value: 'ACTIVE', label: '활성', count: counts.active },
+            { value: 'INACTIVE', label: '비활성', count: counts.inactive },
           ]}
           value={tab}
           onChange={changeTab}

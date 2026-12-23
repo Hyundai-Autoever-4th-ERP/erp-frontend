@@ -1,6 +1,7 @@
 import {
   keepPreviousData,
   useMutation,
+  useQueries,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
@@ -47,6 +48,26 @@ export function useItems(
     placeholderData: keepPreviousData,
     enabled,
   })
+}
+
+/**
+ * 상태 탭 건수 (전체, 활성, 비활성) - 같은 검색어와 분류로 한 건씩만 받아 totalElements를 씀
+ * - 목록과 같은 키 아래라 등록, 수정, 비활성화 뒤 함께 다시 불러옴
+ */
+export function useItemCounts(q?: string, category?: string) {
+  const results = useQueries({
+    queries: [undefined, true, false].map((active) => {
+      const params = { q, category, active, page: 0, size: 1 }
+      return {
+        queryKey: itemKeys.list(params),
+        queryFn: () => getItems(params),
+      }
+    }),
+  })
+  const [all, active, inactive] = results.map(
+    (result) => result.data?.totalElements,
+  )
+  return { all, active, inactive }
 }
 
 /**

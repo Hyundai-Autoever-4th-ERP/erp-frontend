@@ -298,6 +298,7 @@ function EditForm({
         </Button>
         <Button
           variant="primary"
+          icon="check"
           onClick={() => {
             if (check()) setConfirming(true)
           }}
