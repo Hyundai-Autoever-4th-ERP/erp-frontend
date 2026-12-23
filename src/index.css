@@ -50,10 +50,10 @@ html {
   --color-toastOk: #7ee2a8;
   --color-toastErr: #ff8a80;
 
-  /* 차트 */
-  --color-chart-in: #1e8bff;
-  --color-chart-out: #a9d0ff;
-  --color-chart-adj: #f0a640;
+  /* 차트: 입고는 늘어나는 초록, 출고는 기본 파랑, 조정은 늘거나 줄 수 있어 중립 회색 */
+  --color-chart-in: #16a34a;
+  --color-chart-out: #1e8bff;
+  --color-chart-adj: #8a8f98;
 
   /* 모서리 */
   --radius-badge: 6px;

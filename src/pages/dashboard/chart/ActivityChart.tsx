@@ -7,7 +7,7 @@ import { Button } from '@/shared/ui/button/Button'
 import { Card } from '@/shared/ui/card/Card'
 import { Notice } from '@/shared/ui/notice/Notice'
 
-// 막대 종류 (입출고는 파랑 계열, 조정은 주황)
+// 막대 종류 (입고 초록, 출고 파랑, 조정 회색)
 const SERIES: { type: MovementType; label: string; color: string }[] = [
   { type: 'INBOUND', label: '입고', color: 'bg-chart-in' },
   { type: 'OUTBOUND', label: '출고', color: 'bg-chart-out' },
