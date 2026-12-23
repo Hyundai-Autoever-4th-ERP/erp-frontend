@@ -1,5 +1,9 @@
 // PO-02 구매주문 작성, PO-03e 수정 화면이 함께 쓰는 입력 영역 (기본 정보, 주문 품목)
 
+import {
+  CurrentStockCell,
+  SafetyStockCell,
+} from '@/features/inventory/ui/WarehouseStockCells'
 import type { Item } from '@/features/item/model/types'
 import { ItemPicker } from '@/features/item/ui/ItemPicker'
 import { today } from '@/shared/lib/date'
@@ -136,6 +140,35 @@ export function PurchaseOrderForm({
         <span className="whitespace-nowrap">
           {formatQuantityByUnit(quantities)}
         </span>
+      ),
+    },
+    // 고른 입고 창고의 재고 (얼마나 주문할지 정할 때 참고, 창고를 고르기 전에는 -)
+    {
+      key: 'current',
+      header: '현재고',
+      width: 140,
+      align: 'right',
+      render: (line) => (
+        <CurrentStockCell
+          sku={line.sku}
+          unit={line.unit}
+          warehouseCode={values.warehouseCode}
+        />
+      ),
+    },
+    {
+      key: 'safety',
+      header: '안전재고',
+      width: 88,
+      // 좁은 화면에서는 숨김 (부족하면 현재고 칸에 부족 수량이 함께 보임)
+      hideBelow: 'xl',
+      align: 'right',
+      render: (line) => (
+        <SafetyStockCell
+          sku={line.sku}
+          unit={line.unit}
+          warehouseCode={values.warehouseCode}
+        />
       ),
     },
     {

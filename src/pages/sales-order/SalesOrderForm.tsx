@@ -1,8 +1,10 @@
-import { useItemStock } from '@/features/inventory/api/stocks'
+import {
+  CurrentStockCell,
+  SafetyStockCell,
+} from '@/features/inventory/ui/WarehouseStockCells'
 import type { Item } from '@/features/item/model/types'
 import { ItemPicker } from '@/features/item/ui/ItemPicker'
 import { SO_PRIORITY_LABEL } from '@/features/sales/model/labels'
-import { ApiError } from '@/shared/api/client'
 import { addDays, today } from '@/shared/lib/date'
 import { formatNumber, formatQuantityByUnit } from '@/shared/lib/format'
 import { Card } from '@/shared/ui/card/Card'
@@ -29,76 +31,6 @@ const PRIORITY_OPTIONS = (['NORMAL', 'URGENT'] as const).map((value) => ({
 }))
 // 수량 칸 최대 (6자리)
 const MAX_QUANTITY = 999999
-
-/**
- * 줄마다 내 지점 창고의 현재고, 안전재고 (재고 조회 API, 지점은 자기 창고만 받음)
- * - 이 창고에 재고가 없던 부품이면 0, 안전재고 0은 미설정
- */
-type BranchStock =
-  | { state: 'loading' }
-  | { state: 'failed' }
-  | { state: 'ready'; current: number; safety: number }
-
-function useBranchStock(sku: string, warehouseCode: string): BranchStock {
-  const { data, error, isPending } = useItemStock(sku)
-  const notFound = error instanceof ApiError && error.status === 404
-  const stock = data?.warehouses.find(
-    (warehouse) => warehouse.warehouseCode === warehouseCode,
-  )
-  if (isPending) return { state: 'loading' }
-  if (error && !notFound) return { state: 'failed' }
-  return {
-    state: 'ready',
-    current: stock?.currentStock ?? 0,
-    safety: stock?.safetyStock ?? 0,
-  }
-}
-
-function CurrentStockCell({
-  line,
-  warehouseCode,
-}: {
-  line: SalesOrderDraftLine
-  warehouseCode: string
-}) {
-  const stock = useBranchStock(line.sku, warehouseCode)
-  if (stock.state === 'loading') return <span className="text-ter">-</span>
-  if (stock.state === 'failed') {
-    return <span className="text-caption text-ter">불러오지 못함</span>
-  }
-  const short = stock.safety > 0 && stock.current < stock.safety
-  return (
-    <div className="flex flex-col items-end">
-      <span className={short ? 'font-medium text-red-fg' : undefined}>
-        {formatNumber(stock.current)} {line.unit}
-      </span>
-      {/* 안전재고보다 적으면 회복에 필요한 수량을 회색으로 안내 */}
-      {short && (
-        <span className="text-caption whitespace-nowrap text-sub">
-          안전재고까지 {formatNumber(stock.safety - stock.current)} 부족
-        </span>
-      )}
-    </div>
-  )
-}
-
-function SafetyStockCell({
-  line,
-  warehouseCode,
-}: {
-  line: SalesOrderDraftLine
-  warehouseCode: string
-}) {
-  const stock = useBranchStock(line.sku, warehouseCode)
-  if (stock.state !== 'ready' || stock.safety === 0) {
-    return <span className="text-ter">-</span>
-  }
-  return (
-    <span>
-      {formatNumber(stock.safety)} {line.unit}
-    </span>
-  )
-}
 
 type SalesOrderFormProps = {
   values: SalesOrderFormValues
@@ -216,7 +148,11 @@ export function SalesOrderForm({
       width: 140,
       align: 'right',
       render: (line) => (
-        <CurrentStockCell line={line} warehouseCode={warehouseCode} />
+        <CurrentStockCell
+          sku={line.sku}
+          unit={line.unit}
+          warehouseCode={warehouseCode}
+        />
       ),
     },
     {
@@ -225,7 +161,11 @@ export function SalesOrderForm({
       width: 88,
       align: 'right',
       render: (line) => (
-        <SafetyStockCell line={line} warehouseCode={warehouseCode} />
+        <SafetyStockCell
+          sku={line.sku}
+          unit={line.unit}
+          warehouseCode={warehouseCode}
+        />
       ),
     },
     {
