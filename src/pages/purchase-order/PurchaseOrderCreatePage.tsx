@@ -127,6 +127,7 @@ export function PurchaseOrderCreatePage() {
         </Button>
         <Button
           variant="primary"
+          icon="check"
           onClick={() => {
             if (check()) setConfirming(true)
           }}

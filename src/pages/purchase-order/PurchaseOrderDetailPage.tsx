@@ -202,7 +202,11 @@ export function PurchaseOrderDetailPage() {
           <>
             {canCancel && (
               <>
-                <Button variant="danger" onClick={() => setCancelling(true)}>
+                <Button
+                  variant="danger"
+                  icon="ban"
+                  onClick={() => setCancelling(true)}
+                >
                   구매주문 취소
                 </Button>
                 {hasMainActions && (
@@ -219,13 +223,21 @@ export function PurchaseOrderDetailPage() {
                 >
                   수정
                 </Button>
-                <Button variant="primary" onClick={() => setConfirming(true)}>
+                <Button
+                  variant="primary"
+                  icon="check"
+                  onClick={() => setConfirming(true)}
+                >
                   확정
                 </Button>
               </>
             )}
             {canReceive && (
-              <Button variant="primary" onClick={() => setReceiving(true)}>
+              <Button
+                variant="primary"
+                icon="inbox"
+                onClick={() => setReceiving(true)}
+              >
                 입고 처리
               </Button>
             )}
