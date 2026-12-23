@@ -188,6 +188,18 @@ export function UserListPage() {
                   icon: 'eye',
                   onSelect: () => openDetail(user),
                 },
+                {
+                  key: 'reset',
+                  label: '비밀번호 초기화',
+                  icon: 'key',
+                  disabled: isMe,
+                  description: isMe
+                    ? '본인 비밀번호는 마이페이지에서 바꿉니다.'
+                    : undefined,
+                  onSelect: () => setResetTarget(user),
+                },
+                // 정지는 위험 항목이라 구분선 아래 마지막에 둠
+                'divider',
                 user.userStatus === 'SUSPENDED'
                   ? {
                       key: 'activate',
@@ -206,16 +218,6 @@ export function UserListPage() {
                         : undefined,
                       onSelect: () => setStatusTarget(user),
                     },
-                {
-                  key: 'reset',
-                  label: '비밀번호 초기화',
-                  icon: 'key',
-                  disabled: isMe,
-                  description: isMe
-                    ? '본인 비밀번호는 마이페이지에서 바꿉니다.'
-                    : undefined,
-                  onSelect: () => setResetTarget(user),
-                },
               ]}
             />
           </div>

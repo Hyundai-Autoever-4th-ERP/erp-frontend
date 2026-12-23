@@ -10,7 +10,9 @@ import { oneOf, useListParams } from '@/shared/lib/useListParams'
 import { useSessionStore } from '@/shared/session/sessionStore'
 import { Badge } from '@/shared/ui/badge/Badge'
 import { Button } from '@/shared/ui/button/Button'
+import { DropdownMenu } from '@/shared/ui/dropdown-menu/DropdownMenu'
 import { FilterBar } from '@/shared/ui/filter-bar/FilterBar'
+import { Icon } from '@/shared/ui/icon/Icon'
 import { PageHeader } from '@/shared/ui/page-header/PageHeader'
 import { Pagination } from '@/shared/ui/pagination/Pagination'
 import { SegmentedTabs } from '@/shared/ui/segmented-tabs/SegmentedTabs'
@@ -103,31 +105,50 @@ export function SupplierListPage() {
   })
   const counts = useVendorCounts(params.query)
 
-  // 권한 있는 역할만 관리 칸을 붙임
+  // 권한 있는 역할만 관리 메뉴를 붙임 (다른 목록과 같은 점 세 개 메뉴)
+  // 활성 공급사: 수정, 비활성화 (빨간 글자, 구분선 아래) / 비활성 공급사: 수정, 활성화
   const columns: TableColumn<VendorSummary>[] = canManage
     ? [
         ...COLUMNS,
         {
           key: 'manage',
-          header: '관리',
-          width: 140,
+          header: '',
+          width: 56,
           render: (vendor) => (
-            <div className="flex items-center gap-3">
-              <Button
-                size="sm"
-                variant="link"
-                onClick={() => setEditTarget(vendor)}
-              >
-                수정
-              </Button>
-              <Button
-                size="sm"
-                variant="link"
-                onClick={() => setStatusTarget(vendor)}
-              >
-                {vendor.active ? '비활성화' : '활성화'}
-              </Button>
-            </div>
+            <DropdownMenu
+              align="end"
+              width={160}
+              trigger={(props) => (
+                <button
+                  type="button"
+                  {...props}
+                  aria-label={`${vendor.name} 관리`}
+                  className="flex size-7 items-center justify-center rounded-badge text-sub hover:bg-fog hover:text-ink"
+                >
+                  <Icon name="more" size={16} />
+                </button>
+              )}
+              items={[
+                {
+                  key: 'edit',
+                  label: '수정',
+                  onSelect: () => setEditTarget(vendor),
+                },
+                'divider',
+                vendor.active
+                  ? {
+                      key: 'deactivate',
+                      label: '비활성화',
+                      tone: 'danger',
+                      onSelect: () => setStatusTarget(vendor),
+                    }
+                  : {
+                      key: 'activate',
+                      label: '활성화',
+                      onSelect: () => setStatusTarget(vendor),
+                    },
+              ]}
+            />
           ),
         },
       ]

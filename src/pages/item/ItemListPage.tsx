@@ -105,7 +105,7 @@ export function ItemListPage() {
     })
 
   // 권한 있는 역할만 관리 메뉴를 붙임 (지점은 조회 전용이라 메뉴 X)
-  // 활성 부품: 상세, 수정, 비활성 / 비활성 부품: 상세, 비활성 해제
+  // 활성 부품: 상세, 수정, 비활성 (빨간 글자, 구분선 아래) / 비활성 부품: 상세, 비활성 해제
   const columns: TableColumn<Item>[] = canManageItems(role)
     ? [
         ...COLUMNS,
@@ -141,6 +141,7 @@ export function ItemListPage() {
                           label: '수정',
                           onSelect: () => openDetail(item, true),
                         },
+                        'divider' as const,
                         {
                           key: 'deactivate',
                           label: '비활성화',
