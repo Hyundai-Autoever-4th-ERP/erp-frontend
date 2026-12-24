@@ -183,8 +183,8 @@ export function ItemPicker({
               className="sticky -bottom-1 border-t border-line bg-card px-3 pt-2 pb-2.5 text-caption text-sub"
             >
               {q
-                ? `검색 결과 ${formatNumber(total)}개 중 ${items.length}개만 보입니다. 더 자세히 입력하세요.`
-                : `전체 ${formatNumber(total)}개 중 ${items.length}개만 보입니다. 부품명이나 부품코드를 입력하세요.`}
+                ? `부품명이나 부품 코드를 정확히 입력하세요.`
+                : `전체 ${formatNumber(total)}개 중 ${items.length}개만 표시됩니다. 부품명이나 부품코드를 검색하세요.`}
             </li>
           )}
         </ul>
