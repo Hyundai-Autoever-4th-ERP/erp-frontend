@@ -10,17 +10,19 @@ import { Button } from '@/shared/ui/button/Button'
 import { Icon } from '@/shared/ui/icon/Icon'
 import type { IconName } from '@/shared/ui/icon/icons'
 import { PageHeader } from '@/shared/ui/page-header/PageHeader'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { useSignOut } from '@/features/auth/api/logout'
+import { EmailChangeModal } from '@/features/auth/ui/EmailChangeModal'
 
-// 이름, 사번, 역할, 소속은 로그인 정보로 바로 보이고
 // 직급, 등록일, 마지막 로그인, 비밀번호 변경일, 이메일은 내 정보 API로 채움 (최근 활동은 API 생기면 추가)
+// 이메일만 본인이 직접 바꾸고, 나머지는 관리자가 바꿈
 export function MyPage() {
   const navigate = useNavigate()
   const user = useSessionStore((state) => state.user)
   const signOut = useSignOut()
   const me = useMe()
+  const [emailOpen, setEmailOpen] = useState(false)
   // 지점 소속은 지점 코드(= 창고 코드)라서 창고 이름으로 보여 줌
   const { data: warehouses = [] } = useWarehouses()
 
@@ -50,7 +52,7 @@ export function MyPage() {
     <>
       <PageHeader
         title="마이페이지"
-        description="내 정보를 확인하고 비밀번호를 바꿉니다."
+        description="내 정보를 확인하고 이메일과 비밀번호를 바꿉니다."
       />
 
       <SectionCard title="본인 정보" icon="user">
@@ -66,7 +68,7 @@ export function MyPage() {
             <Badge tone="blue">{ROLE_LABEL[user.role]}</Badge>
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-3">
-            {/* 두 열: 왼쪽 사번, 역할, 소속, 이메일 / 오른쪽 직급, 등록일, 마지막 로그인 */}
+            {/* 두 열: 왼쪽 사번, 역할, 소속 / 오른쪽 직급, 등록일, 마지막 로그인, 이메일은 맨 아래 한 줄 전체 */}
             <dl className="grid grid-cols-2 gap-x-10">
               <InfoRow label="사번" value={user.employeeNo} />
               <InfoRow label="직급" value={position} />
@@ -74,7 +76,25 @@ export function MyPage() {
               <InfoRow label="등록일" value={createdAt} />
               <InfoRow label="소속" value={tenancy} />
               <InfoRow label="마지막 로그인" value={lastLoginAt} />
-              <InfoRow label="이메일" value={email} />
+              <InfoRow
+                label="이메일"
+                value={email}
+                wide
+                action={
+                  // 지금 값을 알아야 채워서 열 수 있어서 내 정보를 불러온 뒤에만 보임
+                  profile && (
+                    <button
+                      type="button"
+                      aria-label={profile.email ? '이메일 변경' : '이메일 등록'}
+                      title={profile.email ? '이메일 변경' : '이메일 등록'}
+                      onClick={() => setEmailOpen(true)}
+                      className="-my-1 flex size-7 shrink-0 items-center justify-center rounded-badge text-sub hover:bg-fog hover:text-blueD"
+                    >
+                      <Icon name="pencil" size={15} />
+                    </button>
+                  )
+                }
+              />
             </dl>
             {me.isError && (
               <p className="flex items-center gap-2 text-caption text-red-fg">
@@ -87,7 +107,7 @@ export function MyPage() {
             )}
             <p className="flex items-center gap-1.5 pt-1 text-caption text-sub">
               <Icon name="info" size={14} className="shrink-0" />
-              본인 정보 수정은 시스템 관리자에게 요청하세요.
+              이메일 외의 본인 정보 수정은 시스템 관리자에게 요청하세요.
             </p>
           </div>
         </div>
@@ -121,6 +141,13 @@ export function MyPage() {
           />
         </div>
       </SectionCard>
+
+      {emailOpen && profile && (
+        <EmailChangeModal
+          email={profile.email}
+          onClose={() => setEmailOpen(false)}
+        />
+      )}
     </>
   )
 }
@@ -146,12 +173,30 @@ function SectionCard({
   )
 }
 
-// 본인 정보 한 줄: 이름표와 값, 아래 점선
-function InfoRow({ label, value }: { label: string; value: string }) {
+// 본인 정보 한 줄: 이름표와 값, 아래 점선 (action은 값 바로 뒤 버튼)
+// - wide: 두 열을 다 쓰고 긴 값은 자르지 않고 줄바꿈 (이메일은 40자까지라 반 칸에서 잘림)
+function InfoRow({
+  label,
+  value,
+  action,
+  wide = false,
+}: {
+  label: string
+  value: string
+  action?: ReactNode
+  wide?: boolean
+}) {
   return (
-    <div className="flex items-center gap-3 border-b border-dashed border-line py-3.25">
+    <div
+      className={`flex items-center gap-3 border-b border-dashed border-line py-3.25 ${wide ? 'col-span-2' : ''}`}
+    >
       <dt className="w-24 shrink-0 text-caption text-sub">{label}</dt>
-      <dd className="min-w-0 truncate text-body text-text">{value}</dd>
+      <dd
+        className={`min-w-0 text-body text-text ${wide ? 'break-all' : 'truncate'}`}
+      >
+        {value}
+      </dd>
+      {action}
     </div>
   )
 }
