@@ -57,6 +57,8 @@ export function ItemPicker({
     size: RESULT_SIZE,
   })
   const items = data?.content ?? []
+  // 다 보여 주지 못한 결과 수 (검색어가 없으면 SKU 순 앞쪽만 보임)
+  const total = data?.totalElements ?? 0
 
   // 목록을 열 때 검색 칸 위아래 남은 공간을 재서 방향과 높이를 정함
   const openList = () => {
@@ -172,6 +174,18 @@ export function ItemPicker({
                 </li>
               )
             })
+          )}
+          {total > items.length && items.length > 0 && (
+            // 보이는 목록이 전부가 아니라는 안내 (새로 추가한 부품이 안 보인다고 오해하지 않게)
+            // 목록을 내리지 않아도 보이게 아래에 붙여 둠
+            <li
+              role="presentation"
+              className="sticky -bottom-1 border-t border-line bg-card px-3 pt-2 pb-2.5 text-caption text-sub"
+            >
+              {q
+                ? `부품명이나 부품 코드를 정확히 입력하세요.`
+                : `전체 ${formatNumber(total)}개 중 ${items.length}개만 표시됩니다. 부품명이나 부품코드를 검색하세요.`}
+            </li>
           )}
         </ul>
       )}
