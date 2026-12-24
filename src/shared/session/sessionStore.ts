@@ -26,6 +26,8 @@ type SessionState = {
   login: (user: SessionUser, accessToken?: string) => void
   /** 재발급 받은 엑세스 토큰으로 바꿈 (리프레시 토큰은 서버가 HttpOnly 쿠키로 관리) */
   setAccessToken: (accessToken: string) => void
+  /** 마이페이지에서 바꾼 이메일을 로그인 정보에도 반영 */
+  setEmail: (email: string | null) => void
   logout: () => void
   /** 토큰 만료 (401 응답) 시 호출 - 세션을 지우고 만료 안내를 켬 */
   expire: () => void
@@ -42,6 +44,8 @@ export const useSessionStore = create<SessionState>()(
       login: (user, accessToken) =>
         set({ user, accessToken: accessToken ?? null, expired: false }),
       setAccessToken: (accessToken) => set({ accessToken }),
+      setEmail: (email) =>
+        set((state) => (state.user ? { user: { ...state.user, email } } : {})),
       logout: () => set({ user: null, accessToken: null, expired: false }),
       expire: () => set({ user: null, accessToken: null, expired: true }),
     }),
