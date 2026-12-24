@@ -6,12 +6,21 @@ import { Button } from '@/shared/ui/button/Button'
 import { KpiCard } from '@/shared/ui/kpi-card/KpiCard'
 import { Notice } from '@/shared/ui/notice/Notice'
 import { salesPeriod } from '../dashboardQueries'
-import { KPI_CARDS, type KpiData, type KpiDomain } from './kpiCards'
+import {
+  KPI_CARDS,
+  KPI_GROUP_TITLE,
+  type KpiData,
+  type KpiDomain,
+  type KpiGroup,
+} from './kpiCards'
+
+const GROUPS: KpiGroup[] = ['stock', 'order']
 
 /**
- * 상단 KPI 카드 그리드 (재고 4, 구매 2, 발주 2)
+ * 상단 KPI 카드 그리드 (재고 현황 4, 구매와 발주 4, 줄마다 제목)
  * - 도메인마다 따로 불러서 한 도메인이 실패해도 그 카드만 -, 나머지는 정상
- * - 0건도 숫자 0으로 보여 줌
+ * - 0건도 숫자 0으로 보여 줌, 빨강은 문제가 있을 때만 (0이면 기본색)
+ * - 모든 카드가 다른 화면으로 이동해서 오른쪽 위에 화살표
  */
 export function KpiSection() {
   const navigate = useNavigate()
@@ -56,21 +65,34 @@ export function KpiSection() {
             : '불러오지 못한 카드만 -로 보이고, 나머지는 정상입니다.'}
         </Notice>
       )}
-      <div className="grid grid-cols-4 gap-3">
-        {KPI_CARDS.map((card) => {
-          const error = queries[card.domain].isError
-          return (
-            <KpiCard
-              key={card.key}
-              label={card.label}
-              value={error ? undefined : (card.value(data) ?? undefined)}
-              sub={error ? '불러오지 못함' : card.sub(data)}
-              tone={error ? undefined : card.tone?.(data)}
-              onClick={() => navigate(card.to())}
-            />
-          )
-        })}
-      </div>
+      {GROUPS.map((group) => (
+        <section key={group} className="flex flex-col gap-2">
+          <h2 className="text-body-strong text-ink">
+            {KPI_GROUP_TITLE[group]}
+          </h2>
+          <div className="grid grid-cols-4 gap-3">
+            {KPI_CARDS.filter((card) => card.group === group).map((card) => {
+              const error = queries[card.domain].isError
+              const tone = error ? undefined : card.tone?.(data)
+              return (
+                <KpiCard
+                  key={card.key}
+                  label={card.label}
+                  value={error ? undefined : (card.value(data) ?? undefined)}
+                  unit={card.unit(data)}
+                  valueTone={error ? undefined : card.valueTone?.(data)}
+                  sub={error ? '불러오지 못함' : card.sub(data)}
+                  tone={tone}
+                  // 주의 문구 (지연 등)는 경고 표시를 붙여 색만으로 알리지 않음
+                  subIcon={tone === 'red' ? 'alert' : undefined}
+                  arrow
+                  onClick={() => navigate(card.to())}
+                />
+              )
+            })}
+          </div>
+        </section>
+      ))}
     </>
   )
 }

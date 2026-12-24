@@ -84,6 +84,8 @@ html {
 
   --text-kpi: 26px;
   --text-kpi--line-height: 1.2;
+  /* KPI 숫자는 굵게 (main.tsx에서 Urbanist 600을 함께 불러옴) */
+  --text-kpi--font-weight: 600;
 
   /* 제목 크기에는 title-을 붙인다. Tailwind의 text- 접두사는 색과 크기가 함께 써서,
      색 토큰(page, card)과 이름이 같으면 text-page가 흰 글자색이 된다 (#9에서 수정) */
