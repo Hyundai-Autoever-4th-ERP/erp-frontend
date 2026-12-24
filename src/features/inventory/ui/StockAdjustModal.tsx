@@ -15,6 +15,7 @@ import { useItemStock } from '../api/stocks'
 import { useWarehouses } from '../api/warehouses'
 import { ADJUSTMENT_REASON_LABEL, ADJUSTMENT_TYPE_LABEL } from '../model/labels'
 import type { AdjustmentReason, AdjustmentType } from '../model/types'
+import { WarehousePicker } from './WarehousePicker'
 
 // 수량 최대값 (서버도 넘으면 400)
 const MAX_QUANTITY = 1_000_000
@@ -344,14 +345,12 @@ export function StockAdjustModal({
                 : undefined
             }
           >
-            <Select
-              options={activeWarehouses.map((warehouse) => ({
-                value: warehouse.code,
-                label: `${warehouse.name} (${warehouse.code})`,
-              }))}
+            {/* 창고가 60곳 가까이라 기본 select 대신 검색되는 선택 칸 */}
+            <WarehousePicker
+              warehouses={activeWarehouses}
               value={values.warehouseCode}
               onChange={(warehouseCode) => changeTarget({ warehouseCode })}
-              placeholder="선택"
+              disabled={adjustStock.isPending}
             />
           </FormField>
 
