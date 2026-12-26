@@ -88,11 +88,14 @@ export function TodoSection({ className = '' }: { className?: string }) {
                   )}
                   <span className="truncate">{row.number}</span>
                 </span>
-                <span className="order-4 col-span-2 flex min-w-0 items-center gap-1.5 @lg:order-2 @lg:col-span-1">
-                  <span className="max-w-[45%] shrink-0 truncate text-body text-text">
-                    {row.place}
+                {/* 지점과 긴급을 한 칸으로 묶고 최소 폭을 줘서, 줄마다 품목 요약이 같은 자리에서 시작 */}
+                <span className="order-4 col-span-2 flex min-w-0 items-center gap-3 @lg:order-2 @lg:col-span-1">
+                  <span className="flex max-w-[55%] shrink-0 items-center gap-1.5 @lg:min-w-36">
+                    <span className="truncate text-body text-text">
+                      {row.place}
+                    </span>
+                    {row.urgent && <UrgentBadge />}
                   </span>
-                  {row.urgent && <UrgentBadge />}
                   <span className="truncate text-caption text-sub">
                     {row.summary}
                   </span>
