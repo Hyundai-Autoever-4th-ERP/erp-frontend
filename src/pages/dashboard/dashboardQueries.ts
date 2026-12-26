@@ -9,8 +9,9 @@ import { addDays, today } from '@/shared/lib/date'
 // 발주 요청 기간: 발주 요청 목록의 기본 기간과 같게 (카드 눌러 연 목록, 건수가 같도록)
 const SALES_DAYS_AGO = 90
 
-// 할 일 탭에 보이는 줄 수 (안내북: 최신 7건), 서버 쪽 크기는 10, 20, 50만 허용
-export const TODO_ROWS = 7
+// 할 일 탭에 보이는 줄 수, 서버 쪽 크기는 10, 20, 50만 허용
+// (안내북은 최신 7건, 카드 안에서 스크롤되므로 한 번에 받아 오는 10건을 다 보여 줌)
+export const TODO_ROWS = 10
 const TODO_PAGE_SIZE = 10
 
 export function salesPeriod() {

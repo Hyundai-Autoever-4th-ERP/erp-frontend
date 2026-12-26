@@ -15,6 +15,7 @@ import { UrgentBadge } from '@/features/sales/ui/UrgentBadge'
  * 할 일 카드: 승인 대기, 출고 대기, 도착 지연 탭
  * - 처음에는 건수가 있는 첫 탭 (승인 대기가 0건이면 다음 탭), 고른 뒤에는 고른 탭 유지
  * - 줄을 누르면 상세, 아래 링크로 전체 목록
+ * - 탭마다 줄 수가 달라도 카드 높이는 고정 (옆 최근 7일 카드와 맞춤), 넘치는 줄은 목록 안에서 스크롤
  */
 export function TodoSection({ className = '' }: { className?: string }) {
   const navigate = useNavigate()
@@ -37,7 +38,7 @@ export function TodoSection({ className = '' }: { className?: string }) {
   return (
     <Card
       title="할 일"
-      className={className}
+      className={`h-100 ${className}`}
       right={total === undefined ? undefined : `총 ${formatNumber(total)}건`}
     >
       <SegmentedTabs
@@ -71,7 +72,7 @@ export function TodoSection({ className = '' }: { className?: string }) {
         </p>
       ) : (
         // 카드 폭이 좁으면 (32rem 미만) 줄마다 두 줄: 번호와 시각 / 지점, 긴급, 품목
-        <ul className="@container flex flex-col divide-y divide-line border-y border-line">
+        <ul className="@container flex min-h-0 flex-col divide-y divide-line overflow-y-auto border-y border-line">
           {active.rows.map((row) => (
             <li key={row.key}>
               <button
@@ -87,11 +88,14 @@ export function TodoSection({ className = '' }: { className?: string }) {
                   )}
                   <span className="truncate">{row.number}</span>
                 </span>
-                <span className="order-4 col-span-2 flex min-w-0 items-center gap-1.5 @lg:order-2 @lg:col-span-1">
-                  <span className="max-w-[45%] shrink-0 truncate text-body text-text">
-                    {row.place}
+                {/* 지점과 긴급을 한 칸으로 묶고 최소 폭을 줘서, 줄마다 품목 요약이 같은 자리에서 시작 */}
+                <span className="order-4 col-span-2 flex min-w-0 items-center gap-3 @lg:order-2 @lg:col-span-1">
+                  <span className="flex max-w-[55%] shrink-0 items-center gap-1.5 @lg:min-w-36">
+                    <span className="truncate text-body text-text">
+                      {row.place}
+                    </span>
+                    {row.urgent && <UrgentBadge />}
                   </span>
-                  {row.urgent && <UrgentBadge />}
                   <span className="truncate text-caption text-sub">
                     {row.summary}
                   </span>
@@ -112,7 +116,7 @@ export function TodoSection({ className = '' }: { className?: string }) {
         </ul>
       )}
 
-      <div className="flex justify-end gap-3">
+      <div className="mt-auto flex justify-end gap-3">
         {active.links.map((link) => (
           <Button
             key={link.to}
