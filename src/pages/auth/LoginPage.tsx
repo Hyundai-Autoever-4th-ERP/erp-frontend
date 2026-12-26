@@ -7,6 +7,7 @@ import { useSessionStore } from '@/shared/session/sessionStore'
 import { Button } from '@/shared/ui/button/Button'
 import { FormField } from '@/shared/ui/form-field/FormField'
 import { Input } from '@/shared/ui/input/Input'
+import { BrandSymbol } from '@/shared/ui/logo/BrandSymbol'
 import { PasswordInput } from '@/shared/ui/input/PasswordInput'
 import { Notice } from '@/shared/ui/notice/Notice'
 import { requestLogin } from '@/features/auth/api/login'
@@ -68,9 +69,7 @@ export function LoginPage() {
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-soft px-4">
       <div className="flex w-110 max-w-full flex-col gap-4.5 rounded-modal border border-line bg-card p-9 shadow-sm">
         <div className="flex items-center gap-2.5">
-          <span className="flex size-8 items-center justify-center rounded-ctl bg-brand font-kpi text-[16px] text-white">
-            P
-          </span>
+          <BrandSymbol className="size-8 shrink-0 text-brand" />
           <span className="text-[18px] font-bold tracking-[0.12em] whitespace-nowrap text-brand">
             HYUNDAI PARTS
           </span>
