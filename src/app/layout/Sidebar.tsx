@@ -64,6 +64,7 @@ export function Sidebar() {
           </div>
         ))}
       </nav>
+      <p className="mt-auto px-2.5 pt-4 text-caption text-sub">© 2026 Cog</p>
     </aside>
   )
 }

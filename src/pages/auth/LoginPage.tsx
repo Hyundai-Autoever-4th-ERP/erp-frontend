@@ -12,7 +12,7 @@ import { PasswordInput } from '@/shared/ui/input/PasswordInput'
 import { Notice } from '@/shared/ui/notice/Notice'
 import { requestLogin } from '@/features/auth/api/login'
 
-const HELP_DESK = 'IT 지원팀 내선 1234'
+const HELP_DESK = 'IT 지원팀 내선번호: 1234'
 
 export function LoginPage() {
   const user = useSessionStore((state) => state.user)
@@ -163,7 +163,7 @@ export function LoginPage() {
           </Button>
         )}
       </div>
-      <p className="text-caption text-sub">현대 파츠 통합 부품 ERP</p>
+      <p className="text-caption text-sub">© 2026 Cog</p>
     </div>
   )
 }
