@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router'
 import { Icon } from '@/shared/ui/icon/Icon'
+import { BrandSymbol } from '@/shared/ui/logo/BrandSymbol'
 import { MENU } from './menu'
 
 // 권한 표로 메뉴에 뜨는 항목 제어를 위한 import
@@ -24,9 +25,7 @@ export function Sidebar() {
         aria-label="HYUNDAI PARTS 홈으로"
         className="flex items-center gap-2.5 rounded-ctl px-2 pt-0.5 pb-3.5"
       >
-        <span className="flex size-7.5 items-center justify-center rounded-ctl bg-brand font-kpi text-[15px] text-white">
-          P
-        </span>
+        <BrandSymbol className="size-7.5 shrink-0 text-brand" />
         {/* 로고 글자: 굵게, 글자 사이를 넓게 */}
         <span className="text-[15px] font-bold tracking-[0.12em] whitespace-nowrap text-brand">
           HYUNDAI PARTS
