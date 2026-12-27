@@ -108,7 +108,6 @@ export function LoginPage() {
           <FormField
             label="사번"
             required
-            help="본사 HQ001, 지점 BR001 형식"
             message={
               submitted && employeeNoEmpty
                 ? { tone: 'error', text: '사번을 입력하세요.' }
