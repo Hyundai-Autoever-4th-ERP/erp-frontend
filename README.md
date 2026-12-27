@@ -5,6 +5,9 @@
 
 본사와 지점이 부품, 재고, 발주, 지점 요청을 한 화면에서 처리하는 사내 ERP입니다.
 
+## 시연 영상
+https://drive.google.com/drive/folders/173YfGEgN9pebSI4kV48_Q0KhBc5O_J4G?usp=drive_link
+
 ## 주요 기능
 
 - 로그인, 토큰 자동 재발급, 비밀번호 변경 (첫 로그인 시 필수)
